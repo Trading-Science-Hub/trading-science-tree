@@ -1,0 +1,125 @@
+{
+  "version": 1,
+  "about": "Pinned upstreams. `tst vendor fetch` materialises each at vendor/<name> at exactly this commit (as git submodules where the repository's object format allows, else as pinned clones). Moving a pin is a maintainer decision (gate.yaml `maintainer`). `adopted` lists the upstream paths this repo reads; the PR report and the weekly drift check flag upstream changes under them.",
+  "upstreams": [
+    {
+      "name": "ath-quant-desk",
+      "url": "https://github.com/whatifnse/ath-quant-desk",
+      "path": "vendor/ath-quant-desk",
+      "branch": "main",
+      "commit": "ff3126d5874f9f67e358915f3b2320a7433180bd",
+      "license": "MIT",
+      "attribution": "ath-quant-desk, Copyright (c) 2026 Giacomo Ghinelli",
+      "role": "Desk charter, role definitions and the R/B/C/V1-V6/P validation pipeline the research loop implements; its .mcp.json names the AlgoTradingHub remote MCP.",
+      "adopted": [
+        "docs/charter.md",
+        "docs/pipeline.md",
+        "docs/design.md",
+        "roles/",
+        "templates/idea-card.md",
+        "templates/lead.md"
+      ]
+    },
+    {
+      "name": "india-day-trader-skill",
+      "url": "https://github.com/whatifnse/india-day-trader-skill",
+      "path": "vendor/india-day-trader-skill",
+      "branch": "main",
+      "commit": "7417a8f0fa39a066fe5d4c728ab272ef69f1e7e4",
+      "license": "MIT",
+      "attribution": "india-day-trader-skill, Copyright (c) 2026 Jake Schincariol",
+      "role": "Eleven Claude skills for NSE/BSE intraday work (scanner, analyst, entry, exit, risk, news, insiders, budget, broker, alerts, time machine), installable as a Claude Code plugin marketplace.",
+      "adopted": [
+        ".claude-plugin/",
+        "india-risk/SKILL.md",
+        "india-scanner/SKILL.md",
+        "india-analyst/SKILL.md",
+        "india-timemachine/SKILL.md"
+      ]
+    },
+    {
+      "name": "awesome-claude-trading",
+      "url": "https://github.com/whatifnse/awesome-claude-trading",
+      "path": "vendor/awesome-claude-trading",
+      "branch": "main",
+      "commit": "4c1ddb2f9cc33f467e179cd5efd3461968863919",
+      "license": "MIT (code) + CC BY 4.0 (written content)",
+      "attribution": "Based on awesome-claude-trading by @RitOnchain (https://github.com/RitOnchain/awesome-claude-trading), via the whatifnse fork; strategy cards parsed into the warehouse unchanged, with source path and commit on every row.",
+      "role": "The 44 strategy cards ingested by the strategy_library dlt source; the research loop's leads come from them.",
+      "adopted": [
+        "strategies/"
+      ]
+    },
+    {
+      "name": "Vibe-Trading",
+      "url": "https://github.com/whatifnse/Vibe-Trading",
+      "path": "vendor/Vibe-Trading",
+      "branch": "main",
+      "commit": "e3cc15a0ad9f6f67dceba9d36f0fafbbd9f293e8",
+      "license": "MIT",
+      "attribution": "Vibe-Trading, Copyright (c) 2026 Vibe-Trading Contributors",
+      "role": "Optional research co-pilot: its MCP server (`vibe-trading-mcp`, PyPI vibe-trading-ai) is registered in .mcp.json for multi-market lookups and swarm reviews. Never imported by the pipeline.",
+      "adopted": [
+        "README.md",
+        "agent/"
+      ]
+    },
+    {
+      "name": "OpenBar",
+      "url": "https://github.com/whatifnse/OpenBar",
+      "path": "vendor/OpenBar",
+      "branch": "main",
+      "commit": "29fa77b5bf888fe5cd10a7a1ee993df03159198e",
+      "license": "MIT",
+      "attribution": "OpenBar, Copyright (c) 2026 margbug01",
+      "role": "Optional local market terminal: its HTTP MCP endpoint (127.0.0.1:19836/mcp) is registered in .mcp.json for charting and quotes. Never imported by the pipeline.",
+      "adopted": [
+        "README.md",
+        "AGENTS.md",
+        "docs/"
+      ]
+    },
+    {
+      "name": "kite-mcp-server",
+      "url": "https://github.com/whatifnse/kite-mcp-server",
+      "path": "vendor/kite-mcp-server",
+      "branch": "master",
+      "commit": "a9a2957ac424b79066753eff865da09b107d4ce2",
+      "license": "MIT",
+      "attribution": "kite-mcp-server by Zerodha (https://github.com/zerodha/kite-mcp-server), via the whatifnse fork",
+      "role": "Reference for the Zerodha Kite MCP registered in .mcp.json (hosted at mcp.kite.trade, OAuth): its tool reference defines the read-only modes gate.yaml `broker:` allows; its EXCLUDED_TOOLS option is the read-only self-host route. Never built or run by this repo.",
+      "adopted": [
+        "README.md",
+        "docs/"
+      ]
+    },
+    {
+      "name": "Live-NSE-BSE-MCP",
+      "url": "https://github.com/whatifnse/Live-NSE-BSE-MCP",
+      "path": "vendor/Live-NSE-BSE-MCP",
+      "branch": "main",
+      "commit": "75cedc2020e1660e0a713161bffcdceaffb0aadd",
+      "license": "MIT",
+      "attribution": "Live-NSE-BSE-MCP by GirishKumarDV (https://github.com/GirishKumarDV/Live-NSE-BSE-MCP), via the whatifnse fork",
+      "role": "MCP server over IndianAPI's Indian stock market API: company fundamentals (P/E, P/B, dividend yield, ROE), analyst targets, news, trending stocks, 52-week highs and lows, most-active lists, price shockers, mutual funds and commodities. Served to agents as `live-nse-bse` by `tst vendor serve` at this pin; its saved results land through the nse_bse dlt source (ADR-0011).",
+      "adopted": [
+        "README.md",
+        "ise_mcp/stdio_server.py",
+        "ise_mcp/config.py",
+        "pyproject.toml"
+      ],
+      "serve": {
+        "package": "ise-mcp-server",
+        "module": "ise_mcp.stdio_server",
+        "python": "3.12",
+        "secrets": [
+          "ISE_API_KEY"
+        ],
+        "env": {
+          "ISE_API_BASE_URL": "https://stock.indianapi.in",
+          "ISE_LOG_LEVEL": "WARNING"
+        }
+      }
+    }
+  ]
+}
