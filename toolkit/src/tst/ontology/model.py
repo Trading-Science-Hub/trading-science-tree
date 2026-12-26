@@ -31,6 +31,15 @@ class Ontology:
             cur = self.classes.get(cur, {}).get("parent")
         return out
 
+    def is_a(self, name: str, other: str) -> bool:
+        return name == other or other in self.ancestors(name)
+
+    def edge_allowed(self, src: str, dst: str) -> bool:
+        """A relation joins the two classes, in either direction (pf's topology rule)."""
+        return any((self.is_a(src, r.get("domain")) and self.is_a(dst, r.get("range")))
+                   or (self.is_a(src, r.get("range")) and self.is_a(dst, r.get("domain")))
+                   for r in self.relations)
+
     def group_classes(self) -> list[str]:
         return sorted(k for k, v in self.classes.items() if v["tier"] == "group")
 

@@ -1,3 +1,5 @@
+from pathlib import Path
+
 from tst import paths
 from tst.kg import build as kg
 from tst.ontology import model, okf, validate
@@ -35,6 +37,50 @@ def test_exposed_sum_over_a_non_additive_role_is_an_error(tmp_path, monkeypatch)
         "type_params: {measure: sharpe_sum}",
         "type_params: {measure: sharpe_sum}\n    config: {meta: {ratio_component: true}}"))
     assert not any("not additive" in i.message for i in validate.check_dbt(o, proj))
+
+
+def _contract(tmp_path, resource: str) -> Path:
+    proj = tmp_path / "p"
+    (proj / "contracts").mkdir(parents=True)
+    (proj / "contracts" / "annotations.yaml").write_text("resources:\n" + resource)
+    return proj
+
+
+def test_contract_rules_match_pf_check(tmp_path, monkeypatch):
+    """The four rules data-platform's `pf check` added over the vocabulary checks."""
+    monkeypatch.setattr(paths, "rel", lambda p: str(p))
+    o = model.load("trading")
+    proj = _contract(tmp_path, (
+        "- resource: kite_positions\n  concept: Position\n"
+        "  roles: {position_id: natural_key, tradingsymbol: foreign_key, pnl: money_amount}\n"
+        "  links: {tradingsymbol: Instrument}\n  currency: INR\n"
+        "- resource: bad\n  concept: Position\n"
+        "  roles: {a: natural_key, b: natural_key, pnl: money_amount}\n"
+        "  links: {a: Strategy}\n"))
+    issues = validate.check_annotations(o, proj)
+    good = [i for i in issues if i.where.endswith("#kite_positions")]
+    bad = {i.message.split(":")[0] if "edge" not in i.message else "edge": i.severity
+           for i in issues if i.where.endswith("#bad")}
+    assert good == []
+    assert bad["edge"] == "error"                 # no Position-Strategy relation
+    assert bad["pnl"] == "error"                  # money with no currency
+    assert bad["key columns a, b"] == "warning"   # a compound key belongs in primary_key
+
+
+def test_edges_follow_the_class_hierarchy_in_either_direction():
+    o = model.load("trading")
+    assert o.edge_allowed("Position", "Exchange") and o.edge_allowed("Exchange", "Position")
+    assert not o.edge_allowed("Position", "Strategy")
+
+
+def test_a_metric_without_a_label_is_an_error(tmp_path, monkeypatch):
+    monkeypatch.setattr(paths, "rel", lambda p: str(p))
+    models = tmp_path / "p" / "transform" / "models"
+    models.mkdir(parents=True)
+    (models / "s.yml").write_text("metrics:\n  - name: trials\n    type: simple\n"
+                                  "    type_params: {measure: trials}\n")
+    msgs = [i.message for i in validate.check_dbt(model.load("trading"), tmp_path / "p")]
+    assert "metric has no label" in msgs
 
 
 def test_okf_bundle_is_current():
