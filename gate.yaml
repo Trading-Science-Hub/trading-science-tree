@@ -36,6 +36,11 @@ paths:
     - pattern: "groups/*/projects/*/kg/context_card.md"
     - pattern: "groups/*/okf/**"
     - pattern: "groups/*/kg/group_card.md"
+    # data-platform's maps of the group as it runs inside the platform, made by pf at the
+    # pin and brought back by `tst platform sync` (ADR-0012).
+    - pattern: "groups/*/HARNESS.md"
+    - pattern: "groups/*/projects/*/HARNESS.md"
+    - pattern: "groups/*/projects/*/kg/architecture.md"
     - pattern: "STATE.md"
   maintainer:
     # Allowed, but only as a human decision in a reviewed PR — never an agent's.

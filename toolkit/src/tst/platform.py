@@ -3,6 +3,7 @@
     tst platform prepare              the workspace: the platform at its pin, this group inside it
     tst platform run PF_ARGS...       any pf command, inside the workspace
     tst platform check                the platform's pull-request checks, scoped to this group
+    tst platform sync [--check]       pf's generated maps, made at the pin and brought back
 
 The workspace is `.platform/<upstream>` (gitignored; `TST_PLATFORM_DIR` moves it) and is
 throwaway. `prepare` does four things:
@@ -17,7 +18,9 @@ throwaway. `prepare` does four things:
    because the exported project joins the platform's uv workspace.
 4. **Parses each exported dbt project**, so `pf kg` and `pf arch` see the models.
 
-pf is never imported. Nothing in the workspace writes into this repository.
+pf is never imported. Only `sync` writes into this repository, and only the files in
+`GENERATED`: the maps data-platform commits beside a project and compares in its CI on
+a runner with no warehouse. They are listed in `gate.yaml` `paths.generated`.
 """
 
 from __future__ import annotations
@@ -50,6 +53,18 @@ class Check:
     args: list[str]
     required: bool = True
     about: str = ""
+    before: list[list[str]] = field(default_factory=list)   # pf commands the check needs first
+
+
+#: pf's generated maps, made in the workspace and copied back, in the order they are made.
+#: The harness maps come first because the architecture map counts them as a feature, and
+#: `pf kg build` precedes `pf arch` as in data-platform's `architecture` job. The MDL and the
+#: architecture blueprint are projections of a built warehouse, which the platform's CI never
+#: compares with a commit, so they stay in the workspace. `{p}` is each project.
+GENERATED: tuple[tuple[tuple[str, ...], tuple[tuple[str, ...], ...]], ...] = (
+    (("HARNESS.md", "projects/{p}/HARNESS.md"), (("harness", GROUP),)),
+    (("projects/{p}/kg/architecture.md",), (("kg", "build", GROUP, "{p}"), ("arch", GROUP, "{p}"))),
+)
 
 
 @dataclass
@@ -164,10 +179,12 @@ def checks(projects: list[str]) -> list[Check]:
             Check(f"ontology {p}", ["check", "--group", GROUP, "--project", p, "--no-impact"],
                   about="pf check: ontology conformance and topology"),
             Check(f"graph {p}", ["kg", "check", GROUP, p, "--strict"], about="pf kg check: the graph is current"),
-            Check(f"architecture {p}", ["arch", GROUP, p, "--check"],
-                  about="pf arch --check: the committed architecture map is current"),
+            Check(f"architecture {p}", ["arch", GROUP, p, "--check"], before=[["kg", "build", GROUP, p]],
+                  about="pf kg build, then pf arch --check: the committed architecture map is current"),
             Check(f"air baseline {p}", ["air", "gate", GROUP, p], about="pf air gate: the AI control baseline"),
         ]
+    out.append(Check("harness", ["harness", GROUP, "--check"],
+                     about="pf harness --check: the group's and each project's harness maps are current"))
     out.append(Check("loops", ["loop", "audit", "--group", GROUP], required=False,
                      about="pf loop audit: how well loops manage the group (reported, not gated)"))
     return out
@@ -183,9 +200,62 @@ def check(w: Workspace | None = None, only: list[str] | None = None) -> list[Res
         if not ready:
             results.append(Result(c, False, skipped="the platform environment did not sync"))
             continue
+        pre = [pf(w, b) for b in c.before]
+        bad = next((r for r in pre if r.returncode), None)
+        if bad is not None:
+            results.append(Result(c, False, (bad.stdout + bad.stderr).strip()))
+            continue
         r = pf(w, c.args)
         results.append(Result(c, r.returncode == 0, (r.stdout + r.stderr).strip()))
     return results
+
+
+def _commit_in(ws: Path, rels: list[str]) -> None:
+    """Track a map in the workspace, so the next one counts it (pf reads the git index)."""
+    _git(ws, "add", "--", *rels)
+    _git(ws, *COMMITTER, "commit", "--quiet", "--no-verify", "--allow-empty", "-m", "workspace: pf maps")
+
+
+def sync(w: Workspace, check_only: bool = False) -> list[Step]:
+    """Make pf's maps at the pin and bring each back into this repository.
+
+    With `check_only`, compare instead and write nothing: a step fails on a map that is
+    missing or stale here.
+    """
+    steps: list[Step] = []
+    group = Path("groups") / GROUP
+    root = paths.root()
+    for files, commands in GENERATED:
+        # A command that names a project runs once per project; one scoped to the group runs
+        # once and writes every project's file.
+        per_project = any("{p}" in a for c in commands for a in c)
+        for p in (w.projects if per_project else [""]):
+            rels = sorted({str(group / f.format(p=q)) for f in files for q in ([p] if per_project else w.projects)})
+            name = ", ".join(rels)
+            runs = [pf(w, [a.format(p=p) for a in c]) for c in commands]
+            bad = next((r for r in runs if r.returncode), None)
+            if bad is not None:
+                steps.append(Step(name, False, (bad.stdout + bad.stderr).strip()))
+                continue
+            stale = []
+            for rel in rels:
+                fresh, here = w.path / rel, root / rel
+                if not fresh.exists():
+                    steps.append(Step(rel, False, "pf wrote no such file"))
+                    continue
+                if here.exists() and here.read_bytes() == fresh.read_bytes():
+                    continue
+                stale.append(rel)
+                if not check_only:
+                    here.parent.mkdir(parents=True, exist_ok=True)
+                    shutil.copyfile(fresh, here)
+            _commit_in(w.path, [r for r in rels if (w.path / r).exists()])
+            if check_only and stale:
+                steps.append(Step(name, False, "stale or missing here: " + ", ".join(stale)
+                                  + "; run `uv run tst platform sync` and commit"))
+            else:
+                steps.append(Step(name, True, ("written: " + ", ".join(stale)) if stale else "current"))
+    return steps
 
 
 def report(results: list[Result], commit: str) -> str:
@@ -221,6 +291,8 @@ def split(action: str, args: list[str], no_prepare: bool = False,
             no_prepare = True
         elif x == "--only":
             only.append(next(it, ""))
+        elif x == "--check" and action == "sync":
+            only.append("--check")
         else:
             raise SystemExit(f"platform: unknown option {x} (pf's own arguments go after `--`)")
     return rest, no_prepare, only
@@ -249,6 +321,13 @@ def main(action: str, args: list[str], no_prepare: bool = False, only: list[str]
             results = check(w, only)
             print(report(results, w.commit))
             return 1 if failed(results) else 0
+        if action == "sync":
+            steps = sync(w, check_only="--check" in only)
+            for s in steps:
+                print(f"  {'ok  ' if s.ok else 'FAIL'}  {s.name}  {s.detail if s.ok else ''}".rstrip())
+                if not s.ok:
+                    print("\n".join(s.detail.splitlines()[-25:]))
+            return 0 if all(s.ok for s in steps) else 1
     except RuntimeError as e:
         print(f"platform: {e}", file=sys.stderr)
         return 1

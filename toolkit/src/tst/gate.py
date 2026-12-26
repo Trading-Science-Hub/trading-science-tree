@@ -179,7 +179,7 @@ def hook_decision(event: dict) -> tuple[bool, str]:
                                "research loop (trading_india.loop.ledger.Ledger.append)")
             if rule == "generated":
                 return False, (f"{relp} is generated ({pat}); edit its source and regenerate "
-                               "(`tst agents sync`, `tst kg build`, `tst okf build`). To add a "
+                               "(`tst agents sync`, `tst kg build`, `tst okf build`, `tst platform sync`). To add a "
                                "rule from this agent, put it under '## Proposed shared rules' "
                                "in CLAUDE.md")
     return True, ""
