@@ -4,6 +4,7 @@
     tst loop run strategy-research [--budget N]     one research cycle, landed and graphed
     tst agents sync [--check] [--base REF]          CLAUDE.md -> every agent's context file
     tst pr report --base REF [--out-md F] [--out-json F] [--online] [--narrate]
+    tst pr size --base REF | tst pr stack plan|build --base REF [--prefix P]   10-file PRs
     tst gate check --base REF | tst gate hook       path policy (CI and Claude Code hook)
     tst kg build [--check] [--no-parse] | tst kg query NAME [--depth N]
     tst ontology validate | tst okf build [--check]
@@ -230,6 +231,11 @@ def _cmd_eval(a) -> int:
     return 1 if bad else 0
 
 
+def _cmd_stack(a) -> int:
+    from tst import stack  # noqa: PLC0415
+    return stack.main(a.stack_action, a.base, a.head, a.prefix, a.json, a.bodies, a.force)
+
+
 def _cmd_attribution(a) -> int:
     from tst import attribution  # noqa: PLC0415
     return attribution.main(a.action, a.file, a.base, a.head, a.body_env)
@@ -286,6 +292,20 @@ def parser() -> argparse.ArgumentParser:
     rep.add_argument("--narrate", action="store_true", help="add a 3-sentence Claude summary")
     rep.add_argument("--fail-on-block", action="store_true")
     rep.set_defaults(fn=_cmd_pr)
+    sz = prs.add_parser("size", help="count the files a PR changes against the limit (rule 9)")
+    sz.add_argument("--base", default="origin/main")
+    sz.add_argument("--head", default="HEAD", help="a ref, or WORKTREE for uncommitted changes")
+    sz.set_defaults(fn=_cmd_stack, stack_action="size", prefix=None, json=False, bodies=None,
+                    force=False)
+    st = prs.add_parser("stack", help="split a change of more than the limit into stacked PRs")
+    st.add_argument("stack_action", choices=["plan", "build"])
+    st.add_argument("--base", default="origin/main")
+    st.add_argument("--head", default="HEAD")
+    st.add_argument("--prefix", help="branch prefix, e.g. stack/my-change")
+    st.add_argument("--json", action="store_true")
+    st.add_argument("--bodies", help="write a PR description per stack into this folder")
+    st.add_argument("--force", action="store_true", help="build: move branches that exist")
+    st.set_defaults(fn=_cmd_stack)
 
     gt = sub.add_parser("gate", help="path policy")
     gt.add_argument("action", choices=["check", "hook"])

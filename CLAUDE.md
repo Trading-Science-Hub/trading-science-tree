@@ -58,6 +58,7 @@ uv run tst run                                 # ingest → transform → scienc
 uv run tst loop run strategy-research          # one research cycle on the current warehouse
 uv run tst kg query <name>                     # ask the knowledge graph; never read graph.json whole
 uv run tst pr report --base origin/main        # the PR impact report, locally
+uv run tst pr stack plan --base origin/main    # over 10 files? the split into stacked PRs (rule 9)
 uv run tst portfolio review                    # read-only review of the latest Kite snapshot
 uv run pytest -q && uv run ruff check .        # tests and lint
 ```
@@ -109,6 +110,13 @@ The warehouse is set by `PF_DUCKDB_PATH`, by default
    Code. The `.githooks/commit-msg` hook rewrites any commit message in a clone where
    `uv run tst attribution install` has run. The `attribution` workflow fails a PR whose
    commits or description break the rule.
+9. **A PR changes at most 10 files.** Every file a person writes counts. A file the repo
+   regenerates (`gate.yaml` `paths.generated`) rides with its source and doesn't count.
+   A bigger change ships as a stack of PRs. Each PR in the stack is one logical unit of at
+   most 10 files: one layer, in dependency order, that makes sense on its own. Each targets
+   the branch of the PR below it. Check with `uv run tst pr size --base <target>`. Plan the
+   split with `tst pr stack plan` and build the branches with `tst pr stack build` (the
+   `stack-prs` skill). The PR report blocks a PR over the limit.
 
 ## How to work here
 
