@@ -1,0 +1,46 @@
+{
+  "permutation_importance": {
+    "bb_z_20": -0.00643,
+    "beta_60": 0.02018,
+    "dist_52w_high": -0.00054,
+    "ma_200_gap": 0.04006,
+    "ma_50_gap": 0.02758,
+    "mom_12_1": 0.02943,
+    "parkinson_vol_21": 0.00429,
+    "ppo_12_26": 0.00765,
+    "rel_strength_63": 0.04542,
+    "ret_21d": -0.01116,
+    "ret_5d": 0.0097,
+    "ret_63d": 0.02529,
+    "rsi_14": -0.01053,
+    "vol_21": 0.00414,
+    "vol_63": -0.00302,
+    "volume_z_21": 0.00419
+  },
+  "scores": {
+    "ensemble": {
+      "accuracy": 0.5257,
+      "auc": 0.5322,
+      "brier": 0.2505,
+      "log_loss": 0.6944
+    },
+    "hgb": {
+      "accuracy": 0.5246,
+      "auc": 0.5243,
+      "brier": 0.2552,
+      "log_loss": 0.7051
+    },
+    "logit": {
+      "accuracy": 0.521,
+      "auc": 0.5302,
+      "brier": 0.2512,
+      "log_loss": 0.6959
+    },
+    "rf": {
+      "accuracy": 0.528,
+      "auc": 0.5291,
+      "brier": 0.25,
+      "log_loss": 0.6934
+    }
+  }
+}

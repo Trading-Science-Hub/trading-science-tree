@@ -1,0 +1,9 @@
+{
+  "data_mode": "synthetic",
+  "fitted_on": "development window",
+  "holdout_start": "2024-10-15",
+  "method": "hierarchical_risk_parity",
+  "weights": {
+    "regime_trend": 1.0
+  }
+}
