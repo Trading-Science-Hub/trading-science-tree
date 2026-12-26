@@ -71,7 +71,12 @@ attribution line (rule 8).
 
 ## 5. Merge, bottom up
 
-- **Order.** Merge PR 1 first. GitHub retargets PR 2 to the base branch, and so on.
+- **Order.** Merge PR 1 first, then delete its branch. GitHub retargets PR 2 to the base
+  branch only when that branch is deleted. If the repository doesn't delete head branches
+  on merge, delete each one by hand or change PR 2's base yourself.
+- **Merge commits, not squash.** A merge commit keeps the stack's commits, so the next PR
+  shows only its own files. A squash or rebase merge writes new commits, and the next PR
+  shows the lower PR's files again until its branch is rebased onto the base.
 - **A change asked for low in the stack:** make it on that PR's branch, then rebase the
   branches above it with `git rebase --update-refs`.
 - **Never** merge a higher PR into a lower one.
