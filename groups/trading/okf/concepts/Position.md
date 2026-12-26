@@ -24,6 +24,8 @@ okf_x_identity: position_id
 # Relations
 
 * [position_in_broker_account](/relations/position_in_broker_account.md) — Position is open in BrokerAccount
+* [position_of_instrument](/relations/position_of_instrument.md) — Position is a position in Instrument
+* [position_on_exchange](/relations/position_on_exchange.md) — Position is open on Exchange
 
 # Lineage
 

@@ -927,7 +927,7 @@
    "label": "fct_market_movers_daily.rank",
    "props": {
     "model": "fct_market_movers_daily",
-    "role": "natural_key"
+    "role": "ordinal"
    }
   },
   {
@@ -2456,7 +2456,7 @@
    "label": "stg_nse_bse__market_movers.rank",
    "props": {
     "model": "stg_nse_bse__market_movers",
-    "role": "natural_key"
+    "role": "ordinal"
    }
   },
   {
@@ -2676,7 +2676,7 @@
    "label": "stg_nse_bse__stock_metrics.seq",
    "props": {
     "model": "stg_nse_bse__stock_metrics",
-    "role": "natural_key"
+    "role": "ordinal"
    }
   },
   {
@@ -3709,7 +3709,7 @@
    "layer": "ingest",
    "label": "kite_profile.account_ref",
    "props": {
-    "role": "natural_key",
+    "role": "foreign_key",
     "table": "kite.kite_profile"
    }
   },
@@ -3788,6 +3788,226 @@
    "props": {
     "role": "status_enum",
     "table": "kite.kite_profile"
+   }
+  },
+  {
+   "id": "col:table:market_data.daily_bars.adj_close",
+   "kind": "Column",
+   "name": "adj_close",
+   "layer": "ingest",
+   "label": "daily_bars.adj_close",
+   "props": {
+    "role": "unit_price",
+    "table": "market_data.daily_bars"
+   }
+  },
+  {
+   "id": "col:table:market_data.daily_bars.bar_id",
+   "kind": "Column",
+   "name": "bar_id",
+   "layer": "ingest",
+   "label": "daily_bars.bar_id",
+   "props": {
+    "role": "natural_key",
+    "table": "market_data.daily_bars"
+   }
+  },
+  {
+   "id": "col:table:market_data.daily_bars.close",
+   "kind": "Column",
+   "name": "close",
+   "layer": "ingest",
+   "label": "daily_bars.close",
+   "props": {
+    "role": "unit_price",
+    "table": "market_data.daily_bars"
+   }
+  },
+  {
+   "id": "col:table:market_data.daily_bars.currency",
+   "kind": "Column",
+   "name": "currency",
+   "layer": "ingest",
+   "label": "daily_bars.currency",
+   "props": {
+    "role": "currency_code",
+    "table": "market_data.daily_bars"
+   }
+  },
+  {
+   "id": "col:table:market_data.daily_bars.data_mode",
+   "kind": "Column",
+   "name": "data_mode",
+   "layer": "ingest",
+   "label": "daily_bars.data_mode",
+   "props": {
+    "role": "status_enum",
+    "table": "market_data.daily_bars"
+   }
+  },
+  {
+   "id": "col:table:market_data.daily_bars.exchange_code",
+   "kind": "Column",
+   "name": "exchange_code",
+   "layer": "ingest",
+   "label": "daily_bars.exchange_code",
+   "props": {
+    "role": "foreign_key",
+    "table": "market_data.daily_bars"
+   }
+  },
+  {
+   "id": "col:table:market_data.daily_bars.high",
+   "kind": "Column",
+   "name": "high",
+   "layer": "ingest",
+   "label": "daily_bars.high",
+   "props": {
+    "role": "unit_price",
+    "table": "market_data.daily_bars"
+   }
+  },
+  {
+   "id": "col:table:market_data.daily_bars.instrument_id",
+   "kind": "Column",
+   "name": "instrument_id",
+   "layer": "ingest",
+   "label": "daily_bars.instrument_id",
+   "props": {
+    "role": "foreign_key",
+    "table": "market_data.daily_bars"
+   }
+  },
+  {
+   "id": "col:table:market_data.daily_bars.low",
+   "kind": "Column",
+   "name": "low",
+   "layer": "ingest",
+   "label": "daily_bars.low",
+   "props": {
+    "role": "unit_price",
+    "table": "market_data.daily_bars"
+   }
+  },
+  {
+   "id": "col:table:market_data.daily_bars.open",
+   "kind": "Column",
+   "name": "open",
+   "layer": "ingest",
+   "label": "daily_bars.open",
+   "props": {
+    "role": "unit_price",
+    "table": "market_data.daily_bars"
+   }
+  },
+  {
+   "id": "col:table:market_data.daily_bars.trade_date",
+   "kind": "Column",
+   "name": "trade_date",
+   "layer": "ingest",
+   "label": "daily_bars.trade_date",
+   "props": {
+    "role": "event_time",
+    "table": "market_data.daily_bars"
+   }
+  },
+  {
+   "id": "col:table:market_data.daily_bars.volume",
+   "kind": "Column",
+   "name": "volume",
+   "layer": "ingest",
+   "label": "daily_bars.volume",
+   "props": {
+    "role": "quantity",
+    "table": "market_data.daily_bars"
+   }
+  },
+  {
+   "id": "col:table:market_data.index_bars.close",
+   "kind": "Column",
+   "name": "close",
+   "layer": "ingest",
+   "label": "index_bars.close",
+   "props": {
+    "role": "unit_price",
+    "table": "market_data.index_bars"
+   }
+  },
+  {
+   "id": "col:table:market_data.index_bars.data_mode",
+   "kind": "Column",
+   "name": "data_mode",
+   "layer": "ingest",
+   "label": "index_bars.data_mode",
+   "props": {
+    "role": "status_enum",
+    "table": "market_data.index_bars"
+   }
+  },
+  {
+   "id": "col:table:market_data.index_bars.high",
+   "kind": "Column",
+   "name": "high",
+   "layer": "ingest",
+   "label": "index_bars.high",
+   "props": {
+    "role": "unit_price",
+    "table": "market_data.index_bars"
+   }
+  },
+  {
+   "id": "col:table:market_data.index_bars.index_bar_id",
+   "kind": "Column",
+   "name": "index_bar_id",
+   "layer": "ingest",
+   "label": "index_bars.index_bar_id",
+   "props": {
+    "role": "natural_key",
+    "table": "market_data.index_bars"
+   }
+  },
+  {
+   "id": "col:table:market_data.index_bars.index_code",
+   "kind": "Column",
+   "name": "index_code",
+   "layer": "ingest",
+   "label": "index_bars.index_code",
+   "props": {
+    "role": "foreign_key",
+    "table": "market_data.index_bars"
+   }
+  },
+  {
+   "id": "col:table:market_data.index_bars.low",
+   "kind": "Column",
+   "name": "low",
+   "layer": "ingest",
+   "label": "index_bars.low",
+   "props": {
+    "role": "unit_price",
+    "table": "market_data.index_bars"
+   }
+  },
+  {
+   "id": "col:table:market_data.index_bars.open",
+   "kind": "Column",
+   "name": "open",
+   "layer": "ingest",
+   "label": "index_bars.open",
+   "props": {
+    "role": "unit_price",
+    "table": "market_data.index_bars"
+   }
+  },
+  {
+   "id": "col:table:market_data.index_bars.trade_date",
+   "kind": "Column",
+   "name": "trade_date",
+   "layer": "ingest",
+   "label": "index_bars.trade_date",
+   "props": {
+    "role": "event_time",
+    "table": "market_data.index_bars"
    }
   },
   {
@@ -3918,7 +4138,7 @@
    "layer": "ingest",
    "label": "nse_bse_market_movers.rank",
    "props": {
-    "role": "natural_key",
+    "role": "ordinal",
     "table": "nse_bse.nse_bse_market_movers"
    }
   },
@@ -4127,7 +4347,7 @@
    "layer": "ingest",
    "label": "nse_bse_stock_metrics.seq",
    "props": {
-    "role": "natural_key",
+    "role": "ordinal",
     "table": "nse_bse.nse_bse_stock_metrics"
    }
   },
@@ -4173,6 +4393,743 @@
    "props": {
     "role": "free_text",
     "table": "nse_bse.nse_bse_stock_metrics"
+   }
+  },
+  {
+   "id": "col:table:research_ledger.backtest_trials.annual_turnover",
+   "kind": "Column",
+   "name": "annual_turnover",
+   "layer": "ingest",
+   "label": "backtest_trials.annual_turnover",
+   "props": {
+    "role": "ratio_statistic",
+    "table": "research_ledger.backtest_trials"
+   }
+  },
+  {
+   "id": "col:table:research_ledger.backtest_trials.cagr",
+   "kind": "Column",
+   "name": "cagr",
+   "layer": "ingest",
+   "label": "backtest_trials.cagr",
+   "props": {
+    "role": "return_fraction",
+    "table": "research_ledger.backtest_trials"
+   }
+  },
+  {
+   "id": "col:table:research_ledger.backtest_trials.calmar",
+   "kind": "Column",
+   "name": "calmar",
+   "layer": "ingest",
+   "label": "backtest_trials.calmar",
+   "props": {
+    "role": "ratio_statistic",
+    "table": "research_ledger.backtest_trials"
+   }
+  },
+  {
+   "id": "col:table:research_ledger.backtest_trials.data_mode",
+   "kind": "Column",
+   "name": "data_mode",
+   "layer": "ingest",
+   "label": "backtest_trials.data_mode",
+   "props": {
+    "role": "status_enum",
+    "table": "research_ledger.backtest_trials"
+   }
+  },
+  {
+   "id": "col:table:research_ledger.backtest_trials.deflated_sharpe",
+   "kind": "Column",
+   "name": "deflated_sharpe",
+   "layer": "ingest",
+   "label": "backtest_trials.deflated_sharpe",
+   "props": {
+    "role": "probability",
+    "table": "research_ledger.backtest_trials"
+   }
+  },
+  {
+   "id": "col:table:research_ledger.backtest_trials.max_drawdown",
+   "kind": "Column",
+   "name": "max_drawdown",
+   "layer": "ingest",
+   "label": "backtest_trials.max_drawdown",
+   "props": {
+    "role": "rate_fraction",
+    "table": "research_ledger.backtest_trials"
+   }
+  },
+  {
+   "id": "col:table:research_ledger.backtest_trials.n_trials",
+   "kind": "Column",
+   "name": "n_trials",
+   "layer": "ingest",
+   "label": "backtest_trials.n_trials",
+   "props": {
+    "role": "quantity",
+    "table": "research_ledger.backtest_trials"
+   }
+  },
+  {
+   "id": "col:table:research_ledger.backtest_trials.params_json",
+   "kind": "Column",
+   "name": "params_json",
+   "layer": "ingest",
+   "label": "backtest_trials.params_json",
+   "props": {
+    "role": "free_text",
+    "table": "research_ledger.backtest_trials"
+   }
+  },
+  {
+   "id": "col:table:research_ledger.backtest_trials.pbo",
+   "kind": "Column",
+   "name": "pbo",
+   "layer": "ingest",
+   "label": "backtest_trials.pbo",
+   "props": {
+    "role": "probability",
+    "table": "research_ledger.backtest_trials"
+   }
+  },
+  {
+   "id": "col:table:research_ledger.backtest_trials.reasons",
+   "kind": "Column",
+   "name": "reasons",
+   "layer": "ingest",
+   "label": "backtest_trials.reasons",
+   "props": {
+    "role": "free_text",
+    "table": "research_ledger.backtest_trials"
+   }
+  },
+  {
+   "id": "col:table:research_ledger.backtest_trials.record_hash",
+   "kind": "Column",
+   "name": "record_hash",
+   "layer": "ingest",
+   "label": "backtest_trials.record_hash",
+   "props": {
+    "role": "free_text",
+    "table": "research_ledger.backtest_trials"
+   }
+  },
+  {
+   "id": "col:table:research_ledger.backtest_trials.revision",
+   "kind": "Column",
+   "name": "revision",
+   "layer": "ingest",
+   "label": "backtest_trials.revision",
+   "props": {
+    "role": "quantity",
+    "table": "research_ledger.backtest_trials"
+   }
+  },
+  {
+   "id": "col:table:research_ledger.backtest_trials.sharpe",
+   "kind": "Column",
+   "name": "sharpe",
+   "layer": "ingest",
+   "label": "backtest_trials.sharpe",
+   "props": {
+    "role": "ratio_statistic",
+    "table": "research_ledger.backtest_trials"
+   }
+  },
+  {
+   "id": "col:table:research_ledger.backtest_trials.sortino",
+   "kind": "Column",
+   "name": "sortino",
+   "layer": "ingest",
+   "label": "backtest_trials.sortino",
+   "props": {
+    "role": "ratio_statistic",
+    "table": "research_ledger.backtest_trials"
+   }
+  },
+  {
+   "id": "col:table:research_ledger.backtest_trials.stage",
+   "kind": "Column",
+   "name": "stage",
+   "layer": "ingest",
+   "label": "backtest_trials.stage",
+   "props": {
+    "role": "status_enum",
+    "table": "research_ledger.backtest_trials"
+   }
+  },
+  {
+   "id": "col:table:research_ledger.backtest_trials.started_at",
+   "kind": "Column",
+   "name": "started_at",
+   "layer": "ingest",
+   "label": "backtest_trials.started_at",
+   "props": {
+    "role": "event_time",
+    "table": "research_ledger.backtest_trials"
+   }
+  },
+  {
+   "id": "col:table:research_ledger.backtest_trials.strategy_id",
+   "kind": "Column",
+   "name": "strategy_id",
+   "layer": "ingest",
+   "label": "backtest_trials.strategy_id",
+   "props": {
+    "role": "foreign_key",
+    "table": "research_ledger.backtest_trials"
+   }
+  },
+  {
+   "id": "col:table:research_ledger.backtest_trials.trades",
+   "kind": "Column",
+   "name": "trades",
+   "layer": "ingest",
+   "label": "backtest_trials.trades",
+   "props": {
+    "role": "quantity",
+    "table": "research_ledger.backtest_trials"
+   }
+  },
+  {
+   "id": "col:table:research_ledger.backtest_trials.trial_id",
+   "kind": "Column",
+   "name": "trial_id",
+   "layer": "ingest",
+   "label": "backtest_trials.trial_id",
+   "props": {
+    "role": "natural_key",
+    "table": "research_ledger.backtest_trials"
+   }
+  },
+  {
+   "id": "col:table:research_ledger.backtest_trials.verdict",
+   "kind": "Column",
+   "name": "verdict",
+   "layer": "ingest",
+   "label": "backtest_trials.verdict",
+   "props": {
+    "role": "status_enum",
+    "table": "research_ledger.backtest_trials"
+   }
+  },
+  {
+   "id": "col:table:research_ledger.backtest_trials.window_end",
+   "kind": "Column",
+   "name": "window_end",
+   "layer": "ingest",
+   "label": "backtest_trials.window_end",
+   "props": {
+    "role": "reference_date",
+    "table": "research_ledger.backtest_trials"
+   }
+  },
+  {
+   "id": "col:table:research_ledger.backtest_trials.window_name",
+   "kind": "Column",
+   "name": "window_name",
+   "layer": "ingest",
+   "label": "backtest_trials.window_name",
+   "props": {
+    "role": "status_enum",
+    "table": "research_ledger.backtest_trials"
+   }
+  },
+  {
+   "id": "col:table:research_ledger.backtest_trials.window_start",
+   "kind": "Column",
+   "name": "window_start",
+   "layer": "ingest",
+   "label": "backtest_trials.window_start",
+   "props": {
+    "role": "reference_date",
+    "table": "research_ledger.backtest_trials"
+   }
+  },
+  {
+   "id": "col:table:research_ledger.market_regimes.garch_vol_forecast",
+   "kind": "Column",
+   "name": "garch_vol_forecast",
+   "layer": "ingest",
+   "label": "market_regimes.garch_vol_forecast",
+   "props": {
+    "role": "ratio_statistic",
+    "table": "research_ledger.market_regimes"
+   }
+  },
+  {
+   "id": "col:table:research_ledger.market_regimes.index_code",
+   "kind": "Column",
+   "name": "index_code",
+   "layer": "ingest",
+   "label": "market_regimes.index_code",
+   "props": {
+    "role": "foreign_key",
+    "table": "research_ledger.market_regimes"
+   }
+  },
+  {
+   "id": "col:table:research_ledger.market_regimes.regime_date",
+   "kind": "Column",
+   "name": "regime_date",
+   "layer": "ingest",
+   "label": "market_regimes.regime_date",
+   "props": {
+    "role": "event_time",
+    "table": "research_ledger.market_regimes"
+   }
+  },
+  {
+   "id": "col:table:research_ledger.market_regimes.regime_id",
+   "kind": "Column",
+   "name": "regime_id",
+   "layer": "ingest",
+   "label": "market_regimes.regime_id",
+   "props": {
+    "role": "natural_key",
+    "table": "research_ledger.market_regimes"
+   }
+  },
+  {
+   "id": "col:table:research_ledger.market_regimes.regime_label",
+   "kind": "Column",
+   "name": "regime_label",
+   "layer": "ingest",
+   "label": "market_regimes.regime_label",
+   "props": {
+    "role": "status_enum",
+    "table": "research_ledger.market_regimes"
+   }
+  },
+  {
+   "id": "col:table:research_ledger.market_regimes.stress_probability",
+   "kind": "Column",
+   "name": "stress_probability",
+   "layer": "ingest",
+   "label": "market_regimes.stress_probability",
+   "props": {
+    "role": "probability",
+    "table": "research_ledger.market_regimes"
+   }
+  },
+  {
+   "id": "col:table:research_ledger.model_forecasts.forecast_date",
+   "kind": "Column",
+   "name": "forecast_date",
+   "layer": "ingest",
+   "label": "model_forecasts.forecast_date",
+   "props": {
+    "role": "event_time",
+    "table": "research_ledger.model_forecasts"
+   }
+  },
+  {
+   "id": "col:table:research_ledger.model_forecasts.forecast_id",
+   "kind": "Column",
+   "name": "forecast_id",
+   "layer": "ingest",
+   "label": "model_forecasts.forecast_id",
+   "props": {
+    "role": "natural_key",
+    "table": "research_ledger.model_forecasts"
+   }
+  },
+  {
+   "id": "col:table:research_ledger.model_forecasts.instrument_id",
+   "kind": "Column",
+   "name": "instrument_id",
+   "layer": "ingest",
+   "label": "model_forecasts.instrument_id",
+   "props": {
+    "role": "foreign_key",
+    "table": "research_ledger.model_forecasts"
+   }
+  },
+  {
+   "id": "col:table:research_ledger.model_forecasts.label",
+   "kind": "Column",
+   "name": "label",
+   "layer": "ingest",
+   "label": "model_forecasts.label",
+   "props": {
+    "role": "status_enum",
+    "table": "research_ledger.model_forecasts"
+   }
+  },
+  {
+   "id": "col:table:research_ledger.model_forecasts.model_id",
+   "kind": "Column",
+   "name": "model_id",
+   "layer": "ingest",
+   "label": "model_forecasts.model_id",
+   "props": {
+    "role": "status_enum",
+    "table": "research_ledger.model_forecasts"
+   }
+  },
+  {
+   "id": "col:table:research_ledger.model_forecasts.prob_up",
+   "kind": "Column",
+   "name": "prob_up",
+   "layer": "ingest",
+   "label": "model_forecasts.prob_up",
+   "props": {
+    "role": "probability",
+    "table": "research_ledger.model_forecasts"
+   }
+  },
+  {
+   "id": "col:table:research_ledger.signals.instrument_id",
+   "kind": "Column",
+   "name": "instrument_id",
+   "layer": "ingest",
+   "label": "signals.instrument_id",
+   "props": {
+    "role": "foreign_key",
+    "table": "research_ledger.signals"
+   }
+  },
+  {
+   "id": "col:table:research_ledger.signals.signal_date",
+   "kind": "Column",
+   "name": "signal_date",
+   "layer": "ingest",
+   "label": "signals.signal_date",
+   "props": {
+    "role": "event_time",
+    "table": "research_ledger.signals"
+   }
+  },
+  {
+   "id": "col:table:research_ledger.signals.signal_id",
+   "kind": "Column",
+   "name": "signal_id",
+   "layer": "ingest",
+   "label": "signals.signal_id",
+   "props": {
+    "role": "natural_key",
+    "table": "research_ledger.signals"
+   }
+  },
+  {
+   "id": "col:table:research_ledger.signals.strategy_id",
+   "kind": "Column",
+   "name": "strategy_id",
+   "layer": "ingest",
+   "label": "signals.strategy_id",
+   "props": {
+    "role": "foreign_key",
+    "table": "research_ledger.signals"
+   }
+  },
+  {
+   "id": "col:table:research_ledger.signals.target_weight",
+   "kind": "Column",
+   "name": "target_weight",
+   "layer": "ingest",
+   "label": "signals.target_weight",
+   "props": {
+    "role": "weight",
+    "table": "research_ledger.signals"
+   }
+  },
+  {
+   "id": "col:table:strategy_library.strategy_cards.asset_class",
+   "kind": "Column",
+   "name": "asset_class",
+   "layer": "ingest",
+   "label": "strategy_cards.asset_class",
+   "props": {
+    "role": "status_enum",
+    "table": "strategy_library.strategy_cards"
+   }
+  },
+  {
+   "id": "col:table:strategy_library.strategy_cards.card_id",
+   "kind": "Column",
+   "name": "card_id",
+   "layer": "ingest",
+   "label": "strategy_cards.card_id",
+   "props": {
+    "role": "natural_key",
+    "table": "strategy_library.strategy_cards"
+   }
+  },
+  {
+   "id": "col:table:strategy_library.strategy_cards.data_needed",
+   "kind": "Column",
+   "name": "data_needed",
+   "layer": "ingest",
+   "label": "strategy_cards.data_needed",
+   "props": {
+    "role": "free_text",
+    "table": "strategy_library.strategy_cards"
+   }
+  },
+  {
+   "id": "col:table:strategy_library.strategy_cards.failure_modes",
+   "kind": "Column",
+   "name": "failure_modes",
+   "layer": "ingest",
+   "label": "strategy_cards.failure_modes",
+   "props": {
+    "role": "free_text",
+    "table": "strategy_library.strategy_cards"
+   }
+  },
+  {
+   "id": "col:table:strategy_library.strategy_cards.holding_period",
+   "kind": "Column",
+   "name": "holding_period",
+   "layer": "ingest",
+   "label": "strategy_cards.holding_period",
+   "props": {
+    "role": "status_enum",
+    "table": "strategy_library.strategy_cards"
+   }
+  },
+  {
+   "id": "col:table:strategy_library.strategy_cards.idea",
+   "kind": "Column",
+   "name": "idea",
+   "layer": "ingest",
+   "label": "strategy_cards.idea",
+   "props": {
+    "role": "free_text",
+    "table": "strategy_library.strategy_cards"
+   }
+  },
+  {
+   "id": "col:table:strategy_library.strategy_cards.level",
+   "kind": "Column",
+   "name": "level",
+   "layer": "ingest",
+   "label": "strategy_cards.level",
+   "props": {
+    "role": "status_enum",
+    "table": "strategy_library.strategy_cards"
+   }
+  },
+  {
+   "id": "col:table:strategy_library.strategy_cards.markets",
+   "kind": "Column",
+   "name": "markets",
+   "layer": "ingest",
+   "label": "strategy_cards.markets",
+   "props": {
+    "role": "free_text",
+    "table": "strategy_library.strategy_cards"
+   }
+  },
+  {
+   "id": "col:table:strategy_library.strategy_cards.rationale",
+   "kind": "Column",
+   "name": "rationale",
+   "layer": "ingest",
+   "label": "strategy_cards.rationale",
+   "props": {
+    "role": "free_text",
+    "table": "strategy_library.strategy_cards"
+   }
+  },
+  {
+   "id": "col:table:strategy_library.strategy_cards.reference",
+   "kind": "Column",
+   "name": "reference",
+   "layer": "ingest",
+   "label": "strategy_cards.reference",
+   "props": {
+    "role": "free_text",
+    "table": "strategy_library.strategy_cards"
+   }
+  },
+  {
+   "id": "col:table:strategy_library.strategy_cards.rules",
+   "kind": "Column",
+   "name": "rules",
+   "layer": "ingest",
+   "label": "strategy_cards.rules",
+   "props": {
+    "role": "free_text",
+    "table": "strategy_library.strategy_cards"
+   }
+  },
+  {
+   "id": "col:table:strategy_library.strategy_cards.source_commit",
+   "kind": "Column",
+   "name": "source_commit",
+   "layer": "ingest",
+   "label": "strategy_cards.source_commit",
+   "props": {
+    "role": "free_text",
+    "table": "strategy_library.strategy_cards"
+   }
+  },
+  {
+   "id": "col:table:strategy_library.strategy_cards.source_path",
+   "kind": "Column",
+   "name": "source_path",
+   "layer": "ingest",
+   "label": "strategy_cards.source_path",
+   "props": {
+    "role": "free_text",
+    "table": "strategy_library.strategy_cards"
+   }
+  },
+  {
+   "id": "col:table:strategy_library.strategy_cards.source_repo",
+   "kind": "Column",
+   "name": "source_repo",
+   "layer": "ingest",
+   "label": "strategy_cards.source_repo",
+   "props": {
+    "role": "status_enum",
+    "table": "strategy_library.strategy_cards"
+   }
+  },
+  {
+   "id": "col:table:strategy_library.strategy_cards.tagline",
+   "kind": "Column",
+   "name": "tagline",
+   "layer": "ingest",
+   "label": "strategy_cards.tagline",
+   "props": {
+    "role": "free_text",
+    "table": "strategy_library.strategy_cards"
+   }
+  },
+  {
+   "id": "col:table:strategy_library.strategy_cards.title",
+   "kind": "Column",
+   "name": "title",
+   "layer": "ingest",
+   "label": "strategy_cards.title",
+   "props": {
+    "role": "free_text",
+    "table": "strategy_library.strategy_cards"
+   }
+  },
+  {
+   "id": "col:table:strategy_library.strategy_registry.card_id",
+   "kind": "Column",
+   "name": "card_id",
+   "layer": "ingest",
+   "label": "strategy_registry.card_id",
+   "props": {
+    "role": "foreign_key",
+    "table": "strategy_library.strategy_registry"
+   }
+  },
+  {
+   "id": "col:table:strategy_library.strategy_registry.family",
+   "kind": "Column",
+   "name": "family",
+   "layer": "ingest",
+   "label": "strategy_registry.family",
+   "props": {
+    "role": "status_enum",
+    "table": "strategy_library.strategy_registry"
+   }
+  },
+  {
+   "id": "col:table:strategy_library.strategy_registry.features",
+   "kind": "Column",
+   "name": "features",
+   "layer": "ingest",
+   "label": "strategy_registry.features",
+   "props": {
+    "role": "free_text",
+    "table": "strategy_library.strategy_registry"
+   }
+  },
+  {
+   "id": "col:table:strategy_library.strategy_registry.hypothesis",
+   "kind": "Column",
+   "name": "hypothesis",
+   "layer": "ingest",
+   "label": "strategy_registry.hypothesis",
+   "props": {
+    "role": "free_text",
+    "table": "strategy_library.strategy_registry"
+   }
+  },
+  {
+   "id": "col:table:strategy_library.strategy_registry.rationale",
+   "kind": "Column",
+   "name": "rationale",
+   "layer": "ingest",
+   "label": "strategy_registry.rationale",
+   "props": {
+    "role": "free_text",
+    "table": "strategy_library.strategy_registry"
+   }
+  },
+  {
+   "id": "col:table:strategy_library.strategy_registry.rebalance",
+   "kind": "Column",
+   "name": "rebalance",
+   "layer": "ingest",
+   "label": "strategy_registry.rebalance",
+   "props": {
+    "role": "status_enum",
+    "table": "strategy_library.strategy_registry"
+   }
+  },
+  {
+   "id": "col:table:strategy_library.strategy_registry.reference",
+   "kind": "Column",
+   "name": "reference",
+   "layer": "ingest",
+   "label": "strategy_registry.reference",
+   "props": {
+    "role": "free_text",
+    "table": "strategy_library.strategy_registry"
+   }
+  },
+  {
+   "id": "col:table:strategy_library.strategy_registry.requires_fno",
+   "kind": "Column",
+   "name": "requires_fno",
+   "layer": "ingest",
+   "label": "strategy_registry.requires_fno",
+   "props": {
+    "role": "flag",
+    "table": "strategy_library.strategy_registry"
+   }
+  },
+  {
+   "id": "col:table:strategy_library.strategy_registry.revision",
+   "kind": "Column",
+   "name": "revision",
+   "layer": "ingest",
+   "label": "strategy_registry.revision",
+   "props": {
+    "role": "quantity",
+    "table": "strategy_library.strategy_registry"
+   }
+  },
+  {
+   "id": "col:table:strategy_library.strategy_registry.strategy_id",
+   "kind": "Column",
+   "name": "strategy_id",
+   "layer": "ingest",
+   "label": "strategy_registry.strategy_id",
+   "props": {
+    "role": "natural_key",
+    "table": "strategy_library.strategy_registry"
+   }
+  },
+  {
+   "id": "col:table:strategy_library.strategy_registry.title",
+   "kind": "Column",
+   "name": "title",
+   "layer": "ingest",
+   "label": "strategy_registry.title",
+   "props": {
+    "role": "free_text",
+    "table": "strategy_library.strategy_registry"
    }
   },
   {
@@ -7917,6 +8874,18 @@
    }
   },
   {
+   "id": "relation:holding_on_exchange",
+   "kind": "Relation",
+   "name": "holding_on_exchange",
+   "layer": "ontology",
+   "label": "is quoted on",
+   "props": {
+    "cardinality": "MANY_TO_ONE",
+    "description": "The exchange Kite values the holding on (NSE or BSE).",
+    "inverse": "quotes"
+   }
+  },
+  {
    "id": "relation:index_level_of_market_index",
    "kind": "Relation",
    "name": "index_level_of_market_index",
@@ -8009,6 +8978,30 @@
    "props": {
     "cardinality": "MANY_TO_ONE",
     "description": "Every position snapshot belongs to one account.",
+    "inverse": "has open"
+   }
+  },
+  {
+   "id": "relation:position_of_instrument",
+   "kind": "Relation",
+   "name": "position_of_instrument",
+   "layer": "ontology",
+   "label": "is a position in",
+   "props": {
+    "cardinality": "MANY_TO_ONE",
+    "description": "Optional, as for Holding \u2014 only positions inside the desk's universe resolve to an Instrument.",
+    "inverse": "is held as a position"
+   }
+  },
+  {
+   "id": "relation:position_on_exchange",
+   "kind": "Relation",
+   "name": "position_on_exchange",
+   "layer": "ontology",
+   "label": "is open on",
+   "props": {
+    "cardinality": "MANY_TO_ONE",
+    "description": "The exchange (or segment, such as NFO) the position is open on.",
     "inverse": "has open"
    }
   },
@@ -8361,7 +9354,7 @@
    "props": {
     "concept": "BrokerAccount",
     "dbt_unique_id": "source.trading_india.kite.kite_profile",
-    "description": "The account's entitlements from Kite (portfolio mode=profile). Client ID, name, email and avatar are dropped before landing (ADR-0010).",
+    "description": "The account's entitlements from Kite (portfolio mode=profile). Client ID, name, email and avatar are dropped before landing (ADR-0010). profile_id (snapshot date and account_ref) is the row's key; account_ref names the account, as in every Kite resource.",
     "dlt_source": "kite",
     "grain": "one account per snapshot date"
    }
@@ -8375,7 +9368,9 @@
    "props": {
     "concept": "PriceBar",
     "dbt_unique_id": "source.trading_india.market_data.daily_bars",
-    "dlt_source": "market_data"
+    "description": "Daily OHLCV candles per NSE equity, in rupees as quoted; adj_close is the source's split/dividend-adjusted close. Unadjusted, unconverted.",
+    "dlt_source": "market_data",
+    "grain": "one instrument per NSE session"
    }
   },
   {
@@ -8387,7 +9382,9 @@
    "props": {
     "concept": "IndexLevel",
     "dbt_unique_id": "source.trading_india.market_data.index_bars",
-    "dlt_source": "market_data"
+    "description": "Daily OHLC levels for NIFTY 50, NIFTY BANK and India VIX. VIX is an annualised implied-volatility percentage, not a price.",
+    "dlt_source": "market_data",
+    "grain": "one index per NSE session"
    }
   },
   {
@@ -8455,7 +9452,9 @@
    "props": {
     "concept": "BacktestTrial",
     "dbt_unique_id": "source.trading_india.research_ledger.backtest_trials",
-    "dlt_source": "research_ledger"
+    "description": "Every trial the research loop ran, from the append-only ledger: stage, window, parameters, statistics and the gate's verdict. Nothing is deleted.",
+    "dlt_source": "research_ledger",
+    "grain": "one validation-stage run of one strategy revision"
    }
   },
   {
@@ -8467,7 +9466,9 @@
    "props": {
     "concept": "MarketRegime",
     "dbt_unique_id": "source.trading_india.research_ledger.market_regimes",
-    "dlt_source": "research_ledger"
+    "description": "Causal market regimes: a Gaussian mixture refit on an expanding window, plus a GARCH(1,1) one-day volatility forecast for the benchmark.",
+    "dlt_source": "research_ledger",
+    "grain": "one benchmark index per session"
    }
   },
   {
@@ -8479,7 +9480,9 @@
    "props": {
     "concept": "ModelForecast",
     "dbt_unique_id": "source.trading_india.research_ledger.model_forecasts",
-    "dlt_source": "research_ledger"
+    "description": "Walk-forward, purged out-of-sample probabilities that the triple-barrier label is a profit-take, per model in the zoo and their soft-vote ensemble.",
+    "dlt_source": "research_ledger",
+    "grain": "one model's out-of-sample forecast for one instrument on one session"
    }
   },
   {
@@ -8491,7 +9494,9 @@
    "props": {
     "concept": "Signal",
     "dbt_unique_id": "source.trading_india.research_ledger.signals",
-    "dlt_source": "research_ledger"
+    "description": "Target portfolio weights decided at the close, executed at the next open. Only strategies that passed the hold-out produce signals.",
+    "dlt_source": "research_ledger",
+    "grain": "one strategy's target weight for one instrument on one session"
    }
   },
   {
@@ -8553,7 +9558,9 @@
    "props": {
     "concept": "StrategyCard",
     "dbt_unique_id": "source.trading_india.strategy_library.strategy_cards",
-    "dlt_source": "strategy_library"
+    "description": "Strategy cards from the vendored awesome-claude-trading library: the idea, its economic rationale, rules, failure modes and the original paper.",
+    "dlt_source": "strategy_library",
+    "grain": "one published strategy idea"
    }
   },
   {
@@ -8565,7 +9572,9 @@
    "props": {
     "concept": "Strategy",
     "dbt_unique_id": "source.trading_india.strategy_library.strategy_registry",
-    "dlt_source": "strategy_library"
+    "description": "Strategies this desk has implemented, with hypothesis, mechanism, paper, rebalance frequency and whether they need F&O (shorting) to trade.",
+    "dlt_source": "strategy_library",
+    "grain": "one implemented strategy"
    }
   },
   {
@@ -10284,6 +11293,24 @@
    "props": {}
   },
   {
+   "src": "col:table:market_data.daily_bars.exchange_code",
+   "dst": "concept:Exchange",
+   "kind": "links_to",
+   "props": {}
+  },
+  {
+   "src": "col:table:market_data.daily_bars.instrument_id",
+   "dst": "concept:Instrument",
+   "kind": "links_to",
+   "props": {}
+  },
+  {
+   "src": "col:table:market_data.index_bars.index_code",
+   "dst": "concept:MarketIndex",
+   "kind": "links_to",
+   "props": {}
+  },
+  {
    "src": "col:table:nse_bse.nse_bse_market_movers.ticker",
    "dst": "concept:Instrument",
    "kind": "links_to",
@@ -10298,6 +11325,42 @@
   {
    "src": "col:table:nse_bse.nse_bse_stock_metrics.tradingsymbol",
    "dst": "concept:Instrument",
+   "kind": "links_to",
+   "props": {}
+  },
+  {
+   "src": "col:table:research_ledger.backtest_trials.strategy_id",
+   "dst": "concept:Strategy",
+   "kind": "links_to",
+   "props": {}
+  },
+  {
+   "src": "col:table:research_ledger.market_regimes.index_code",
+   "dst": "concept:MarketIndex",
+   "kind": "links_to",
+   "props": {}
+  },
+  {
+   "src": "col:table:research_ledger.model_forecasts.instrument_id",
+   "dst": "concept:Instrument",
+   "kind": "links_to",
+   "props": {}
+  },
+  {
+   "src": "col:table:research_ledger.signals.instrument_id",
+   "dst": "concept:Instrument",
+   "kind": "links_to",
+   "props": {}
+  },
+  {
+   "src": "col:table:research_ledger.signals.strategy_id",
+   "dst": "concept:Strategy",
+   "kind": "links_to",
+   "props": {}
+  },
+  {
+   "src": "col:table:strategy_library.strategy_registry.card_id",
+   "dst": "concept:StrategyCard",
    "kind": "links_to",
    "props": {}
   },
@@ -10537,7 +11600,19 @@
   },
   {
    "src": "concept:Exchange",
+   "dst": "relation:holding_on_exchange",
+   "kind": "range_of",
+   "props": {}
+  },
+  {
+   "src": "concept:Exchange",
    "dst": "relation:instrument_listed_on_exchange",
+   "kind": "range_of",
+   "props": {}
+  },
+  {
+   "src": "concept:Exchange",
+   "dst": "relation:position_on_exchange",
    "kind": "range_of",
    "props": {}
   },
@@ -10716,6 +11791,12 @@
    "props": {}
   },
   {
+   "src": "concept:Holding",
+   "dst": "relation:holding_on_exchange",
+   "kind": "domain_of",
+   "props": {}
+  },
+  {
    "src": "concept:IndexLevel",
    "dst": "concept:Event",
    "kind": "subclass_of",
@@ -10832,6 +11913,12 @@
   {
    "src": "concept:Instrument",
    "dst": "relation:news_item_about_instrument",
+   "kind": "range_of",
+   "props": {}
+  },
+  {
+   "src": "concept:Instrument",
+   "dst": "relation:position_of_instrument",
    "kind": "range_of",
    "props": {}
   },
@@ -11186,6 +12273,18 @@
   {
    "src": "concept:Position",
    "dst": "relation:position_in_broker_account",
+   "kind": "domain_of",
+   "props": {}
+  },
+  {
+   "src": "concept:Position",
+   "dst": "relation:position_of_instrument",
+   "kind": "domain_of",
+   "props": {}
+  },
+  {
+   "src": "concept:Position",
+   "dst": "relation:position_on_exchange",
    "kind": "domain_of",
    "props": {}
   },
@@ -16915,8 +18014,140 @@
   },
   {
    "src": "table:market_data.daily_bars",
+   "dst": "col:table:market_data.daily_bars.adj_close",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "table:market_data.daily_bars",
+   "dst": "col:table:market_data.daily_bars.bar_id",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "table:market_data.daily_bars",
+   "dst": "col:table:market_data.daily_bars.close",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "table:market_data.daily_bars",
+   "dst": "col:table:market_data.daily_bars.currency",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "table:market_data.daily_bars",
+   "dst": "col:table:market_data.daily_bars.data_mode",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "table:market_data.daily_bars",
+   "dst": "col:table:market_data.daily_bars.exchange_code",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "table:market_data.daily_bars",
+   "dst": "col:table:market_data.daily_bars.high",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "table:market_data.daily_bars",
+   "dst": "col:table:market_data.daily_bars.instrument_id",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "table:market_data.daily_bars",
+   "dst": "col:table:market_data.daily_bars.low",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "table:market_data.daily_bars",
+   "dst": "col:table:market_data.daily_bars.open",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "table:market_data.daily_bars",
+   "dst": "col:table:market_data.daily_bars.trade_date",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "table:market_data.daily_bars",
+   "dst": "col:table:market_data.daily_bars.volume",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "table:market_data.daily_bars",
+   "dst": "concept:PriceBar",
+   "kind": "instantiates",
+   "props": {}
+  },
+  {
+   "src": "table:market_data.daily_bars",
    "dst": "model:stg_market_data__daily_bars",
    "kind": "feeds",
+   "props": {}
+  },
+  {
+   "src": "table:market_data.index_bars",
+   "dst": "col:table:market_data.index_bars.close",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "table:market_data.index_bars",
+   "dst": "col:table:market_data.index_bars.data_mode",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "table:market_data.index_bars",
+   "dst": "col:table:market_data.index_bars.high",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "table:market_data.index_bars",
+   "dst": "col:table:market_data.index_bars.index_bar_id",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "table:market_data.index_bars",
+   "dst": "col:table:market_data.index_bars.index_code",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "table:market_data.index_bars",
+   "dst": "col:table:market_data.index_bars.low",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "table:market_data.index_bars",
+   "dst": "col:table:market_data.index_bars.open",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "table:market_data.index_bars",
+   "dst": "col:table:market_data.index_bars.trade_date",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "table:market_data.index_bars",
+   "dst": "concept:IndexLevel",
+   "kind": "instantiates",
    "props": {}
   },
   {
@@ -17185,8 +18416,194 @@
   },
   {
    "src": "table:research_ledger.backtest_trials",
+   "dst": "col:table:research_ledger.backtest_trials.annual_turnover",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "table:research_ledger.backtest_trials",
+   "dst": "col:table:research_ledger.backtest_trials.cagr",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "table:research_ledger.backtest_trials",
+   "dst": "col:table:research_ledger.backtest_trials.calmar",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "table:research_ledger.backtest_trials",
+   "dst": "col:table:research_ledger.backtest_trials.data_mode",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "table:research_ledger.backtest_trials",
+   "dst": "col:table:research_ledger.backtest_trials.deflated_sharpe",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "table:research_ledger.backtest_trials",
+   "dst": "col:table:research_ledger.backtest_trials.max_drawdown",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "table:research_ledger.backtest_trials",
+   "dst": "col:table:research_ledger.backtest_trials.n_trials",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "table:research_ledger.backtest_trials",
+   "dst": "col:table:research_ledger.backtest_trials.params_json",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "table:research_ledger.backtest_trials",
+   "dst": "col:table:research_ledger.backtest_trials.pbo",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "table:research_ledger.backtest_trials",
+   "dst": "col:table:research_ledger.backtest_trials.reasons",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "table:research_ledger.backtest_trials",
+   "dst": "col:table:research_ledger.backtest_trials.record_hash",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "table:research_ledger.backtest_trials",
+   "dst": "col:table:research_ledger.backtest_trials.revision",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "table:research_ledger.backtest_trials",
+   "dst": "col:table:research_ledger.backtest_trials.sharpe",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "table:research_ledger.backtest_trials",
+   "dst": "col:table:research_ledger.backtest_trials.sortino",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "table:research_ledger.backtest_trials",
+   "dst": "col:table:research_ledger.backtest_trials.stage",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "table:research_ledger.backtest_trials",
+   "dst": "col:table:research_ledger.backtest_trials.started_at",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "table:research_ledger.backtest_trials",
+   "dst": "col:table:research_ledger.backtest_trials.strategy_id",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "table:research_ledger.backtest_trials",
+   "dst": "col:table:research_ledger.backtest_trials.trades",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "table:research_ledger.backtest_trials",
+   "dst": "col:table:research_ledger.backtest_trials.trial_id",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "table:research_ledger.backtest_trials",
+   "dst": "col:table:research_ledger.backtest_trials.verdict",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "table:research_ledger.backtest_trials",
+   "dst": "col:table:research_ledger.backtest_trials.window_end",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "table:research_ledger.backtest_trials",
+   "dst": "col:table:research_ledger.backtest_trials.window_name",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "table:research_ledger.backtest_trials",
+   "dst": "col:table:research_ledger.backtest_trials.window_start",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "table:research_ledger.backtest_trials",
+   "dst": "concept:BacktestTrial",
+   "kind": "instantiates",
+   "props": {}
+  },
+  {
+   "src": "table:research_ledger.backtest_trials",
    "dst": "model:stg_research_ledger__backtest_trials",
    "kind": "feeds",
+   "props": {}
+  },
+  {
+   "src": "table:research_ledger.market_regimes",
+   "dst": "col:table:research_ledger.market_regimes.garch_vol_forecast",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "table:research_ledger.market_regimes",
+   "dst": "col:table:research_ledger.market_regimes.index_code",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "table:research_ledger.market_regimes",
+   "dst": "col:table:research_ledger.market_regimes.regime_date",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "table:research_ledger.market_regimes",
+   "dst": "col:table:research_ledger.market_regimes.regime_id",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "table:research_ledger.market_regimes",
+   "dst": "col:table:research_ledger.market_regimes.regime_label",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "table:research_ledger.market_regimes",
+   "dst": "col:table:research_ledger.market_regimes.stress_probability",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "table:research_ledger.market_regimes",
+   "dst": "concept:MarketRegime",
+   "kind": "instantiates",
    "props": {}
   },
   {
@@ -17197,8 +18614,86 @@
   },
   {
    "src": "table:research_ledger.model_forecasts",
+   "dst": "col:table:research_ledger.model_forecasts.forecast_date",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "table:research_ledger.model_forecasts",
+   "dst": "col:table:research_ledger.model_forecasts.forecast_id",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "table:research_ledger.model_forecasts",
+   "dst": "col:table:research_ledger.model_forecasts.instrument_id",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "table:research_ledger.model_forecasts",
+   "dst": "col:table:research_ledger.model_forecasts.label",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "table:research_ledger.model_forecasts",
+   "dst": "col:table:research_ledger.model_forecasts.model_id",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "table:research_ledger.model_forecasts",
+   "dst": "col:table:research_ledger.model_forecasts.prob_up",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "table:research_ledger.model_forecasts",
+   "dst": "concept:ModelForecast",
+   "kind": "instantiates",
+   "props": {}
+  },
+  {
+   "src": "table:research_ledger.model_forecasts",
    "dst": "model:stg_research_ledger__model_forecasts",
    "kind": "feeds",
+   "props": {}
+  },
+  {
+   "src": "table:research_ledger.signals",
+   "dst": "col:table:research_ledger.signals.instrument_id",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "table:research_ledger.signals",
+   "dst": "col:table:research_ledger.signals.signal_date",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "table:research_ledger.signals",
+   "dst": "col:table:research_ledger.signals.signal_id",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "table:research_ledger.signals",
+   "dst": "col:table:research_ledger.signals.strategy_id",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "table:research_ledger.signals",
+   "dst": "col:table:research_ledger.signals.target_weight",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "table:research_ledger.signals",
+   "dst": "concept:Signal",
+   "kind": "instantiates",
    "props": {}
   },
   {
@@ -17263,8 +18758,182 @@
   },
   {
    "src": "table:strategy_library.strategy_cards",
+   "dst": "col:table:strategy_library.strategy_cards.asset_class",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "table:strategy_library.strategy_cards",
+   "dst": "col:table:strategy_library.strategy_cards.card_id",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "table:strategy_library.strategy_cards",
+   "dst": "col:table:strategy_library.strategy_cards.data_needed",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "table:strategy_library.strategy_cards",
+   "dst": "col:table:strategy_library.strategy_cards.failure_modes",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "table:strategy_library.strategy_cards",
+   "dst": "col:table:strategy_library.strategy_cards.holding_period",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "table:strategy_library.strategy_cards",
+   "dst": "col:table:strategy_library.strategy_cards.idea",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "table:strategy_library.strategy_cards",
+   "dst": "col:table:strategy_library.strategy_cards.level",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "table:strategy_library.strategy_cards",
+   "dst": "col:table:strategy_library.strategy_cards.markets",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "table:strategy_library.strategy_cards",
+   "dst": "col:table:strategy_library.strategy_cards.rationale",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "table:strategy_library.strategy_cards",
+   "dst": "col:table:strategy_library.strategy_cards.reference",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "table:strategy_library.strategy_cards",
+   "dst": "col:table:strategy_library.strategy_cards.rules",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "table:strategy_library.strategy_cards",
+   "dst": "col:table:strategy_library.strategy_cards.source_commit",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "table:strategy_library.strategy_cards",
+   "dst": "col:table:strategy_library.strategy_cards.source_path",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "table:strategy_library.strategy_cards",
+   "dst": "col:table:strategy_library.strategy_cards.source_repo",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "table:strategy_library.strategy_cards",
+   "dst": "col:table:strategy_library.strategy_cards.tagline",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "table:strategy_library.strategy_cards",
+   "dst": "col:table:strategy_library.strategy_cards.title",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "table:strategy_library.strategy_cards",
+   "dst": "concept:StrategyCard",
+   "kind": "instantiates",
+   "props": {}
+  },
+  {
+   "src": "table:strategy_library.strategy_cards",
    "dst": "model:stg_strategy_library__strategy_cards",
    "kind": "feeds",
+   "props": {}
+  },
+  {
+   "src": "table:strategy_library.strategy_registry",
+   "dst": "col:table:strategy_library.strategy_registry.card_id",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "table:strategy_library.strategy_registry",
+   "dst": "col:table:strategy_library.strategy_registry.family",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "table:strategy_library.strategy_registry",
+   "dst": "col:table:strategy_library.strategy_registry.features",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "table:strategy_library.strategy_registry",
+   "dst": "col:table:strategy_library.strategy_registry.hypothesis",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "table:strategy_library.strategy_registry",
+   "dst": "col:table:strategy_library.strategy_registry.rationale",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "table:strategy_library.strategy_registry",
+   "dst": "col:table:strategy_library.strategy_registry.rebalance",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "table:strategy_library.strategy_registry",
+   "dst": "col:table:strategy_library.strategy_registry.reference",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "table:strategy_library.strategy_registry",
+   "dst": "col:table:strategy_library.strategy_registry.requires_fno",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "table:strategy_library.strategy_registry",
+   "dst": "col:table:strategy_library.strategy_registry.revision",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "table:strategy_library.strategy_registry",
+   "dst": "col:table:strategy_library.strategy_registry.strategy_id",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "table:strategy_library.strategy_registry",
+   "dst": "col:table:strategy_library.strategy_registry.title",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "table:strategy_library.strategy_registry",
+   "dst": "concept:Strategy",
+   "kind": "instantiates",
    "props": {}
   },
   {

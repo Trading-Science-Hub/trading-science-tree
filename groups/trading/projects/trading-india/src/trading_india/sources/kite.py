@@ -167,8 +167,10 @@ TXT = {"data_type": "text"}
     concept="BrokerAccount",
     grain="one account per snapshot date",
     description="The account's entitlements from Kite (portfolio mode=profile). Client ID, name, "
-                "email and avatar are dropped before landing (ADR-0010).",
-    roles={"profile_id": "natural_key", "account_ref": "natural_key",
+                "email and avatar are dropped before landing (ADR-0010). profile_id (snapshot date "
+                "and account_ref) is the row's key; account_ref names the account, as in every "
+                "Kite resource.",
+    roles={"profile_id": "natural_key", "account_ref": "foreign_key",
            "snapshot_date": "event_time", "broker": "status_enum", "user_type": "status_enum",
            "exchanges": "free_text", "products": "free_text", "order_types": "free_text"},
 )
