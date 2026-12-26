@@ -24,6 +24,8 @@ groups/*/projects/*/transform/.user.yml
 # Pinned upstream clones (`tst vendor fetch`). vendor.lock.json is the record of truth.
 # If the repository moves to SHA-1 and the upstreams become submodules, delete this line.
 vendor/
+# data-platform's workspace for `tst platform` (ADR-0012): a throwaway clone at the pin.
+.platform/
 
 # Secrets — also blocked by gate.yaml
 .env
