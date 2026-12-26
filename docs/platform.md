@@ -53,6 +53,7 @@ step fails it too, and the checks after a failed environment sync are skipped.
 | `graph <p>` | `pf kg check trading <p> --strict` | is the knowledge graph current | `<project>` · `kg-current` |
 | `architecture <p>` | `pf kg build trading <p>`, then `pf arch trading <p> --check` | is the committed architecture map current | `<project>` · `architecture` |
 | `air baseline <p>` | `pf air gate trading <p>` | is every AI control the project committed to enforced | `<project>` · `air-baseline` |
+| `dora <p>` | `pf dora audit trading <p> --no-run --no-record` | is any DORA article breached by the committed governance files (gaps pass) | dora · `supply-chain` |
 | `harness` | `pf harness trading --check` | are the group's and each project's harness maps current | agent-context · `check` |
 | `loops` (reported) | `pf loop audit --group trading` | how well loops manage the group | platform · `gates` |
 
@@ -98,11 +99,16 @@ data-platform's format, in the places it reads them from:
 | `.../trading-india/governance/aidf.yaml` | the AI governance and DORA overlay, tighten-only | owner `trading-science-desk`, DuckDB, marts named `fct_`/`dim_`/`rpt_`, a GitHub posture scope |
 | `.../trading-india/governance/policy.yaml` | the project's policy overlay, tighten-only | no policy of its own: the desk's obligations are checked outside pf (gate.yaml, the ledger, `tst ontology validate`) |
 
-With them in place, `tst platform run -- dora audit trading trading-india --no-run` reports
-PASS_WITH_GAPS at the pin: 19 pass, 0 fail, 15 unverified. The unverified checks are the
+With them in place, `tst platform check --only dora` reports PASS_WITH_GAPS at the pin in a
+fresh workspace: 19 pass, 0 fail, 15 unverified. The `dora` workflow adds a Trivy SBOM and
+vulnerability scan of this checkout on every pull request that can move it, and the GitHub
+posture scan nightly (docs/CI.md). The unverified checks are the
 ones Prowler evidences. No infrastructure scan runs for a local DuckDB warehouse, and
 "no scan ran" is never read as "no findings". The matrix pf writes
-(`governance/dora/matrix.md`) stays in the workspace, as it does in data-platform.
+(`governance/dora/matrix.md`) stays in the workspace, as it does in data-platform; CI
+archives it with the scans. Every audit here runs with `--no-record`: data-platform's
+provenance chain belongs to its own checkout, and this desk's hash-chained record is the
+research ledger.
 
 The baseline is a commitment: once it merges, `pf air gate` blocks any change that breaks
 one of the twelve. The nine controls `air gaps` reports failing are not declared, because

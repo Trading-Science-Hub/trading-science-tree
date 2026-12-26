@@ -70,6 +70,18 @@ def test_checks_are_scoped_to_the_group_and_only_required_ones_gate(fake_platfor
     assert platform.failed(results) and "FAIL  architecture trading-india" in platform.report(results, "x")
 
 
+def test_the_dora_check_judges_files_and_records_nothing(fake_platform, monkeypatch):
+    w = platform.Workspace(platform.workspace_dir(platform.upstream()), fake_platform, ["trading-india"],
+                           [platform.Step("environment", True)])
+    calls = []
+    monkeypatch.setattr(platform, "pf", lambda _w, args, capture=True:
+                        calls.append(args) or subprocess.CompletedProcess(args, 0, "", ""))
+    platform.check(w, only=["dora"])
+    assert calls == [["dora", "audit", "trading", "trading-india", "--no-run", "--no-record"]]
+    dora = next(c for c in platform.checks(["trading-india"]) if c.name.startswith("dora"))
+    assert dora.required, "a breached DORA article fails `tst platform check`"
+
+
 def test_the_architecture_check_builds_the_graph_first(fake_platform, monkeypatch):
     w = platform.Workspace(platform.workspace_dir(platform.upstream()), fake_platform, ["trading-india"],
                            [platform.Step("environment", True)])
