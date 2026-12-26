@@ -1,0 +1,69 @@
+# Which agent context files `tst agents sync` derives from CLAUDE.md, and how.
+#
+# mode: import    — a stub that @-imports CLAUDE.md (the agent's loader resolves it)
+#       inline    — CLAUDE.md copied in full, its own @imports expanded
+#       modelfile — an Ollama Modelfile with CLAUDE.md as its SYSTEM prompt
+#
+# Add an agent: add a target here, run `uv run tst agents sync`, commit both.
+# The check runs on every PR (.github/workflows/agent-sync.yml); on merge to main
+# the files are regenerated and committed, so every agent is always in step.
+version: 1
+canonical: CLAUDE.md
+proposals_heading: "## Proposed shared rules"
+
+targets:
+  - path: AGENTS.md
+    mode: inline
+    agent: "AGENTS.md readers — OpenAI Codex CLI, Cursor, Jules, Amp, Aider, Kimi CLI, Zed"
+  - path: GEMINI.md
+    mode: import
+    agent: "Gemini CLI"
+    notes: |
+      Gemini CLI resolves `@file` imports in GEMINI.md. Skills for agents that read
+      `.agents/skills/` are mirrored there from `.claude/skills/`.
+  - path: QWEN.md
+    mode: import
+    agent: "Qwen Code"
+    notes: |
+      Qwen Code (a Gemini CLI fork) resolves `@file` imports in QWEN.md the same way.
+  - path: GROK.md
+    mode: inline
+    agent: "Grok CLI"
+  - path: KIWI.md
+    mode: inline
+    agent: "Kiwi / Kimi agents (Moonshot Kimi CLI also reads AGENTS.md)"
+  - path: OLLAMA.md
+    mode: inline
+    agent: "Local models via Ollama front-ends (Open WebUI, Continue, aider --model ollama/…)"
+    notes: |
+      For a model that should carry these rules as its system prompt, build the
+      generated Modelfile: `ollama create trading-desk -f .ollama/Modelfile`.
+  - path: .github/copilot-instructions.md
+    mode: inline
+    agent: "GitHub Copilot (chat, code review and the coding agent)"
+  - path: .ollama/Modelfile
+    mode: modelfile
+    agent: "Ollama"
+    model: qwen3-coder
+
+skills:
+  source: .claude/skills
+  mirrors:
+    - .agents/skills
+
+# MCP servers. `.mcp.json` (Claude Code) is the one source; each agent's own MCP
+# config below is generated from it, so a server added for one agent reaches all.
+# exclude_tools keeps a server's write-bearing tools out of agents whose config
+# can exclude tools (Gemini CLI, Qwen Code). Kite groups reads and writes in one
+# tool, so excluding `orders` also drops its read modes there. Claude Code refuses
+# write modes per call instead (`tst gate hook`, gate.yaml broker:). Codex keeps MCP
+# servers in ~/.codex/config.toml only: `codex mcp add kite --url https://mcp.kite.trade/mcp`.
+mcp:
+  source: .mcp.json
+  exclude_tools:
+    kite: [orders, gtt, alerts, open_kite_view]
+  targets:
+    - {path: .gemini/settings.json, format: gemini, agent: "Gemini CLI"}
+    - {path: .qwen/settings.json, format: gemini, agent: "Qwen Code"}
+    - {path: .cursor/mcp.json, format: cursor, agent: "Cursor"}
+    - {path: .vscode/mcp.json, format: vscode, agent: "VS Code / GitHub Copilot"}
