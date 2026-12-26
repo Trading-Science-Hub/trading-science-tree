@@ -85,6 +85,31 @@ harness. They are `gate.yaml` generated paths: never edited by hand, and refresh
 architecture blueprint (`pf blueprint build`) stay in the workspace. They are projections
 of a built warehouse, and data-platform's own CI never compares them with a commit.
 
+## The governance files
+
+data-platform governs every entity through five hand-written files. They are in
+data-platform's format, in the places it reads them from:
+
+| file | pf reads it for | what this desk declares |
+|---|---|---|
+| `groups/trading/notify.yaml` | loop findings and answers (DORA Art. 14) | `default`, `loops` and `ask` channels as `${PF_NOTIFY_WEBHOOK_TRADING*}` variables, never URLs |
+| `groups/trading/air.yaml` | the family's AI control baseline | none yet: a family-wide commitment waits for a second market |
+| `groups/trading/projects/trading-india/air.yaml` | the project's AI control baseline, gated by `pf air gate` | the 12 controls `air baseline --suggest` found passing |
+| `.../trading-india/governance/aidf.yaml` | the AI governance and DORA overlay, tighten-only | owner `trading-science-desk`, DuckDB, marts named `fct_`/`dim_`/`rpt_`, a GitHub posture scope |
+| `.../trading-india/governance/policy.yaml` | the project's policy overlay, tighten-only | no policy of its own: the desk's obligations are checked outside pf (gate.yaml, the ledger, `tst ontology validate`) |
+
+With them in place, `tst platform run -- dora audit trading trading-india --no-run` reports
+PASS_WITH_GAPS at the pin: 19 pass, 0 fail, 15 unverified. The unverified checks are the
+ones Prowler evidences. No infrastructure scan runs for a local DuckDB warehouse, and
+"no scan ran" is never read as "no findings". The matrix pf writes
+(`governance/dora/matrix.md`) stays in the workspace, as it does in data-platform.
+
+The baseline is a commitment: once it merges, `pf air gate` blocks any change that breaks
+one of the twelve. The nine controls `air gaps` reports failing are not declared, because
+declaring one would block every merge. `groups/trading/projects/trading-india/tests/test_governance.py`
+keeps all five files to rule 7: no webhook URL, no personal owner, and no acceptance
+without a reason and an owner.
+
 ## Every other pf feature
 
 Any of pf's 58 commands runs on this group through `tst platform run -- <command>`. Some

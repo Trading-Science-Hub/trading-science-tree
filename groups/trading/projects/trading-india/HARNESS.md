@@ -114,13 +114,13 @@ The registry through `groups/trading/loops.yaml`, which may lower a level, never
 | `test-failure-triage` | on dbt failure | L1 | 12,000 | registry | — |
 | `vendor-drift` | weekly | L1 | 0 | registry | — |
 
-Loop memory: `decisions/loop-memory.yaml`, 0 entries. Delivery: `groups/trading/notify.yaml` names . The family's daily token ceiling is 30,000.
+Loop memory: `decisions/loop-memory.yaml`, 0 entries. Delivery: `groups/trading/notify.yaml` names `ask` → `${PF_NOTIFY_WEBHOOK_TRADING_ASK}`, `default` → `${PF_NOTIFY_WEBHOOK_TRADING}`, `loops` → `${PF_NOTIFY_WEBHOOK_TRADING_LOOPS}`. The family's daily token ceiling is 30,000.
 
 ## 6. Recorded and judged
 
 - **Provenance.** The hooks write INTENT, DECISION and EXECUTION into `provenance/` — gitignored, denied, hash-chained, time-anchored; `pf provenance verify` audits it.
-- **AI controls.** `air.yaml` commits to 0 controls and accepts 0, merged over the group's; `pf air gate trading trading-india` blocks on a failing baseline control. The register is generated to `governance/air-register.md`.
-- **Policy.** `governance/policy.yaml` layers over the group's and the platform floor and may only tighten.
+- **AI controls.** `air.yaml` commits to 12 controls and accepts 0, merged over the group's; `pf air gate trading trading-india` blocks on a failing baseline control. The register is generated to `governance/air-register.md`.
+- **Policy.** `governance/policy.yaml` layers over the group's and the platform floor and may only tighten; the capabilities present add `agent-settings-schema-valid`, `entity-isolation-enforced`, `vendor-is-read-only`.
 - **Evals.** 0 hand-written cases in `evals/cases/`, generated ones gitignored; `pf evals trading trading-india` runs them, `pf evals-gate` on an agent-surface change.
 - **The onboarding ladder.** `pf align trading trading-india`: `import` → `ontology` → `dialect` → `layers` → `metrics` → `review`; each stage may write only its own globs.
 - **Decisions.** 13 ADRs in `decisions/`; 0 capability pages in `docs/`.
@@ -141,6 +141,8 @@ Loop memory: `decisions/loop-memory.yaml`, 0 entries. Delivery: `groups/trading/
 **Tools enabled**, and what each wires in:
 
 - `okf` — Open Knowledge Format: the semantic layer as portable, validated context for agents. (from the group; denies 7; a Dagster asset; a dev server on port 8010/docs)
+
+**Capabilities present:** `governance`.
 
 ## Gaps
 
