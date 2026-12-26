@@ -48,6 +48,9 @@ repository's own.
 
 ## Reading a red job
 
+- **checkout.** `fatal: couldn't find remote ref <64 hex digits>` in the first step means an
+  `actions/checkout` older than v6.0.3. Older versions make a SHA-1 clone, and this repository's
+  objects are SHA-256 (ADR-0009). Use v7; `toolkit/tests/test_workflows.py` fails on an older one.
 - **architecture.** It fails at the current pin because pf's map claims no feature for
   `config/` or `research/` (docs/platform.md). Any other line in its output is real drift:
   run `uv run tst platform sync` and commit what it writes.
