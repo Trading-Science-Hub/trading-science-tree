@@ -61,7 +61,8 @@ def test_vendor_lock_lists_the_pinned_upstreams():
                                      "kite-mcp-server", "Live-NSE-BSE-MCP", "data-platform"}
     assert all(len(u.commit) == 40 and u.license for u in ups)
     raw = {u["name"]: u for u in json.loads((paths.root() / vendor.LOCK).read_text())["upstreams"]}
-    assert raw["data-platform"]["engine"] == {"cli": "pf", "python": "3.12"}      # ADR-0012
+    assert raw["data-platform"]["engine"]["cli"] == "pf"                          # ADR-0012
+    assert "vendor/ai-governance-framework" in raw["data-platform"]["engine"]["submodules"]
     table = vendor.table([vendor.Drift("x", "a" * 40, "b" * 40, 3, ["docs/a.md"], True)])
     assert "| x |" in table and "`docs/a.md`" in table
 

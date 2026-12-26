@@ -51,13 +51,37 @@ def _ignore(directory: str, names: list[str]) -> set[str]:
     return out
 
 
+def _list_end(text: str, start: int) -> int:
+    """Index of the `]` closing the TOML array opened just before `start`; brackets inside
+    quoted strings (`"dlt[duckdb]>=1.4"`) and comments don't count."""
+    quote, i = "", start
+    while i < len(text):
+        c = text[i]
+        if quote:
+            quote = "" if c == quote else quote
+        elif c in "\"'":
+            quote = c
+        elif c == "#":
+            i = text.find("\n", i)
+            if i < 0:
+                break
+        elif c == "]":
+            return i
+        i += 1
+    raise ValueError("unterminated dependencies array")
+
+
 def _patch_pyproject(text: str) -> tuple[str, bool]:
-    m = re.search(r"^dependencies\s*=\s*\[(.*?)\]", text, re.S | re.M)
-    if not m or re.search(r'["\']pf["\']', m.group(1)):
+    m = re.search(r"^dependencies\s*=\s*\[", text, re.M)
+    if not m:
         return text, False
-    body = m.group(1).rstrip()
+    end = _list_end(text, m.end())
+    body = text[m.end():end]
+    if re.search(r'["\']pf["\']', body):
+        return text, False
+    body = body.rstrip()
     new = '\n    "pf",' + (body if body.startswith("\n") else "\n    " + body.strip())
-    return text[:m.start(1)] + new + "\n" + text[m.end(1):], True
+    return text[:m.end()] + new + "\n" + text[end:], True
 
 
 def _patch_dbt_project(text: str) -> tuple[str, bool]:

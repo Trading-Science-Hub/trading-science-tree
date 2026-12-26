@@ -20,6 +20,9 @@ an isolated, throwaway environment; the process starts in an empty directory (so
 the upstream cannot read this repository's `.env`), with Python's isolated mode,
 and with an environment of PATH, HOME, uv's settings and only the secrets the
 block names. Nothing in the pipeline, the toolkit or CI calls it.
+
+The upstream that carries an `engine` block is the platform this group is built for.
+`tst platform` runs its CLI at the pin in a throwaway workspace (ADR-0012, tst.platform).
 """
 
 from __future__ import annotations
@@ -49,6 +52,7 @@ class Upstream:
     attribution: str = ""
     role: str = ""
     serve: dict | None = None
+    engine: dict | None = None            # the platform `tst platform` runs (ADR-0012)
 
 
 @dataclass

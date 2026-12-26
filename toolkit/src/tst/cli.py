@@ -14,6 +14,7 @@
     tst portfolio status | land | review [--warehouse] [--snapshot DIR]   Kite read-only review
     tst attribution fix FILE | check --base REF [--body-env NAME] | install   co-author rule
     tst coderabbit sync [--pr N ...] [--as USER] [--dry-run]   CodeRabbit comments -> project issues
+    tst platform prepare | run -- PF_ARGS | check [--only NAME]   data-platform's pf at its pin
     tst state                                       print STATE.md
     tst mcp                                         serve the desk over MCP (stdio)
 """
@@ -248,6 +249,11 @@ def _cmd_coderabbit(a) -> int:
                            a.author)
 
 
+def _cmd_platform(a) -> int:
+    from tst import platform  # noqa: PLC0415
+    return platform.main(a.action, a.args, a.no_prepare, a.only)
+
+
 def _cmd_state(a) -> int:
     f = paths.root() / "STATE.md"
     print(f.read_text(encoding="utf-8") if f.exists() else "no STATE.md yet: run `tst loop run strategy-research`")
@@ -391,6 +397,13 @@ def parser() -> argparse.ArgumentParser:
     c.add_argument("--project", type=int, default=cr.PROJECT_NUMBER)
     c.add_argument("--author", default=cr.AUTHOR, help="the only account the sync posts as")
     c.set_defaults(fn=_cmd_coderabbit)
+
+    pl = sub.add_parser("platform", help="data-platform's pf, at its pin, on this group (ADR-0012)")
+    pl.add_argument("action", choices=["prepare", "run", "check"])
+    pl.add_argument("--no-prepare", action="store_true", help="reuse the workspace as it is")
+    pl.add_argument("--only", action="append", help="check: only checks whose name starts with this")
+    pl.add_argument("args", nargs=argparse.REMAINDER, help="run: the pf command and its arguments")
+    pl.set_defaults(fn=_cmd_platform)
 
     sub.add_parser("state", help="print STATE.md").set_defaults(fn=_cmd_state)
     sub.add_parser("mcp", help="serve the desk over MCP").set_defaults(fn=_cmd_mcp)

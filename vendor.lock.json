@@ -141,7 +141,10 @@
       ],
       "engine": {
         "cli": "pf",
-        "python": "3.12"
+        "python": "3.12",
+        "submodules": [
+          "vendor/ai-governance-framework"
+        ]
       }
     }
   ]
