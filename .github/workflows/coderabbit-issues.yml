@@ -1,0 +1,45 @@
+name: coderabbit-issues
+
+# Every CodeRabbit review comment becomes an issue on org project 1 and stays in step with its
+# thread (`tst coderabbit sync`, CLAUDE.md rule 8, docs/coderabbit.md).
+#
+# The issues are posted as whatifnse. CODERABBIT_ISSUES_TOKEN must be a whatifnse token:
+# - classic: the repo and project scopes;
+# - fine-grained: Issues read/write on this repository, and Projects read/write on the org.
+# The sync refuses to post with any other account's token.
+#
+# Each run syncs every PR, so a run the concurrency group drops loses nothing. The hourly run
+# catches threads resolved since the last review event.
+
+on:
+  pull_request_review:
+    types: [submitted, edited, dismissed]
+  pull_request_review_comment:
+    types: [created, edited, deleted]
+  schedule:
+    - cron: "23 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: coderabbit-issues
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - run: uv sync --python 3.12 --frozen --no-dev --package tst
+      - name: CodeRabbit comments -> issues on project 1
+        env:
+          GH_TOKEN: ${{ secrets.CODERABBIT_ISSUES_TOKEN }}
+        run: |
+          if [ -z "$GH_TOKEN" ]; then
+            echo "::error::Set CODERABBIT_ISSUES_TOKEN: a whatifnse token with the repo and project scopes"
+            exit 1
+          fi
+          uv run --package tst tst coderabbit sync

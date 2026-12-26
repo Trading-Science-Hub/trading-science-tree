@@ -609,6 +609,7 @@ blocks it.
 | non-additive measures are never summed | `tst ontology validate` |
 | a PR changes at most 10 files; bigger changes ship as stacked PRs | `gate.yaml` `pr:`; `tst pr size`; `tst pr stack plan` / `build` split by layer in dependency order (the `stack-prs` skill); the PR report blocks a PR over the limit |
 | whatifnse is the co-author, no Claude Code line | `.claude/settings.json` `attribution`; the `.githooks/commit-msg` hook (`uv run tst attribution install` once per clone); the `attribution` workflow on every PR |
+| CodeRabbit comments become issues, posted as whatifnse | `tst coderabbit sync` (refuses any other login) and the `coderabbit-issues` workflow: one issue per review thread on [org project 1](https://github.com/orgs/Trading-Science-Hub/projects/1), closed when the thread is resolved ([docs/coderabbit.md](docs/coderabbit.md)) |
 
 ## Limitations
 
