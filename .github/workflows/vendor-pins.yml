@@ -25,7 +25,7 @@ jobs:
     name: Pins resolve
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Every pin resolves
         run: |
           python3 -c 'import json; [print(u["name"], u["url"], u["commit"]) for u in json.load(open("vendor.lock.json"))["upstreams"]]' > /tmp/pins.txt
