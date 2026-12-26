@@ -1,0 +1,50 @@
+# The environment GitHub Copilot's coding agent gets before it touches this
+# repository, as data-platform's copilot-setup-steps.yml prepares one. Copilot reads
+# AGENTS.md and .github/copilot-instructions.md for the rules (both generated from
+# CLAUDE.md by `tst agents sync`). This step makes the commands they name actually run
+# in its sandbox.
+#
+# The job MUST be named `copilot-setup-steps` and the file must sit at exactly this
+# path: that is how GitHub finds it. It also runs on its own changes, so a broken setup
+# is caught here, not by the agent mid-task. Claude Code needs none of this: its
+# session layer (.claude/settings.json, the gate hook, the skills) does the same on a
+# developer's machine.
+name: Copilot setup steps
+
+on:
+  workflow_dispatch:
+  push:
+    paths: [".github/workflows/copilot-setup-steps.yml"]
+  pull_request:
+    paths: [".github/workflows/copilot-setup-steps.yml"]
+
+jobs:
+  copilot-setup-steps:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+      - run: uv sync --python 3.12 --frozen
+
+      # The co-author rule. git does not clone .git/hooks, so without this every commit
+      # the agent makes would go out with its own trailer (CLAUDE.md rule 8).
+      - run: uv run tst attribution install
+
+      # The pinned upstreams, read-only; the strategy cards need them. vendor-pins.yml is
+      # the daily check that every pin resolves; here a missing one only warns.
+      - name: Vendored upstreams
+        run: uv run tst vendor fetch || echo "::warning title=Vendored upstreams::a pin did not fetch; the strategy-card source will be partial"
+
+      # Prove the environment answers the questions AGENTS.md tells the agent to ask,
+      # before the agent asks them.
+      - name: The agent's first commands work
+        run: |
+          uv run tst state | head -20
+          uv run tst kg query regime_trend
+          uv run tst agents sync --check
+          uv run tst ledger verify
