@@ -6093,7 +6093,7 @@
    "layer": "governance",
    "label": "ADR-0013: a concept on every node, from dlt extraction to the answers",
    "props": {
-    "path": "groups/trading/projects/trading-india/decisions/ADR-0013-a-concept-from-extraction-to-answers.md",
+    "path": "groups/trading/projects/trading-india/decisions/ADR-0013-two-way-sync-with-data-platform.md",
     "status": "accepted"
    }
   },
