@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "about": "How this repository spells the controls the ASQAV scan looks for (data-platform's vendor/asqav-compliance at the engine's pin, run by .github/workflows/ai-governance.yml). Additive: the scanner's built-in patterns still apply; this only teaches it the desk's vocabulary. Every pattern names a call that writes or enforces the record, not a word that could appear in a comment. The record itself is verified by `tst ledger verify`, which blocks; this scan reports.",
+  "exclude": [
+    "**/tests/**",
+    "**/test_*.py",
+    "**/conftest.py",
+    "vendor/**",
+    ".platform/**",
+    ".agents/**"
+  ],
+  "patterns": {
+    "auditTrail": [
+      "\\b[Ll]edger(\\([^)]*\\))?\\.append\\("
+    ],
+    "policyEnforcement": [
+      "\\bgate\\.(classify|check|hook)\\("
+    ]
+  }
+}

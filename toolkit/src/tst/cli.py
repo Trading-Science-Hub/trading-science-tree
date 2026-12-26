@@ -6,6 +6,7 @@
     tst pr report --base REF [--out-md F] [--out-json F] [--online] [--narrate]
     tst pr size --base REF | tst pr stack plan|build --base REF [--prefix P]   10-file PRs
     tst gate check --base REF | tst gate hook       path policy (CI and Claude Code hook)
+    tst ledger verify [--base REF]                  the research ledger: chain, append-only, hold-out sealed
     tst kg build [--check] [--no-parse] | tst kg query NAME [--depth N]
     tst ontology validate | tst okf build [--check]
     tst vendor status [--offline] | fetch [--submodules] | lock | serve NAME [--dry-run|--warm]
@@ -249,6 +250,11 @@ def _cmd_coderabbit(a) -> int:
                            a.author)
 
 
+def _cmd_ledger(a) -> int:
+    from tst import ledger  # noqa: PLC0415
+    return ledger.main(a.base)
+
+
 def _cmd_platform(a) -> int:
     from tst import platform  # noqa: PLC0415
     return platform.main(a.action, a.args, a.no_prepare, a.only)
@@ -326,6 +332,11 @@ def parser() -> argparse.ArgumentParser:
     gt.add_argument("--head", default="HEAD")
     gt.add_argument("-v", "--verbose", action="store_true")
     gt.set_defaults(fn=_cmd_gate)
+
+    lg = sub.add_parser("ledger", help="the research ledger (rule 2)")
+    lg.add_argument("action", choices=["verify"])
+    lg.add_argument("--base", help="also check append-only and the sealed hold-out since this ref")
+    lg.set_defaults(fn=_cmd_ledger)
 
     k = sub.add_parser("kg", help="knowledge graph")
     k.add_argument("action", choices=["build", "query"])
