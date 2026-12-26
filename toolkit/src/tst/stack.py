@@ -324,7 +324,8 @@ def pr_body(s: Stack, stacks: list[Stack], base: str, head: str) -> str:
     nxt = f"`{stacks[s.index].branch}` builds on it" if s.index < n else "it is the top of the stack"
     out = [f"> **Stack {s.index} of {n}**, split from `{head}` (CLAUDE.md rule 9: at most "
            f"{policy()['max_files']} files a PR). This PR targets `{target}`; {nxt}. Merge from the "
-           "bottom up; GitHub retargets each PR when the one below it merges.", "",
+           "bottom up with a merge commit, not a squash, and delete each branch as it merges; GitHub "
+           "then retargets the PR above it.", "",
            f"## {s.title}", "", f"**{s.layer}.** {s.about}", "",
            "### Files", ""]
     for u, fs in s.groups.items():
