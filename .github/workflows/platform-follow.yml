@@ -1,0 +1,81 @@
+# Up: when data-platform's engine moves past the pin, propose the new pin here as a pull
+# request (ADR-0013).
+#
+# Moving a pin is a maintainer decision (rule 5). This job proposes and never merges. Commits
+# that came from platform-publish don't count, and neither do changes to other groups, so
+# publishing the group never asks for a new pin by itself. data-platform can start it at once
+# with a repository_dispatch of type data-platform-main; otherwise the daily run finds the move.
+name: platform-follow
+
+on:
+  schedule:
+    - cron: "0 4 * * *"   # daily, 04:00 UTC
+  workflow_dispatch:
+  repository_dispatch:
+    types: [data-platform-main]
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: platform-follow
+  cancel-in-progress: false
+
+jobs:
+  follow:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      # A pull request opened with the repository's own token starts no workflow, so its checks
+      # wait for a push; PLATFORM_FOLLOW_TOKEN, when set, opens it with checks running.
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          token: ${{ secrets.PLATFORM_FOLLOW_TOKEN || github.token }}
+      - uses: astral-sh/setup-uv@v6
+      - run: uv sync --python 3.12 --frozen
+      - name: Has data-platform's engine moved past the pin?
+        id: follow
+        run: |
+          uv run tst platform follow --json "$RUNNER_TEMP/follow.json" --body "$RUNNER_TEMP/follow.md"
+          jq -r '"bump=\(.bump)", "head=\(.head)", "latest=\(.latest)"' "$RUNNER_TEMP/follow.json" >> "$GITHUB_OUTPUT"
+      - name: Propose the new pin
+        if: steps.follow.outputs.bump == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.PLATFORM_FOLLOW_TOKEN || github.token }}
+          HEAD_SHA: ${{ steps.follow.outputs.head }}
+          LATEST: ${{ steps.follow.outputs.latest }}
+        run: |
+          # Named for the newest engine commit, so data-platform's main moving only elsewhere
+          # (another group, this sync's own merge) keeps the open proposal instead of reopening it.
+          branch="sync/data-platform/${LATEST::12}"
+          if git ls-remote --exit-code --heads origin "$branch" >/dev/null; then
+            echo "::notice::$branch already proposes data-platform's engine at ${LATEST::12}"
+            exit 0
+          fi
+          older=$(gh pr list --state open --limit 50 --json number,headRefName \
+                    --jq '[.[] | select(.headRefName | startswith("sync/data-platform/")) | .number] | join(" ")')
+          git switch -q -c "$branch"
+          uv run tst platform follow --write
+          uv run tst platform sync          # pf's harness and architecture maps at the proposed pin
+          uv run tst kg build
+          git config user.name "trading-science-tree sync"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A vendor.lock.json groups
+          git commit -q -F - <<EOF
+          vendor: propose data-platform at ${HEAD_SHA::12}
+
+          platform-follow found platform commits on data-platform's main past the pin. Merging
+          this pull request is the maintainer's decision to move it (rule 5, ADR-0013).
+
+          Sync-Origin: Atomz-org/data-platform@${HEAD_SHA}
+          Co-Authored-By: whatifnse <333514281+whatifnse@users.noreply.github.com>
+          EOF
+          git push -q origin "$branch"
+          url=$(gh pr create --base main --head "$branch" \
+                  --title "vendor: propose data-platform at ${HEAD_SHA::12}" --body-file "$RUNNER_TEMP/follow.md")
+          for n in $older; do
+            gh pr close "$n" --delete-branch --comment "Superseded by $url."
+          done
+          echo "::notice::Opened $url"

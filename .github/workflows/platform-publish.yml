@@ -1,0 +1,148 @@
+# Down: this repository's group becomes data-platform's groups/trading, through one pull
+# request there (ADR-0013).
+#
+# The job rebuilds data-platform's copy with pf at the pin: the export, the group's tools
+# fitted to pf's registry, then pf bootstrap until a pass changes nothing. It copies only the
+# paths the sync owns onto data-platform's main and commits once, naming the source commit in
+# a Sync-Origin trailer. It never pushes to data-platform's main and never force-pushes. Each
+# change gets its own branch, a newer sync closes the pull request it supersedes, and a person
+# merges. While the pin is behind data-platform's engine it waits: platform-follow proposes the
+# new pin first, so two pf versions never take turns rewriting the group.
+name: platform-publish
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "groups/trading/**"
+      - "vendor.lock.json"
+      - "toolkit/src/tst/export.py"
+      - "toolkit/src/tst/platform_sync.py"
+  schedule:
+    - cron: "30 3 * * *"   # daily, 03:30 UTC: data-platform's main moves under an open sync
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: platform-publish
+  cancel-in-progress: false
+
+env:
+  TARGET: Atomz-org/data-platform
+  PREFIX: sync/trading-science-tree
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: A token for data-platform
+        id: token
+        env:
+          DP_TOKEN: ${{ secrets.DATA_PLATFORM_TOKEN }}
+        run: |
+          if [ -z "$DP_TOKEN" ]; then
+            echo "::notice::DATA_PLATFORM_TOKEN is not set, so nothing is published (ADR-0013; docs/integration.md)"
+            echo "ok=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ok=true" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/checkout@v7
+        if: steps.token.outputs.ok == 'true'
+        with:
+          fetch-depth: 0
+      - uses: actions/checkout@v7        # data-platform is SHA-1; v7 reads both formats
+        if: steps.token.outputs.ok == 'true'
+        with:
+          repository: Atomz-org/data-platform
+          token: ${{ secrets.DATA_PLATFORM_TOKEN }}
+          path: .sync/data-platform
+          fetch-depth: 0
+      - uses: astral-sh/setup-uv@v6
+        if: steps.token.outputs.ok == 'true'
+      - name: Rebuild data-platform's copy of the group
+        if: steps.token.outputs.ok == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.DATA_PLATFORM_TOKEN }}
+        run: |
+          # The open sync pull requests, as "number branch" lines. Each branch is fetched so the
+          # rebuild can say which one already holds it, pf's per-run stamps aside.
+          gh pr list -R "$TARGET" --state open --limit 50 --json number,headRefName \
+            --jq ".[] | select(.headRefName | startswith(\"$PREFIX/\")) | \"\(.number) \(.headRefName)\"" \
+            > "$RUNNER_TEMP/open.txt"
+          carried=()
+          while read -r _ head; do
+            git -C .sync/data-platform fetch -q origin "refs/heads/$head:refs/remotes/origin/$head"
+            carried+=(--carried-by "origin/$head")
+          done < "$RUNNER_TEMP/open.txt"
+          uv sync --python 3.12 --frozen
+          uv run tst platform publish --target .sync/data-platform --source "$GITHUB_SHA" "${carried[@]}" \
+            --json "$RUNNER_TEMP/publish.json" --message "$RUNNER_TEMP/publish.msg" --body "$RUNNER_TEMP/publish.md"
+          echo "STATUS=$(jq -r .status "$RUNNER_TEMP/publish.json")" >> "$GITHUB_ENV"
+      - name: Open, keep or supersede the pull request in data-platform
+        if: steps.token.outputs.ok == 'true'
+        working-directory: .sync/data-platform
+        env:
+          GH_TOKEN: ${{ secrets.DATA_PLATFORM_TOKEN }}
+        run: |
+          open=$(cut -d' ' -f1 "$RUNNER_TEMP/open.txt")
+          case "$STATUS" in
+            pin-behind)
+              echo "::notice::Waiting: data-platform's engine is past the pin. Merge platform-follow's pull request first."
+              exit 0 ;;
+            unchanged)
+              for n in $open; do
+                gh pr close "$n" -R "$TARGET" --delete-branch \
+                  --comment "Closed: data-platform's main already has groups/trading as ${GITHUB_REPOSITORY}@${GITHUB_SHA::12} builds it."
+              done
+              echo "::notice::data-platform already has this build"
+              exit 0 ;;
+          esac
+          # An open pull request that already holds this build, and still merges, stays; the
+          # others close in its favour. A daily rebuild of an unchanged group opens nothing.
+          carried=$(jq -r '.carried' "$RUNNER_TEMP/publish.json")
+          if [ -n "$carried" ]; then
+            keep=$(awk -v h="${carried#origin/}" '$2 == h {print $1}' "$RUNNER_TEMP/open.txt")
+            if [ "$(gh pr view "$keep" -R "$TARGET" --json mergeable -q .mergeable)" != CONFLICTING ]; then
+              for n in $open; do
+                [ "$n" = "$keep" ] || gh pr close "$n" -R "$TARGET" --delete-branch --comment "Superseded by #$keep."
+              done
+              echo "::notice::#$keep already carries this build"
+              exit 0
+            fi
+          fi
+          git config user.name "trading-science-tree sync"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -q -F "$RUNNER_TEMP/publish.msg"
+          branch="$PREFIX/$(git rev-parse --short=12 HEAD)"
+          git push -q origin "HEAD:refs/heads/$branch"
+          url=$(gh pr create -R "$TARGET" --base main --head "$branch" \
+                  --title "$(head -1 "$RUNNER_TEMP/publish.msg")" --body-file "$RUNNER_TEMP/publish.md")
+          for n in $open; do
+            gh pr close "$n" -R "$TARGET" --delete-branch --comment "Superseded by $url."
+          done
+          echo "::notice::Opened $url"
+      - name: Name the edits made in data-platform that the sync replaces
+        if: steps.token.outputs.ok == 'true' && env.STATUS == 'changed'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          [ "$(jq '.foreign | length' "$RUNNER_TEMP/publish.json")" -gt 0 ] || exit 0
+          {
+            echo "These commits edited \`groups/trading\` inside data-platform, and the next sync replaces them."
+            echo "Make each change here instead (ADR-0013):"
+            echo
+            jq -r '.foreign[] | "- [`\(.sha[0:12])`](https://github.com/Atomz-org/data-platform/commit/\(.sha)) \(.subject)"' \
+              "$RUNNER_TEMP/publish.json"
+          } > "$RUNNER_TEMP/foreign.md"
+          gh label create platform-sync --color 0E8A16 --force >/dev/null 2>&1 || true
+          n=$(gh issue list --label platform-sync --state open --json number -q '.[0].number')
+          if [ -z "$n" ]; then
+            gh issue create --title "data-platform has edits to groups/trading that did not come from here" \
+              --label platform-sync --body-file "$RUNNER_TEMP/foreign.md"
+          else
+            gh issue comment "$n" --body-file "$RUNNER_TEMP/foreign.md"
+          fi
