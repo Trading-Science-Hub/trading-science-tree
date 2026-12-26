@@ -19,6 +19,12 @@ on:
 permissions:
   contents: read
 
+env:
+  # The PR's own parent branch. In a GitHub stack the event's top-level base names the
+  # stack's trunk, which would judge a PR on every PR below it. Read through env and
+  # quoted, never pasted into a script: a branch name can hold shell syntax.
+  BASE_REF: ${{ github.event.pull_request.base.ref }}
+
 jobs:
   check:
     if: github.event_name == 'pull_request'
@@ -33,7 +39,7 @@ jobs:
       - run: uv sync --python 3.12 --frozen --no-dev --package tst
       - id: check
         run: |
-          if uv run tst agents sync --check --base origin/${{ github.base_ref }}; then
+          if uv run tst agents sync --check --base "origin/$BASE_REF"; then
             echo "stale=false" >> "$GITHUB_OUTPUT"
           else
             echo "stale=true" >> "$GITHUB_OUTPUT"
@@ -54,7 +60,7 @@ jobs:
           token: ${{ secrets.AGENT_CONTEXT_TOKEN || secrets.GITHUB_TOKEN }}
       - uses: astral-sh/setup-uv@v6
       - run: uv sync --python 3.12 --frozen --no-dev --package tst
-      - run: uv run tst agents sync --base origin/${{ github.base_ref }}
+      - run: uv run tst agents sync --base "origin/$BASE_REF"
       - name: Commit regenerated agent context
         run: |
           git config user.name  "trading-science-bot"
