@@ -1,0 +1,66 @@
+# Does every pin in vendor.lock.json still resolve? (data-platform's "Pins resolve".)
+#
+# vendor-drift answers how far a pin is behind; this answers whether it still exists. An
+# upstream that is deleted or force-pushed leaves a pin that `tst vendor fetch` and
+# `tst platform` cannot check out, and nothing else would notice until the next fetch.
+# Each pin is fetched by its commit, alone, so one dead pin is reported by name and the
+# others are still checked. Moving a pin stays a maintainer decision (rule 5).
+name: Vendor pins
+
+on:
+  pull_request:
+    paths: [vendor.lock.json, .github/workflows/vendor-pins.yml]
+  push:
+    branches: [main]
+    paths: [vendor.lock.json]
+  schedule:
+    - cron: "0 5 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  resolve:
+    name: Pins resolve
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Every pin resolves
+        run: |
+          python3 -c 'import json; [print(u["name"], u["url"], u["commit"]) for u in json.load(open("vendor.lock.json"))["upstreams"]]' > /tmp/pins.txt
+          expected=$(wc -l < /tmp/pins.txt | tr -d ' ')
+          echo "Found $expected pin(s) in vendor.lock.json"
+          if [ "$expected" -lt 1 ]; then
+            echo "::error title=No pins found::vendor.lock.json listed no upstreams; this check cannot pass by finding nothing to do."
+            exit 1
+          fi
+          {
+            echo "### Vendored pins"
+            echo ""
+            echo "| upstream | pinned commit | fetchable |"
+            echo "|---|---|---|"
+          } >> "$GITHUB_STEP_SUMMARY"
+          fail="" checked=0
+          while read -r name url sha; do
+            checked=$((checked + 1))
+            d=$(mktemp -d)
+            git -C "$d" init -q
+            if git -C "$d" fetch -q --depth 1 --filter=blob:none "$url" "$sha" 2>/dev/null; then
+              echo "| $name | \`${sha:0:12}\` | yes |" >> "$GITHUB_STEP_SUMMARY"
+            else
+              echo "| $name | \`${sha:0:12}\` | **no** |" >> "$GITHUB_STEP_SUMMARY"
+              echo "::error title=Dead pin::$name: $sha is not fetchable from $url"
+              fail="$fail $name"
+            fi
+            rm -rf "$d"
+          done < /tmp/pins.txt
+          if [ "$checked" -ne "$expected" ]; then
+            echo "::error title=Pins skipped::checked $checked of $expected pins"
+            exit 1
+          fi
+          if [ -n "$fail" ]; then
+            echo "dead pin(s):$fail"
+            exit 1
+          fi
+          echo "all $checked pins resolve"

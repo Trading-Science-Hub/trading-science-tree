@@ -1,0 +1,62 @@
+# data-platform's platform-level checks, scoped to this repository's one group (ADR-0012).
+#
+#   tests      ci.yml runs them (pytest, ruff), as data-platform's `tests` job does
+#   gates      pf group verify, pf tokens, pf check and pf loop audit on `trading`
+#   converged  every generated file is what its generator makes from the committed
+#              tree: agent files, the OKF bundle, the knowledge graph, pf's maps
+#
+# docs/CI.md maps every job to the command that reproduces it locally.
+name: platform
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: platform-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  gates:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+      - run: uv sync --python 3.12 --frozen --no-dev --package tst
+      - name: Always-on context budget, ontology conformance, onboarding, loop readiness
+        run: |
+          uv run --no-sync tst platform check --only group --only tokens --only ontology --only loops \
+            | tee platform-gates.txt
+      - name: Summary
+        if: always()
+        run: |
+          { echo '```'; cat platform-gates.txt 2>/dev/null; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+
+  # data-platform runs `pf bootstrap --all` and fails on any diff. Here every generator
+  # runs in check mode against the committed tree, and pf's maps are compared at the pin.
+  converged:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+      - run: uv sync --python 3.12 --frozen
+      - name: Agent files match CLAUDE.md
+        run: uv run tst agents sync --check
+      - name: The OKF bundle matches the ontology
+        run: uv run tst okf build --check
+      - name: The knowledge graph matches the code
+        run: uv run tst kg build --check
+      - name: pf's harness and architecture maps match the pin
+        run: uv run tst platform sync --check
+      - name: The harness maps say what the hooks do
+        run: uv run tst platform check --no-prepare --only harness
