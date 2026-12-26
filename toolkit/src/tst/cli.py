@@ -11,6 +11,7 @@
     tst export data-platform --target PATH [--dry-run] [--force] [--platform-kinds-only]
     tst eval check                                  validate group eval cases
     tst portfolio status | land | review [--warehouse] [--snapshot DIR]   Kite read-only review
+    tst attribution fix FILE | check --base REF [--body-env NAME] | install   co-author rule
     tst state                                       print STATE.md
     tst mcp                                         serve the desk over MCP (stdio)
 """
@@ -229,6 +230,11 @@ def _cmd_eval(a) -> int:
     return 1 if bad else 0
 
 
+def _cmd_attribution(a) -> int:
+    from tst import attribution  # noqa: PLC0415
+    return attribution.main(a.action, a.file, a.base, a.head, a.body_env)
+
+
 def _cmd_state(a) -> int:
     f = paths.root() / "STATE.md"
     print(f.read_text(encoding="utf-8") if f.exists() else "no STATE.md yet: run `tst loop run strategy-research`")
@@ -338,6 +344,14 @@ def parser() -> argparse.ArgumentParser:
     pf.add_argument("--out", help="report folder (default: data/reports/portfolio)")
     pf.add_argument("--json", action="store_true", help="print JSON instead of markdown")
     pf.set_defaults(fn=_cmd_portfolio)
+
+    at = sub.add_parser("attribution", help="whatifnse as co-author, no Claude Code line (rule 8)")
+    at.add_argument("action", choices=["fix", "check", "install"])
+    at.add_argument("file", nargs="?", help="fix: the commit message file git passes the hook")
+    at.add_argument("--base", default="origin/main")
+    at.add_argument("--head", default="HEAD")
+    at.add_argument("--body-env", help="check: environment variable holding the PR description")
+    at.set_defaults(fn=_cmd_attribution)
 
     sub.add_parser("state", help="print STATE.md").set_defaults(fn=_cmd_state)
     sub.add_parser("mcp", help="serve the desk over MCP").set_defaults(fn=_cmd_mcp)
