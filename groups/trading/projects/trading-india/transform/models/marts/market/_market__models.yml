@@ -41,7 +41,7 @@ models:
       - {name: snapshot_date, meta: {role: event_time}}
       - {name: tool, meta: {role: status_enum}}
       - {name: list_name, meta: {role: status_enum}}
-      - {name: rank, meta: {role: natural_key}}
+      - {name: rank, meta: {role: ordinal}}
       - {name: tradingsymbol, meta: {role: foreign_key, links_to: Instrument}}
       - {name: instrument_id, meta: {role: foreign_key, links_to: Instrument}}
       - {name: company_name, meta: {role: free_text}}

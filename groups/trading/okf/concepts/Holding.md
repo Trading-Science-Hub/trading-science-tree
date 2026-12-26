@@ -27,6 +27,7 @@ okf_x_identity: holding_id
 
 * [holding_in_broker_account](/relations/holding_in_broker_account.md) — Holding is held in BrokerAccount
 * [holding_of_instrument](/relations/holding_of_instrument.md) — Holding is a holding of Instrument
+* [holding_on_exchange](/relations/holding_on_exchange.md) — Holding is quoted on Exchange
 
 # Lineage
 

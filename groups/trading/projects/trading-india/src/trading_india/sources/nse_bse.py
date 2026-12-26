@@ -332,7 +332,7 @@ def _safe(f: Path) -> Any:
                 "payload (get_analyst_recommendations), with its section path and raw text value. "
                 "Headline ratios are picked in dbt by seeds/fundamental_metric_map.csv.",
     roles={"metric_id": "natural_key", "snapshot_date": "event_time", "tradingsymbol": "foreign_key",
-           "tool": "status_enum", "seq": "natural_key", "section": "status_enum",
+           "tool": "status_enum", "seq": "ordinal", "section": "status_enum",
            "metric_key": "status_enum", "display_name": "free_text", "value_text": "free_text"},
     links={"tradingsymbol": "Instrument"},
 )
@@ -381,7 +381,7 @@ def nse_bse_news() -> Iterator[dict[str, Any]]:
                 "lows, NSE and BSE most active, price shockers. Field names are resolved per "
                 "endpoint; values are raw text and the item is kept in raw_item.",
     roles={"mover_id": "natural_key", "snapshot_date": "event_time", "tool": "status_enum",
-           "list_name": "status_enum", "rank": "natural_key", "ticker": "foreign_key",
+           "list_name": "status_enum", "rank": "ordinal", "ticker": "foreign_key",
            "company_name": "free_text", "price": "free_text", "percent_change": "free_text",
            "volume": "free_text", "year_high": "free_text", "year_low": "free_text",
            "exchange": "status_enum", "raw_item": "free_text"},

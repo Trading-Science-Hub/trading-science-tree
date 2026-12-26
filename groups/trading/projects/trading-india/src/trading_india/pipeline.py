@@ -1,8 +1,8 @@
 """End to end, in order: land, model, learn, validate, land again, model again, graph.
 
-    uv run tst run trading-india                       # every stage
-    uv run tst run trading-india --stage ingest --stage transform
-    TST_DATA_MODE=yahoo uv run tst run trading-india   # real NSE history
+    uv run tst run                                     # every stage
+    uv run tst run --stages ingest transform
+    TST_DATA_MODE=yahoo uv run tst run                 # real NSE history
 
 | stage | engine | reads | writes |
 |---|---|---|---|
@@ -34,6 +34,22 @@ STAGES = ("ingest", "transform", "science", "loop", "land", "research", "graph")
 CONTRACT = catalog.PROJECT_DIR / "contracts" / "annotations.yaml"
 
 
+def export_contract(path: Path = CONTRACT) -> Path:
+    """Write `contracts/annotations.yaml` with every resource of every source module.
+
+    The registry holds only what this process imported, so a stage that lands one
+    source must not export what it alone registered: that dropped every other source's
+    concepts from the contract, and the graph built from it lost its dlt lineage.
+    """
+    import importlib
+
+    from trading_india.sources import SOURCE_MODULES
+
+    for name in SOURCE_MODULES:
+        importlib.import_module(name)
+    return export_annotations(path)
+
+
 def _env() -> None:
     os.environ.setdefault("PF_DUCKDB_PATH", str(catalog.warehouse_path()))
     os.environ.setdefault("DBT_PROFILES_DIR", str(catalog.TRANSFORM_DIR))
@@ -52,7 +68,7 @@ def _dlt(source_name: str, source) -> None:
 
 
 def ingest() -> None:
-    from trading_india.sources import kite, market_data, nse_bse, research_ledger, strategy_library
+    from trading_india.sources import kite, market_data, nse_bse, strategy_library
 
     _dlt("market_data", market_data.market_data_source())
     _dlt("strategy_library", strategy_library.strategy_library_source())
@@ -60,8 +76,7 @@ def ingest() -> None:
         _dlt("kite", kite.kite_source())
     if nse_bse.snapshot_dirs():       # Live-NSE-BSE MCP snapshots saved by an agent (ADR-0011)
         _dlt("nse_bse", nse_bse.nse_bse_source())
-    _ = research_ledger  # imported so every annotation is registered before export
-    export_annotations(CONTRACT)
+    export_contract()
 
 
 def portfolio_land() -> None:
@@ -73,7 +88,7 @@ def portfolio_land() -> None:
     _dlt("kite", kite.kite_source())
     if nse_bse.snapshot_dirs():
         _dlt("nse_bse", nse_bse.nse_bse_source())
-    export_annotations(CONTRACT)
+    export_contract()
     dbt("seed", "--select", "fundamental_metric_map", "industry_sector_map")
     dbt("build", "--select", "tag:portfolio", "tag:live_market")
 
