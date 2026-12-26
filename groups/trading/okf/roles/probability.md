@@ -14,3 +14,5 @@ okf_x_review: distribution
 * `BacktestTrial.pbo`
 * `MarketRegime.stress_probability`
 * `ModelForecast.prob_up`
+* `StrategyRevision.deflated_sharpe`
+* `StrategyRevision.pbo`

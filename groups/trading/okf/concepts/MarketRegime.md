@@ -22,6 +22,7 @@ okf_x_identity: regime_id
 
 # Relations
 
+* [market_regime_beside_market_state](/relations/market_regime_beside_market_state.md) — MarketRegime is compared with MarketState
 * [market_regime_of_market_index](/relations/market_regime_of_market_index.md) — MarketRegime classifies MarketIndex
 
 # Lineage

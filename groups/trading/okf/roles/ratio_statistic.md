@@ -16,3 +16,4 @@ okf_x_review: distribution
 * `MarketFeature.rsi_14`
 * `MarketFeature.vol_21`
 * `MarketRegime.garch_vol_forecast`
+* `StrategyRevision.holdout_sharpe`

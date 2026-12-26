@@ -11,4 +11,5 @@ okf_x_review: null
 
 # Used by
 
-* (no property yet)
+* `StrategyRevision.revision`
+* `TradingSession.session_index`

@@ -19,8 +19,20 @@ models:
       - {name: pbo, data_tests: [{between: {arguments: {min_value: 0, max_value: 1}}}]}
   - name: fct_strategy_leaderboard
     description: One row per strategy revision with development, deflated and hold-out results.
+    meta: {ontology_class: StrategyRevision}
     columns:
-      - {name: outcome, data_tests: [{accepted_values: {arguments: {values: ['validated', 'retired', 'in_progress']}}}]}
+      - {name: strategy_revision_id, meta: {role: natural_key}, data_tests: [unique, not_null]}
+      - {name: strategy_id, meta: {role: foreign_key, links_to: Strategy},
+         data_tests: [{relationships: {arguments: {to: ref('dim_strategies'), field: strategy_id}}}]}
+      - {name: revision, meta: {role: ordinal}}
+      - {name: dev_sharpe, meta: {role: ratio_statistic}}
+      - {name: deflated_sharpe, meta: {role: probability}}
+      - {name: pbo, meta: {role: probability}}
+      - {name: holdout_sharpe, meta: {role: ratio_statistic}}
+      - {name: holdout_max_drawdown, meta: {role: rate_fraction}}
+      - {name: holdout_cagr, meta: {role: return_fraction}}
+      - {name: outcome, meta: {role: status_enum},
+         data_tests: [{accepted_values: {arguments: {values: ['validated', 'retired', 'in_progress']}}}]}
   - name: fct_strategy_signals_daily
     description: Target weights of validated strategies (decided at the close, executed next open).
     meta: {ontology_class: Signal}
@@ -40,3 +52,10 @@ models:
       - {name: regime_id, data_tests: [unique, not_null]}
   - name: rpt_research_funnel
     description: Revisions reaching, passing and failing each validation stage.
+    meta: {ontology_class: ValidationStage}
+    columns:
+      - {name: stage, meta: {role: natural_key}, data_tests: [unique, not_null]}
+      - {name: revisions, meta: {role: quantity}}
+      - {name: passed, meta: {role: quantity}}
+      - {name: failed, meta: {role: quantity}}
+      - {name: warned, meta: {role: quantity}}

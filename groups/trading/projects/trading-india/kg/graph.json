@@ -263,13 +263,47 @@
    }
   },
   {
+   "id": "col:model:dim_trading_calendar.days_since_prior_session",
+   "kind": "Column",
+   "name": "days_since_prior_session",
+   "layer": "marts",
+   "label": "dim_trading_calendar.days_since_prior_session",
+   "props": {
+    "model": "dim_trading_calendar",
+    "role": "quantity"
+   }
+  },
+  {
+   "id": "col:model:dim_trading_calendar.is_month_end_session",
+   "kind": "Column",
+   "name": "is_month_end_session",
+   "layer": "marts",
+   "label": "dim_trading_calendar.is_month_end_session",
+   "props": {
+    "model": "dim_trading_calendar",
+    "role": "flag"
+   }
+  },
+  {
+   "id": "col:model:dim_trading_calendar.is_week_end_session",
+   "kind": "Column",
+   "name": "is_week_end_session",
+   "layer": "marts",
+   "label": "dim_trading_calendar.is_week_end_session",
+   "props": {
+    "model": "dim_trading_calendar",
+    "role": "flag"
+   }
+  },
+  {
    "id": "col:model:dim_trading_calendar.session_index",
    "kind": "Column",
    "name": "session_index",
    "layer": "marts",
    "label": "dim_trading_calendar.session_index",
    "props": {
-    "model": "dim_trading_calendar"
+    "model": "dim_trading_calendar",
+    "role": "ordinal"
    }
   },
   {
@@ -1007,13 +1041,80 @@
    }
   },
   {
+   "id": "col:model:fct_market_state_daily.close_level",
+   "kind": "Column",
+   "name": "close_level",
+   "layer": "marts",
+   "label": "fct_market_state_daily.close_level",
+   "props": {
+    "model": "fct_market_state_daily",
+    "role": "unit_price"
+   }
+  },
+  {
+   "id": "col:model:fct_market_state_daily.index_code",
+   "kind": "Column",
+   "name": "index_code",
+   "layer": "marts",
+   "label": "fct_market_state_daily.index_code",
+   "props": {
+    "model": "fct_market_state_daily",
+    "role": "foreign_key"
+   }
+  },
+  {
    "id": "col:model:fct_market_state_daily.market_state_id",
    "kind": "Column",
    "name": "market_state_id",
    "layer": "marts",
    "label": "fct_market_state_daily.market_state_id",
    "props": {
-    "model": "fct_market_state_daily"
+    "model": "fct_market_state_daily",
+    "role": "natural_key"
+   }
+  },
+  {
+   "id": "col:model:fct_market_state_daily.trade_date",
+   "kind": "Column",
+   "name": "trade_date",
+   "layer": "marts",
+   "label": "fct_market_state_daily.trade_date",
+   "props": {
+    "model": "fct_market_state_daily",
+    "role": "event_time"
+   }
+  },
+  {
+   "id": "col:model:fct_market_state_daily.trend_state",
+   "kind": "Column",
+   "name": "trend_state",
+   "layer": "marts",
+   "label": "fct_market_state_daily.trend_state",
+   "props": {
+    "model": "fct_market_state_daily",
+    "role": "status_enum"
+   }
+  },
+  {
+   "id": "col:model:fct_market_state_daily.vol_21_annualized",
+   "kind": "Column",
+   "name": "vol_21_annualized",
+   "layer": "marts",
+   "label": "fct_market_state_daily.vol_21_annualized",
+   "props": {
+    "model": "fct_market_state_daily",
+    "role": "ratio_statistic"
+   }
+  },
+  {
+   "id": "col:model:fct_market_state_daily.vol_percentile_1y",
+   "kind": "Column",
+   "name": "vol_percentile_1y",
+   "layer": "marts",
+   "label": "fct_market_state_daily.vol_percentile_1y",
+   "props": {
+    "model": "fct_market_state_daily",
+    "role": "rate_fraction"
    }
   },
   {
@@ -1023,7 +1124,8 @@
    "layer": "marts",
    "label": "fct_market_state_daily.volatility_state",
    "props": {
-    "model": "fct_market_state_daily"
+    "model": "fct_market_state_daily",
+    "role": "status_enum"
    }
   },
   {
@@ -1609,13 +1711,113 @@
    }
   },
   {
+   "id": "col:model:fct_strategy_leaderboard.deflated_sharpe",
+   "kind": "Column",
+   "name": "deflated_sharpe",
+   "layer": "marts",
+   "label": "fct_strategy_leaderboard.deflated_sharpe",
+   "props": {
+    "model": "fct_strategy_leaderboard",
+    "role": "probability"
+   }
+  },
+  {
+   "id": "col:model:fct_strategy_leaderboard.dev_sharpe",
+   "kind": "Column",
+   "name": "dev_sharpe",
+   "layer": "marts",
+   "label": "fct_strategy_leaderboard.dev_sharpe",
+   "props": {
+    "model": "fct_strategy_leaderboard",
+    "role": "ratio_statistic"
+   }
+  },
+  {
+   "id": "col:model:fct_strategy_leaderboard.holdout_cagr",
+   "kind": "Column",
+   "name": "holdout_cagr",
+   "layer": "marts",
+   "label": "fct_strategy_leaderboard.holdout_cagr",
+   "props": {
+    "model": "fct_strategy_leaderboard",
+    "role": "return_fraction"
+   }
+  },
+  {
+   "id": "col:model:fct_strategy_leaderboard.holdout_max_drawdown",
+   "kind": "Column",
+   "name": "holdout_max_drawdown",
+   "layer": "marts",
+   "label": "fct_strategy_leaderboard.holdout_max_drawdown",
+   "props": {
+    "model": "fct_strategy_leaderboard",
+    "role": "rate_fraction"
+   }
+  },
+  {
+   "id": "col:model:fct_strategy_leaderboard.holdout_sharpe",
+   "kind": "Column",
+   "name": "holdout_sharpe",
+   "layer": "marts",
+   "label": "fct_strategy_leaderboard.holdout_sharpe",
+   "props": {
+    "model": "fct_strategy_leaderboard",
+    "role": "ratio_statistic"
+   }
+  },
+  {
    "id": "col:model:fct_strategy_leaderboard.outcome",
    "kind": "Column",
    "name": "outcome",
    "layer": "marts",
    "label": "fct_strategy_leaderboard.outcome",
    "props": {
-    "model": "fct_strategy_leaderboard"
+    "model": "fct_strategy_leaderboard",
+    "role": "status_enum"
+   }
+  },
+  {
+   "id": "col:model:fct_strategy_leaderboard.pbo",
+   "kind": "Column",
+   "name": "pbo",
+   "layer": "marts",
+   "label": "fct_strategy_leaderboard.pbo",
+   "props": {
+    "model": "fct_strategy_leaderboard",
+    "role": "probability"
+   }
+  },
+  {
+   "id": "col:model:fct_strategy_leaderboard.revision",
+   "kind": "Column",
+   "name": "revision",
+   "layer": "marts",
+   "label": "fct_strategy_leaderboard.revision",
+   "props": {
+    "model": "fct_strategy_leaderboard",
+    "role": "ordinal"
+   }
+  },
+  {
+   "id": "col:model:fct_strategy_leaderboard.strategy_id",
+   "kind": "Column",
+   "name": "strategy_id",
+   "layer": "marts",
+   "label": "fct_strategy_leaderboard.strategy_id",
+   "props": {
+    "model": "fct_strategy_leaderboard",
+    "role": "foreign_key"
+   }
+  },
+  {
+   "id": "col:model:fct_strategy_leaderboard.strategy_revision_id",
+   "kind": "Column",
+   "name": "strategy_revision_id",
+   "layer": "marts",
+   "label": "fct_strategy_leaderboard.strategy_revision_id",
+   "props": {
+    "model": "fct_strategy_leaderboard",
+    "role": "natural_key"
    }
   },
   {
@@ -1709,6 +1911,61 @@
    "label": "metricflow_time_spine.date_day",
    "props": {
     "model": "metricflow_time_spine"
+   }
+  },
+  {
+   "id": "col:model:rpt_research_funnel.failed",
+   "kind": "Column",
+   "name": "failed",
+   "layer": "marts",
+   "label": "rpt_research_funnel.failed",
+   "props": {
+    "model": "rpt_research_funnel",
+    "role": "quantity"
+   }
+  },
+  {
+   "id": "col:model:rpt_research_funnel.passed",
+   "kind": "Column",
+   "name": "passed",
+   "layer": "marts",
+   "label": "rpt_research_funnel.passed",
+   "props": {
+    "model": "rpt_research_funnel",
+    "role": "quantity"
+   }
+  },
+  {
+   "id": "col:model:rpt_research_funnel.revisions",
+   "kind": "Column",
+   "name": "revisions",
+   "layer": "marts",
+   "label": "rpt_research_funnel.revisions",
+   "props": {
+    "model": "rpt_research_funnel",
+    "role": "quantity"
+   }
+  },
+  {
+   "id": "col:model:rpt_research_funnel.stage",
+   "kind": "Column",
+   "name": "stage",
+   "layer": "marts",
+   "label": "rpt_research_funnel.stage",
+   "props": {
+    "model": "rpt_research_funnel",
+    "role": "natural_key"
+   }
+  },
+  {
+   "id": "col:model:rpt_research_funnel.warned",
+   "kind": "Column",
+   "name": "warned",
+   "layer": "marts",
+   "label": "rpt_research_funnel.warned",
+   "props": {
+    "model": "rpt_research_funnel",
+    "role": "quantity"
    }
   },
   {
@@ -5359,6 +5616,19 @@
    }
   },
   {
+   "id": "concept:MarketState",
+   "kind": "Concept",
+   "name": "MarketState",
+   "layer": "ontology",
+   "label": "MarketState",
+   "props": {
+    "description": "A rule-based reading of the benchmark on one session (trailing-year volatility percentile and 200-session trend). The transparent baseline a learned MarketRegime has to beat.",
+    "identity": "market_state_id",
+    "parent": "Event",
+    "tier": "group"
+   }
+  },
+  {
    "id": "concept:ModelForecast",
    "kind": "Concept",
    "name": "ModelForecast",
@@ -5468,6 +5738,43 @@
    "props": {
     "description": "A published strategy idea with its rationale, rules, data needs, failure modes and original research \u2014 the vendored awesome-claude-trading library. A card is a lead, never a result.",
     "identity": "card_id",
+    "tier": "group"
+   }
+  },
+  {
+   "id": "concept:StrategyRevision",
+   "kind": "Concept",
+   "name": "StrategyRevision",
+   "layer": "ontology",
+   "label": "StrategyRevision",
+   "props": {
+    "description": "One revision of a strategy as the research loop judged it: development, selection-bias and hold-out statistics, and its outcome (validated, retired or in progress). A new idea is a new revision; a revision sees its hold-out once.",
+    "identity": "strategy_revision_id",
+    "tier": "group"
+   }
+  },
+  {
+   "id": "concept:TradingSession",
+   "kind": "Concept",
+   "name": "TradingSession",
+   "layer": "ontology",
+   "label": "TradingSession",
+   "props": {
+    "description": "One NSE session as observed, a day the benchmark printed. Holidays are absent sessions, never a hard-coded list.",
+    "identity": "trade_date",
+    "parent": "Event",
+    "tier": "group"
+   }
+  },
+  {
+   "id": "concept:ValidationStage",
+   "kind": "Concept",
+   "name": "ValidationStage",
+   "layer": "ontology",
+   "label": "ValidationStage",
+   "props": {
+    "description": "One stage of the pre-registered validation pipeline (R, B, V1-V6) and how the strategy revisions that reached it fared. The pass bars are gate.yaml's, fixed before results.",
+    "identity": "stage",
     "tier": "group"
    }
   },
@@ -5600,6 +5907,17 @@
    "label": "ADR-0012: data-platform as the engine, run at its pin",
    "props": {
     "path": "groups/trading/projects/trading-india/decisions/ADR-0012-data-platform-as-the-engine.md",
+    "status": "accepted"
+   }
+  },
+  {
+   "id": "decision:ADR-0013",
+   "kind": "Decision",
+   "name": "ADR-0013-a-concept-from-extraction-to-answers",
+   "layer": "governance",
+   "label": "ADR-0013: a concept on every node, from dlt extraction to the answers",
+   "props": {
+    "path": "groups/trading/projects/trading-india/decisions/ADR-0013-a-concept-from-extraction-to-answers.md",
     "status": "accepted"
    }
   },
@@ -6698,6 +7016,7 @@
    "props": {
     "description": "Observed NSE sessions (days the benchmark printed). Holidays are absences, never a hard-coded list.",
     "materialized": "table",
+    "ontology_class": "TradingSession",
     "path": "models/marts/core/dim_trading_calendar.sql"
    }
   },
@@ -6828,6 +7147,7 @@
    "props": {
     "description": "Rule-based benchmark state (trailing volatility percentile, 200-session trend); the baseline for learned regimes.",
     "materialized": "table",
+    "ontology_class": "MarketState",
     "path": "models/marts/science/fct_market_state_daily.sql"
    }
   },
@@ -6920,6 +7240,7 @@
    "props": {
     "description": "One row per strategy revision with development, deflated and hold-out results.",
     "materialized": "table",
+    "ontology_class": "StrategyRevision",
     "path": "models/marts/strategy/fct_strategy_leaderboard.sql",
     "tags": [
      "research"
@@ -6951,6 +7272,7 @@
    "props": {
     "description": "Split/dividend-adjusted OHLC and one-session returns (close-to-close, overnight, intraday).",
     "materialized": "view",
+    "ontology_class": "PriceBar",
     "path": "models/intermediate/int_bars__adjusted_returns.sql"
    }
   },
@@ -6963,6 +7285,7 @@
    "props": {
     "description": "Benchmark-relative and cross-sectional features.",
     "materialized": "view",
+    "ontology_class": "MarketFeature",
     "path": "models/intermediate/int_features__market_relative.sql"
    }
   },
@@ -6975,6 +7298,7 @@
    "props": {
     "description": "Per-instrument technical features; every window ends at the current session.",
     "materialized": "view",
+    "ontology_class": "MarketFeature",
     "path": "models/intermediate/int_features__technical.sql"
    }
   },
@@ -6987,6 +7311,7 @@
    "props": {
     "description": "Index levels with returns and the 200-session trend gap.",
     "materialized": "view",
+    "ontology_class": "IndexLevel",
     "path": "models/intermediate/int_index__daily.sql"
    }
   },
@@ -7011,6 +7336,7 @@
    "props": {
     "description": "Revisions reaching, passing and failing each validation stage.",
     "materialized": "table",
+    "ontology_class": "ValidationStage",
     "path": "models/marts/strategy/rpt_research_funnel.sql",
     "tags": [
      "research"
@@ -8334,6 +8660,78 @@
    }
   },
   {
+   "id": "property:MarketState.index_code",
+   "kind": "Property",
+   "name": "index_code",
+   "layer": "ontology",
+   "label": "MarketState.index_code",
+   "props": {
+    "datatype": "string",
+    "required": true,
+    "role": "foreign_key"
+   }
+  },
+  {
+   "id": "property:MarketState.market_state_id",
+   "kind": "Property",
+   "name": "market_state_id",
+   "layer": "ontology",
+   "label": "MarketState.market_state_id",
+   "props": {
+    "datatype": "string",
+    "required": true,
+    "role": "natural_key"
+   }
+  },
+  {
+   "id": "property:MarketState.trade_date",
+   "kind": "Property",
+   "name": "trade_date",
+   "layer": "ontology",
+   "label": "MarketState.trade_date",
+   "props": {
+    "datatype": "date",
+    "required": true,
+    "role": "event_time"
+   }
+  },
+  {
+   "id": "property:MarketState.trend_state",
+   "kind": "Property",
+   "name": "trend_state",
+   "layer": "ontology",
+   "label": "MarketState.trend_state",
+   "props": {
+    "datatype": "string",
+    "required": false,
+    "role": "status_enum"
+   }
+  },
+  {
+   "id": "property:MarketState.vol_percentile_1y",
+   "kind": "Property",
+   "name": "vol_percentile_1y",
+   "layer": "ontology",
+   "label": "MarketState.vol_percentile_1y",
+   "props": {
+    "datatype": "decimal",
+    "required": false,
+    "role": "rate_fraction"
+   }
+  },
+  {
+   "id": "property:MarketState.volatility_state",
+   "kind": "Property",
+   "name": "volatility_state",
+   "layer": "ontology",
+   "label": "MarketState.volatility_state",
+   "props": {
+    "datatype": "string",
+    "required": true,
+    "role": "status_enum"
+   }
+  },
+  {
    "id": "property:ModelForecast.forecast_date",
    "kind": "Property",
    "name": "forecast_date",
@@ -8802,6 +9200,210 @@
    }
   },
   {
+   "id": "property:StrategyRevision.deflated_sharpe",
+   "kind": "Property",
+   "name": "deflated_sharpe",
+   "layer": "ontology",
+   "label": "StrategyRevision.deflated_sharpe",
+   "props": {
+    "datatype": "decimal",
+    "required": false,
+    "role": "probability"
+   }
+  },
+  {
+   "id": "property:StrategyRevision.holdout_sharpe",
+   "kind": "Property",
+   "name": "holdout_sharpe",
+   "layer": "ontology",
+   "label": "StrategyRevision.holdout_sharpe",
+   "props": {
+    "datatype": "decimal",
+    "required": false,
+    "role": "ratio_statistic"
+   }
+  },
+  {
+   "id": "property:StrategyRevision.outcome",
+   "kind": "Property",
+   "name": "outcome",
+   "layer": "ontology",
+   "label": "StrategyRevision.outcome",
+   "props": {
+    "datatype": "string",
+    "required": true,
+    "role": "status_enum"
+   }
+  },
+  {
+   "id": "property:StrategyRevision.pbo",
+   "kind": "Property",
+   "name": "pbo",
+   "layer": "ontology",
+   "label": "StrategyRevision.pbo",
+   "props": {
+    "datatype": "decimal",
+    "required": false,
+    "role": "probability"
+   }
+  },
+  {
+   "id": "property:StrategyRevision.revision",
+   "kind": "Property",
+   "name": "revision",
+   "layer": "ontology",
+   "label": "StrategyRevision.revision",
+   "props": {
+    "datatype": "integer",
+    "required": true,
+    "role": "ordinal"
+   }
+  },
+  {
+   "id": "property:StrategyRevision.strategy_id",
+   "kind": "Property",
+   "name": "strategy_id",
+   "layer": "ontology",
+   "label": "StrategyRevision.strategy_id",
+   "props": {
+    "datatype": "string",
+    "required": true,
+    "role": "foreign_key"
+   }
+  },
+  {
+   "id": "property:StrategyRevision.strategy_revision_id",
+   "kind": "Property",
+   "name": "strategy_revision_id",
+   "layer": "ontology",
+   "label": "StrategyRevision.strategy_revision_id",
+   "props": {
+    "datatype": "string",
+    "required": true,
+    "role": "natural_key"
+   }
+  },
+  {
+   "id": "property:TradingSession.days_since_prior_session",
+   "kind": "Property",
+   "name": "days_since_prior_session",
+   "layer": "ontology",
+   "label": "TradingSession.days_since_prior_session",
+   "props": {
+    "datatype": "integer",
+    "required": false,
+    "role": "quantity"
+   }
+  },
+  {
+   "id": "property:TradingSession.is_month_end_session",
+   "kind": "Property",
+   "name": "is_month_end_session",
+   "layer": "ontology",
+   "label": "TradingSession.is_month_end_session",
+   "props": {
+    "datatype": "boolean",
+    "required": false,
+    "role": "flag"
+   }
+  },
+  {
+   "id": "property:TradingSession.is_week_end_session",
+   "kind": "Property",
+   "name": "is_week_end_session",
+   "layer": "ontology",
+   "label": "TradingSession.is_week_end_session",
+   "props": {
+    "datatype": "boolean",
+    "required": false,
+    "role": "flag"
+   }
+  },
+  {
+   "id": "property:TradingSession.session_index",
+   "kind": "Property",
+   "name": "session_index",
+   "layer": "ontology",
+   "label": "TradingSession.session_index",
+   "props": {
+    "datatype": "integer",
+    "required": true,
+    "role": "ordinal"
+   }
+  },
+  {
+   "id": "property:TradingSession.trade_date",
+   "kind": "Property",
+   "name": "trade_date",
+   "layer": "ontology",
+   "label": "TradingSession.trade_date",
+   "props": {
+    "datatype": "date",
+    "required": true,
+    "role": "event_time"
+   }
+  },
+  {
+   "id": "property:ValidationStage.failed",
+   "kind": "Property",
+   "name": "failed",
+   "layer": "ontology",
+   "label": "ValidationStage.failed",
+   "props": {
+    "datatype": "integer",
+    "required": false,
+    "role": "quantity"
+   }
+  },
+  {
+   "id": "property:ValidationStage.passed",
+   "kind": "Property",
+   "name": "passed",
+   "layer": "ontology",
+   "label": "ValidationStage.passed",
+   "props": {
+    "datatype": "integer",
+    "required": false,
+    "role": "quantity"
+   }
+  },
+  {
+   "id": "property:ValidationStage.revisions",
+   "kind": "Property",
+   "name": "revisions",
+   "layer": "ontology",
+   "label": "ValidationStage.revisions",
+   "props": {
+    "datatype": "integer",
+    "required": false,
+    "role": "quantity"
+   }
+  },
+  {
+   "id": "property:ValidationStage.stage",
+   "kind": "Property",
+   "name": "stage",
+   "layer": "ontology",
+   "label": "ValidationStage.stage",
+   "props": {
+    "datatype": "string",
+    "required": true,
+    "role": "natural_key"
+   }
+  },
+  {
+   "id": "relation:backtest_trial_at_validation_stage",
+   "kind": "Relation",
+   "name": "backtest_trial_at_validation_stage",
+   "layer": "ontology",
+   "label": "runs at",
+   "props": {
+    "cardinality": "MANY_TO_ONE",
+    "description": "Every trial runs one stage of the pipeline.",
+    "inverse": "runs"
+   }
+  },
+  {
    "id": "relation:backtest_trial_of_strategy",
    "kind": "Relation",
    "name": "backtest_trial_of_strategy",
@@ -8810,6 +9412,18 @@
    "props": {
     "cardinality": "MANY_TO_ONE",
     "description": "Every trial is one stage of one strategy revision.",
+    "inverse": "is tested by"
+   }
+  },
+  {
+   "id": "relation:backtest_trial_of_strategy_revision",
+   "kind": "Relation",
+   "name": "backtest_trial_of_strategy_revision",
+   "layer": "ontology",
+   "label": "tests",
+   "props": {
+    "cardinality": "MANY_TO_ONE",
+    "description": "Every ledger trial belongs to one revision; the revision's outcome is read from its trials.",
     "inverse": "is tested by"
    }
   },
@@ -8898,6 +9512,18 @@
    }
   },
   {
+   "id": "relation:index_level_on_trading_session",
+   "kind": "Relation",
+   "name": "index_level_on_trading_session",
+   "layer": "ontology",
+   "label": "is printed in",
+   "props": {
+    "cardinality": "MANY_TO_ONE",
+    "description": "A session exists because the benchmark printed a level that day.",
+    "inverse": "prints"
+   }
+  },
+  {
    "id": "relation:instrument_listed_on_exchange",
    "kind": "Relation",
    "name": "instrument_listed_on_exchange",
@@ -8907,6 +9533,18 @@
     "cardinality": "MANY_TO_ONE",
     "description": "Every instrument has one primary listing.",
     "inverse": "lists"
+   }
+  },
+  {
+   "id": "relation:market_feature_from_price_bar",
+   "kind": "Relation",
+   "name": "market_feature_from_price_bar",
+   "layer": "ontology",
+   "label": "is computed from",
+   "props": {
+    "cardinality": "ONE_TO_ONE",
+    "description": "One feature row per daily bar, from bars up to that session's close.",
+    "inverse": "computes"
    }
   },
   {
@@ -8934,6 +9572,18 @@
    }
   },
   {
+   "id": "relation:market_regime_beside_market_state",
+   "kind": "Relation",
+   "name": "market_regime_beside_market_state",
+   "layer": "ontology",
+   "label": "is compared with",
+   "props": {
+    "cardinality": "ONE_TO_ONE",
+    "description": "The learned regime and the rule-based state of the same session, side by side.",
+    "inverse": "is the baseline for"
+   }
+  },
+  {
    "id": "relation:market_regime_of_market_index",
    "kind": "Relation",
    "name": "market_regime_of_market_index",
@@ -8943,6 +9593,30 @@
     "cardinality": "MANY_TO_ONE",
     "description": "Regimes are fitted on the benchmark index only.",
     "inverse": "is classified by"
+   }
+  },
+  {
+   "id": "relation:market_state_from_index_level",
+   "kind": "Relation",
+   "name": "market_state_from_index_level",
+   "layer": "ontology",
+   "label": "is computed from",
+   "props": {
+    "cardinality": "ONE_TO_ONE",
+    "description": "One state per benchmark level, from data up to that session's close.",
+    "inverse": "computes"
+   }
+  },
+  {
+   "id": "relation:market_state_of_market_index",
+   "kind": "Relation",
+   "name": "market_state_of_market_index",
+   "layer": "ontology",
+   "label": "reads",
+   "props": {
+    "cardinality": "MANY_TO_ONE",
+    "description": "The state is read from the benchmark index only.",
+    "inverse": "is read by"
    }
   },
   {
@@ -9030,6 +9704,18 @@
    }
   },
   {
+   "id": "relation:price_bar_on_trading_session",
+   "kind": "Relation",
+   "name": "price_bar_on_trading_session",
+   "layer": "ontology",
+   "label": "trades in",
+   "props": {
+    "cardinality": "MANY_TO_ONE",
+    "description": "Every daily bar falls on one observed session.",
+    "inverse": "trades"
+   }
+  },
+  {
    "id": "relation:signal_for_instrument",
    "kind": "Relation",
    "name": "signal_for_instrument",
@@ -9063,6 +9749,18 @@
     "cardinality": "MANY_TO_ONE",
     "description": "Optional \u2014 a strategy names the published card whose idea it tests. Strategies without a card cite a paper.",
     "inverse": "is implemented by"
+   }
+  },
+  {
+   "id": "relation:strategy_revision_of_strategy",
+   "kind": "Relation",
+   "name": "strategy_revision_of_strategy",
+   "layer": "ontology",
+   "label": "is a revision of",
+   "props": {
+    "cardinality": "MANY_TO_ONE",
+    "description": "A strategy is revised, never repaired; each revision is judged on its own.",
+    "inverse": "has revision"
    }
   },
   {
@@ -10032,6 +10730,17 @@
    }
   },
   {
+   "id": "test:not_null_fct_strategy_leaderboard_strategy_revision_id",
+   "kind": "Test",
+   "name": "not_null_fct_strategy_leaderboard_strategy_revision_id",
+   "layer": "test",
+   "label": "not_null_fct_strategy_leaderboard_strategy_revision_id",
+   "props": {
+    "column": "strategy_revision_id",
+    "test": "not_null"
+   }
+  },
+  {
    "id": "test:not_null_fct_strategy_signals_daily_signal_id",
    "kind": "Test",
    "name": "not_null_fct_strategy_signals_daily_signal_id",
@@ -10094,6 +10803,17 @@
    "label": "not_null_metricflow_time_spine_date_day",
    "props": {
     "column": "date_day",
+    "test": "not_null"
+   }
+  },
+  {
+   "id": "test:not_null_rpt_research_funnel_stage",
+   "kind": "Test",
+   "name": "not_null_rpt_research_funnel_stage",
+   "layer": "test",
+   "label": "not_null_rpt_research_funnel_stage",
+   "props": {
+    "column": "stage",
     "test": "not_null"
    }
   },
@@ -10406,6 +11126,17 @@
    }
   },
   {
+   "id": "test:relationships_fct_strategy_leaderboard_strategy_id__strategy_id__ref_dim_strategies_",
+   "kind": "Test",
+   "name": "relationships_fct_strategy_leaderboard_strategy_id__strategy_id__ref_dim_strategies_",
+   "layer": "test",
+   "label": "relationships_fct_strategy_leaderboard_strategy_id__strategy_id__ref_dim_strategies_",
+   "props": {
+    "column": "strategy_id",
+    "test": "relationships"
+   }
+  },
+  {
    "id": "test:relationships_stg_market_data__daily_bars_instrument_id__instrument_id__ref_instruments_",
    "kind": "Test",
    "name": "relationships_stg_market_data__daily_bars_instrument_id__instrument_id__ref_instruments_",
@@ -10659,6 +11390,17 @@
    }
   },
   {
+   "id": "test:unique_fct_strategy_leaderboard_strategy_revision_id",
+   "kind": "Test",
+   "name": "unique_fct_strategy_leaderboard_strategy_revision_id",
+   "layer": "test",
+   "label": "unique_fct_strategy_leaderboard_strategy_revision_id",
+   "props": {
+    "column": "strategy_revision_id",
+    "test": "unique"
+   }
+  },
+  {
    "id": "test:unique_fct_strategy_signals_daily_signal_id",
    "kind": "Test",
    "name": "unique_fct_strategy_signals_daily_signal_id",
@@ -10721,6 +11463,17 @@
    "label": "unique_metricflow_time_spine_date_day",
    "props": {
     "column": "date_day",
+    "test": "unique"
+   }
+  },
+  {
+   "id": "test:unique_rpt_research_funnel_stage",
+   "kind": "Test",
+   "name": "unique_rpt_research_funnel_stage",
+   "layer": "test",
+   "label": "unique_rpt_research_funnel_stage",
+   "props": {
+    "column": "stage",
     "test": "unique"
    }
   },
@@ -11083,6 +11836,12 @@
    "props": {}
   },
   {
+   "src": "col:model:fct_market_state_daily.index_code",
+   "dst": "concept:MarketIndex",
+   "kind": "links_to",
+   "props": {}
+  },
+  {
    "src": "col:model:fct_portfolio_holdings_daily.account_ref",
    "dst": "concept:BrokerAccount",
    "kind": "links_to",
@@ -11121,6 +11880,12 @@
   {
    "src": "col:model:fct_stock_news.tradingsymbol",
    "dst": "concept:Instrument",
+   "kind": "links_to",
+   "props": {}
+  },
+  {
+   "src": "col:model:fct_strategy_leaderboard.strategy_id",
+   "dst": "concept:Strategy",
    "kind": "links_to",
    "props": {}
   },
@@ -11438,7 +12203,19 @@
   },
   {
    "src": "concept:BacktestTrial",
+   "dst": "relation:backtest_trial_at_validation_stage",
+   "kind": "domain_of",
+   "props": {}
+  },
+  {
+   "src": "concept:BacktestTrial",
    "dst": "relation:backtest_trial_of_strategy",
+   "kind": "domain_of",
+   "props": {}
+  },
+  {
+   "src": "concept:BacktestTrial",
+   "dst": "relation:backtest_trial_of_strategy_revision",
    "kind": "domain_of",
    "props": {}
   },
@@ -11833,6 +12610,18 @@
    "props": {}
   },
   {
+   "src": "concept:IndexLevel",
+   "dst": "relation:index_level_on_trading_session",
+   "kind": "domain_of",
+   "props": {}
+  },
+  {
+   "src": "concept:IndexLevel",
+   "dst": "relation:market_state_from_index_level",
+   "kind": "range_of",
+   "props": {}
+  },
+  {
    "src": "concept:Instrument",
    "dst": "concept:Product",
    "kind": "subclass_of",
@@ -12008,6 +12797,12 @@
   },
   {
    "src": "concept:MarketFeature",
+   "dst": "relation:market_feature_from_price_bar",
+   "kind": "domain_of",
+   "props": {}
+  },
+  {
+   "src": "concept:MarketFeature",
    "dst": "relation:market_feature_of_instrument",
    "kind": "domain_of",
    "props": {}
@@ -12039,6 +12834,12 @@
   {
    "src": "concept:MarketIndex",
    "dst": "relation:market_regime_of_market_index",
+   "kind": "range_of",
+   "props": {}
+  },
+  {
+   "src": "concept:MarketIndex",
+   "dst": "relation:market_state_of_market_index",
    "kind": "range_of",
    "props": {}
   },
@@ -12134,7 +12935,73 @@
   },
   {
    "src": "concept:MarketRegime",
+   "dst": "relation:market_regime_beside_market_state",
+   "kind": "domain_of",
+   "props": {}
+  },
+  {
+   "src": "concept:MarketRegime",
    "dst": "relation:market_regime_of_market_index",
+   "kind": "domain_of",
+   "props": {}
+  },
+  {
+   "src": "concept:MarketState",
+   "dst": "concept:Event",
+   "kind": "subclass_of",
+   "props": {}
+  },
+  {
+   "src": "concept:MarketState",
+   "dst": "property:MarketState.index_code",
+   "kind": "has_property",
+   "props": {}
+  },
+  {
+   "src": "concept:MarketState",
+   "dst": "property:MarketState.market_state_id",
+   "kind": "has_property",
+   "props": {}
+  },
+  {
+   "src": "concept:MarketState",
+   "dst": "property:MarketState.trade_date",
+   "kind": "has_property",
+   "props": {}
+  },
+  {
+   "src": "concept:MarketState",
+   "dst": "property:MarketState.trend_state",
+   "kind": "has_property",
+   "props": {}
+  },
+  {
+   "src": "concept:MarketState",
+   "dst": "property:MarketState.vol_percentile_1y",
+   "kind": "has_property",
+   "props": {}
+  },
+  {
+   "src": "concept:MarketState",
+   "dst": "property:MarketState.volatility_state",
+   "kind": "has_property",
+   "props": {}
+  },
+  {
+   "src": "concept:MarketState",
+   "dst": "relation:market_regime_beside_market_state",
+   "kind": "range_of",
+   "props": {}
+  },
+  {
+   "src": "concept:MarketState",
+   "dst": "relation:market_state_from_index_level",
+   "kind": "domain_of",
+   "props": {}
+  },
+  {
+   "src": "concept:MarketState",
+   "dst": "relation:market_state_of_market_index",
    "kind": "domain_of",
    "props": {}
   },
@@ -12338,6 +13205,12 @@
   },
   {
    "src": "concept:PriceBar",
+   "dst": "relation:market_feature_from_price_bar",
+   "kind": "range_of",
+   "props": {}
+  },
+  {
+   "src": "concept:PriceBar",
    "dst": "relation:price_bar_of_instrument",
    "kind": "domain_of",
    "props": {}
@@ -12345,6 +13218,12 @@
   {
    "src": "concept:PriceBar",
    "dst": "relation:price_bar_on_exchange",
+   "kind": "domain_of",
+   "props": {}
+  },
+  {
+   "src": "concept:PriceBar",
+   "dst": "relation:price_bar_on_trading_session",
    "kind": "domain_of",
    "props": {}
   },
@@ -12451,6 +13330,12 @@
    "props": {}
   },
   {
+   "src": "concept:Strategy",
+   "dst": "relation:strategy_revision_of_strategy",
+   "kind": "range_of",
+   "props": {}
+  },
+  {
    "src": "concept:StrategyCard",
    "dst": "property:StrategyCard.asset_class",
    "kind": "has_property",
@@ -12483,6 +13368,138 @@
   {
    "src": "concept:StrategyCard",
    "dst": "relation:strategy_implements_card",
+   "kind": "range_of",
+   "props": {}
+  },
+  {
+   "src": "concept:StrategyRevision",
+   "dst": "property:StrategyRevision.deflated_sharpe",
+   "kind": "has_property",
+   "props": {}
+  },
+  {
+   "src": "concept:StrategyRevision",
+   "dst": "property:StrategyRevision.holdout_sharpe",
+   "kind": "has_property",
+   "props": {}
+  },
+  {
+   "src": "concept:StrategyRevision",
+   "dst": "property:StrategyRevision.outcome",
+   "kind": "has_property",
+   "props": {}
+  },
+  {
+   "src": "concept:StrategyRevision",
+   "dst": "property:StrategyRevision.pbo",
+   "kind": "has_property",
+   "props": {}
+  },
+  {
+   "src": "concept:StrategyRevision",
+   "dst": "property:StrategyRevision.revision",
+   "kind": "has_property",
+   "props": {}
+  },
+  {
+   "src": "concept:StrategyRevision",
+   "dst": "property:StrategyRevision.strategy_id",
+   "kind": "has_property",
+   "props": {}
+  },
+  {
+   "src": "concept:StrategyRevision",
+   "dst": "property:StrategyRevision.strategy_revision_id",
+   "kind": "has_property",
+   "props": {}
+  },
+  {
+   "src": "concept:StrategyRevision",
+   "dst": "relation:backtest_trial_of_strategy_revision",
+   "kind": "range_of",
+   "props": {}
+  },
+  {
+   "src": "concept:StrategyRevision",
+   "dst": "relation:strategy_revision_of_strategy",
+   "kind": "domain_of",
+   "props": {}
+  },
+  {
+   "src": "concept:TradingSession",
+   "dst": "concept:Event",
+   "kind": "subclass_of",
+   "props": {}
+  },
+  {
+   "src": "concept:TradingSession",
+   "dst": "property:TradingSession.days_since_prior_session",
+   "kind": "has_property",
+   "props": {}
+  },
+  {
+   "src": "concept:TradingSession",
+   "dst": "property:TradingSession.is_month_end_session",
+   "kind": "has_property",
+   "props": {}
+  },
+  {
+   "src": "concept:TradingSession",
+   "dst": "property:TradingSession.is_week_end_session",
+   "kind": "has_property",
+   "props": {}
+  },
+  {
+   "src": "concept:TradingSession",
+   "dst": "property:TradingSession.session_index",
+   "kind": "has_property",
+   "props": {}
+  },
+  {
+   "src": "concept:TradingSession",
+   "dst": "property:TradingSession.trade_date",
+   "kind": "has_property",
+   "props": {}
+  },
+  {
+   "src": "concept:TradingSession",
+   "dst": "relation:index_level_on_trading_session",
+   "kind": "range_of",
+   "props": {}
+  },
+  {
+   "src": "concept:TradingSession",
+   "dst": "relation:price_bar_on_trading_session",
+   "kind": "range_of",
+   "props": {}
+  },
+  {
+   "src": "concept:ValidationStage",
+   "dst": "property:ValidationStage.failed",
+   "kind": "has_property",
+   "props": {}
+  },
+  {
+   "src": "concept:ValidationStage",
+   "dst": "property:ValidationStage.passed",
+   "kind": "has_property",
+   "props": {}
+  },
+  {
+   "src": "concept:ValidationStage",
+   "dst": "property:ValidationStage.revisions",
+   "kind": "has_property",
+   "props": {}
+  },
+  {
+   "src": "concept:ValidationStage",
+   "dst": "property:ValidationStage.stage",
+   "kind": "has_property",
+   "props": {}
+  },
+  {
+   "src": "concept:ValidationStage",
+   "dst": "relation:backtest_trial_at_validation_stage",
    "kind": "range_of",
    "props": {}
   },
@@ -12567,6 +13584,54 @@
   {
    "src": "decision:ADR-0011",
    "dst": "source:nse_bse",
+   "kind": "decides",
+   "props": {}
+  },
+  {
+   "src": "decision:ADR-0013",
+   "dst": "concept:MarketState",
+   "kind": "decides",
+   "props": {}
+  },
+  {
+   "src": "decision:ADR-0013",
+   "dst": "concept:StrategyRevision",
+   "kind": "decides",
+   "props": {}
+  },
+  {
+   "src": "decision:ADR-0013",
+   "dst": "concept:TradingSession",
+   "kind": "decides",
+   "props": {}
+  },
+  {
+   "src": "decision:ADR-0013",
+   "dst": "concept:ValidationStage",
+   "kind": "decides",
+   "props": {}
+  },
+  {
+   "src": "decision:ADR-0013",
+   "dst": "model:dim_trading_calendar",
+   "kind": "decides",
+   "props": {}
+  },
+  {
+   "src": "decision:ADR-0013",
+   "dst": "model:fct_market_state_daily",
+   "kind": "decides",
+   "props": {}
+  },
+  {
+   "src": "decision:ADR-0013",
+   "dst": "model:fct_strategy_leaderboard",
+   "kind": "decides",
+   "props": {}
+  },
+  {
+   "src": "decision:ADR-0013",
+   "dst": "model:rpt_research_funnel",
    "kind": "decides",
    "props": {}
   },
@@ -13814,8 +14879,32 @@
   },
   {
    "src": "model:dim_strategies",
+   "dst": "test:relationships_fct_strategy_leaderboard_strategy_id__strategy_id__ref_dim_strategies_",
+   "kind": "tested_by",
+   "props": {}
+  },
+  {
+   "src": "model:dim_strategies",
    "dst": "test:unique_dim_strategies_strategy_id",
    "kind": "tested_by",
+   "props": {}
+  },
+  {
+   "src": "model:dim_trading_calendar",
+   "dst": "col:model:dim_trading_calendar.days_since_prior_session",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "model:dim_trading_calendar",
+   "dst": "col:model:dim_trading_calendar.is_month_end_session",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "model:dim_trading_calendar",
+   "dst": "col:model:dim_trading_calendar.is_week_end_session",
+   "kind": "has_column",
    "props": {}
   },
   {
@@ -13828,6 +14917,12 @@
    "src": "model:dim_trading_calendar",
    "dst": "col:model:dim_trading_calendar.trade_date",
    "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "model:dim_trading_calendar",
+   "dst": "concept:TradingSession",
+   "kind": "realises",
    "props": {}
   },
   {
@@ -14564,7 +15659,43 @@
   },
   {
    "src": "model:fct_market_state_daily",
+   "dst": "col:model:fct_market_state_daily.close_level",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "model:fct_market_state_daily",
+   "dst": "col:model:fct_market_state_daily.index_code",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "model:fct_market_state_daily",
    "dst": "col:model:fct_market_state_daily.market_state_id",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "model:fct_market_state_daily",
+   "dst": "col:model:fct_market_state_daily.trade_date",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "model:fct_market_state_daily",
+   "dst": "col:model:fct_market_state_daily.trend_state",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "model:fct_market_state_daily",
+   "dst": "col:model:fct_market_state_daily.vol_21_annualized",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "model:fct_market_state_daily",
+   "dst": "col:model:fct_market_state_daily.vol_percentile_1y",
    "kind": "has_column",
    "props": {}
   },
@@ -14572,6 +15703,12 @@
    "src": "model:fct_market_state_daily",
    "dst": "col:model:fct_market_state_daily.volatility_state",
    "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "model:fct_market_state_daily",
+   "dst": "concept:MarketState",
+   "kind": "realises",
    "props": {}
   },
   {
@@ -15086,8 +16223,68 @@
   },
   {
    "src": "model:fct_strategy_leaderboard",
+   "dst": "col:model:fct_strategy_leaderboard.deflated_sharpe",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "model:fct_strategy_leaderboard",
+   "dst": "col:model:fct_strategy_leaderboard.dev_sharpe",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "model:fct_strategy_leaderboard",
+   "dst": "col:model:fct_strategy_leaderboard.holdout_cagr",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "model:fct_strategy_leaderboard",
+   "dst": "col:model:fct_strategy_leaderboard.holdout_max_drawdown",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "model:fct_strategy_leaderboard",
+   "dst": "col:model:fct_strategy_leaderboard.holdout_sharpe",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "model:fct_strategy_leaderboard",
    "dst": "col:model:fct_strategy_leaderboard.outcome",
    "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "model:fct_strategy_leaderboard",
+   "dst": "col:model:fct_strategy_leaderboard.pbo",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "model:fct_strategy_leaderboard",
+   "dst": "col:model:fct_strategy_leaderboard.revision",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "model:fct_strategy_leaderboard",
+   "dst": "col:model:fct_strategy_leaderboard.strategy_id",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "model:fct_strategy_leaderboard",
+   "dst": "col:model:fct_strategy_leaderboard.strategy_revision_id",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "model:fct_strategy_leaderboard",
+   "dst": "concept:StrategyRevision",
+   "kind": "realises",
    "props": {}
   },
   {
@@ -15099,6 +16296,24 @@
   {
    "src": "model:fct_strategy_leaderboard",
    "dst": "test:accepted_values_fct_strategy_leaderboard_outcome__validated__retired__in_progress",
+   "kind": "tested_by",
+   "props": {}
+  },
+  {
+   "src": "model:fct_strategy_leaderboard",
+   "dst": "test:not_null_fct_strategy_leaderboard_strategy_revision_id",
+   "kind": "tested_by",
+   "props": {}
+  },
+  {
+   "src": "model:fct_strategy_leaderboard",
+   "dst": "test:relationships_fct_strategy_leaderboard_strategy_id__strategy_id__ref_dim_strategies_",
+   "kind": "tested_by",
+   "props": {}
+  },
+  {
+   "src": "model:fct_strategy_leaderboard",
+   "dst": "test:unique_fct_strategy_leaderboard_strategy_revision_id",
    "kind": "tested_by",
    "props": {}
   },
@@ -15176,6 +16391,12 @@
   },
   {
    "src": "model:int_bars__adjusted_returns",
+   "dst": "concept:PriceBar",
+   "kind": "realises",
+   "props": {}
+  },
+  {
+   "src": "model:int_bars__adjusted_returns",
    "dst": "model:fct_daily_bars",
    "kind": "feeds",
    "props": {}
@@ -15212,6 +16433,12 @@
   },
   {
    "src": "model:int_features__market_relative",
+   "dst": "concept:MarketFeature",
+   "kind": "realises",
+   "props": {}
+  },
+  {
+   "src": "model:int_features__market_relative",
    "dst": "model:fct_feature_store_daily",
    "kind": "feeds",
    "props": {}
@@ -15232,6 +16459,12 @@
    "src": "model:int_features__technical",
    "dst": "col:model:int_features__technical.bar_id",
    "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "model:int_features__technical",
+   "dst": "concept:MarketFeature",
+   "kind": "realises",
    "props": {}
   },
   {
@@ -15262,6 +16495,12 @@
    "src": "model:int_index__daily",
    "dst": "col:model:int_index__daily.index_bar_id",
    "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "model:int_index__daily",
+   "dst": "concept:IndexLevel",
+   "kind": "realises",
    "props": {}
   },
   {
@@ -15308,8 +16547,56 @@
   },
   {
    "src": "model:rpt_research_funnel",
+   "dst": "col:model:rpt_research_funnel.failed",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "model:rpt_research_funnel",
+   "dst": "col:model:rpt_research_funnel.passed",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "model:rpt_research_funnel",
+   "dst": "col:model:rpt_research_funnel.revisions",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "model:rpt_research_funnel",
+   "dst": "col:model:rpt_research_funnel.stage",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "model:rpt_research_funnel",
+   "dst": "col:model:rpt_research_funnel.warned",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "model:rpt_research_funnel",
+   "dst": "concept:ValidationStage",
+   "kind": "realises",
+   "props": {}
+  },
+  {
+   "src": "model:rpt_research_funnel",
    "dst": "exposure:strategy_leaderboard",
    "kind": "feeds",
+   "props": {}
+  },
+  {
+   "src": "model:rpt_research_funnel",
+   "dst": "test:not_null_rpt_research_funnel_stage",
+   "kind": "tested_by",
+   "props": {}
+  },
+  {
+   "src": "model:rpt_research_funnel",
+   "dst": "test:unique_rpt_research_funnel_stage",
+   "kind": "tested_by",
    "props": {}
   },
   {
@@ -16641,6 +17928,12 @@
   {
    "src": "project:trading-india",
    "dst": "decision:ADR-0012",
+   "kind": "contains",
+   "props": {}
+  },
+  {
+   "src": "project:trading-india",
+   "dst": "decision:ADR-0013",
    "kind": "contains",
    "props": {}
   },

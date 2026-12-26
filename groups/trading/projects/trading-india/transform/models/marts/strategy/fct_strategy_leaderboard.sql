@@ -1,5 +1,6 @@
 -- One row per strategy revision: development, selection-bias and hold-out numbers.
 select
+    strategy_id || '@' || cast(revision as varchar)      as strategy_revision_id,
     strategy_id, family, revision,
     max(case when stage = 'V3' then sharpe end)          as dev_sharpe,
     max(case when stage = 'V5' then deflated_sharpe end) as deflated_sharpe,

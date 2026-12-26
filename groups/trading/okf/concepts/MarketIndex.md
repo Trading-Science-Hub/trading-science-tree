@@ -20,6 +20,7 @@ okf_x_identity: index_code
 
 * [index_level_of_market_index](/relations/index_level_of_market_index.md) — IndexLevel levels MarketIndex
 * [market_regime_of_market_index](/relations/market_regime_of_market_index.md) — MarketRegime classifies MarketIndex
+* [market_state_of_market_index](/relations/market_state_of_market_index.md) — MarketState reads MarketIndex
 
 # Lineage
 
