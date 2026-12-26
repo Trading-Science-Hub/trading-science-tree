@@ -23,6 +23,7 @@ from pathlib import Path
 import yaml
 
 from tst import agents_sync, gate, paths, vendor
+from tst import stack as pr_stack
 from tst.kg import build as kg
 from tst.ontology import okf
 from tst.ontology.validate import validate
@@ -113,6 +114,8 @@ class Report:
     vendor_pins: list[dict] = field(default_factory=list)
     vendor_drift: list[vendor.Drift] = field(default_factory=list)
     reasons: dict[str, list[str]] = field(default_factory=lambda: defaultdict(list))
+    size: pr_stack.Size | None = None
+    stack_plan: list[pr_stack.Stack] = field(default_factory=list)
     readiness: int = 0
     verdict: str = "clear"
     narrative: str = ""
@@ -234,13 +237,20 @@ def _vendor_pins(base: str) -> list[dict]:
 def analyse(base: str, head: str = "HEAD", online: bool = False, parse: bool = True,
             narrate: bool = False) -> Report:
     files = paths.changed_files(base, head)
-    head_sha = paths.git("rev-parse", "HEAD", check=False).strip() if head != "WORKTREE" else "worktree"
+    head_sha = paths.git("rev-parse", head, check=False).strip() if head != "WORKTREE" else "worktree"
     r = Report(base=base, head_sha=head_sha, files=files)
     for _, f in files:
         layer, sev = _layer_of(f)
         r.layers.setdefault(layer, []).append(f)
         if SEV_ORDER[sev] > SEV_ORDER.get(r.layer_sev.get(layer, "safe"), 0) or layer not in r.layer_sev:
             r.layer_sev[layer] = sev
+    # size (CLAUDE.md rule 9)
+    r.size = pr_stack.count([f for _, f in files])
+    if r.size.over:
+        r.stack_plan = pr_stack.plan_files(r.size)
+        r.reasons["breaking"].append(
+            f"{len(r.size.counted)} files changed, over the {r.size.limit}-file limit (CLAUDE.md "
+            f"rule 9): split into {len(r.stack_plan)} stacked PRs (`tst pr stack plan --base {base}`)")
     # gate
     r.gate = gate.check(base, head)
     for f in r.gate:
@@ -443,6 +453,15 @@ def markdown(r: Report) -> str:
     for layer, files in sorted(r.layers.items(), key=lambda kv: (-SEV_ORDER[r.layer_sev[kv[0]]], kv[0])):
         out.append(f"| {layer} | {len(files)} | {sev_badge[r.layer_sev[layer]]} |")
     out.append("")
+    # size
+    if r.size:
+        out += ["### PR size", "",
+                f"{_icon(not r.size.over)} {r.size.line()} (CLAUDE.md rule 9).", ""]
+        if r.stack_plan:
+            out += ["Split it into stacked PRs, each one logical unit "
+                    f"(`uv run tst pr stack build --base {r.base} --prefix stack/<name>`):", "",
+                    "<details><summary>Proposed stack</summary>", "",
+                    pr_stack.plan_markdown(r.stack_plan, r.base, "this PR"), "</details>", ""]
     # projects
     touched = {k: p for k, p in r.projects.items() if p["files"]}
     if touched:
@@ -546,6 +565,11 @@ def as_json(r: Report) -> dict:
         "files": [{"status": s, "path": f, "layer": _layer_of(f)[0]} for s, f in r.files],
         "layers": {k: {"files": len(v), "severity": r.layer_sev[k]} for k, v in r.layers.items()},
         "reasons": {k: list(dict.fromkeys(v)) for k, v in r.reasons.items()},
+        "size": None if not r.size else {
+            "limit": r.size.limit, "counted": len(r.size.counted),
+            "regenerated": len(r.size.regenerated), "over": r.size.over,
+            "stack": [{"index": s.index, "title": s.title, "files": s.files, "riding": s.riding}
+                      for s in r.stack_plan]},
         "gate": [f.as_dict() for f in r.gate],
         "conformance": {g: [i.as_dict() for i in v] for g, v in r.conformance.items()},
         "agents": None if not r.agents else {
