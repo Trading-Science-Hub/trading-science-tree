@@ -88,8 +88,9 @@ their sister projects.
 ## Checklist for a platform PR
 
 - `pf check` is clean. The ontology extension needs no platform class change.
-- `pf group verify trading` passes at `lifecycle: building`. Set it to `active` once
-  the first live-data cycle is reviewed.
+- `pf group verify trading` passes at `lifecycle: provisioned`, where a shortfall is a
+  warning. Set it to `active`, where it is an error, once the first live-data cycle is
+  reviewed.
 - `group.yaml` `owner.contact` is a team channel, not a personal address.
 - The project's `tools.yaml` enables only tools the platform ships.
 - The research ledger for `yahoo` (if present) has an intact chain:

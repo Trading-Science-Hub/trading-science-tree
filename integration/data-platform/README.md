@@ -27,6 +27,6 @@ What the export guarantees:
 - It folds this repo's graph extension kinds into platform kinds.
 
 What stays a human decision on the platform side:
-- moving the group from `lifecycle: building` to `active`;
+- moving the group from `lifecycle: provisioned` to `active` (`pf group set-state trading active`);
 - raising any loop's autonomy;
 - any vendor pin.
