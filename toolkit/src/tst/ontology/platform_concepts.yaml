@@ -1,0 +1,119 @@
+# Platform ontology subset: the classes and roles of Atomz-org/data-platform's
+# platform/src/pf/ontology/concepts.yaml that a group may build on. Copied (not
+# imported) so `tst ontology validate` runs without the platform checked out;
+# `tst export data-platform` re-validates against the real file with `pf check`.
+# Refresh it when the platform ontology changes: names, parents, role datatypes.
+version: 2
+namespace: https://data-platform.local/ontology#
+prefix: pf
+classes:
+  Party:
+    label: Party
+    abstract: true
+    description: Any actor that can enter into an agreement.
+  Customer:
+    label: Customer
+    parent: Party
+    description: A party that buys. May be a person or an organization.
+  Organization:
+    label: Organization
+    parent: Party
+    description: A legal entity. Customers may belong to one.
+  Employee:
+    label: Employee
+    parent: Party
+    description: Internal actor. Rarely modelled in marts; used for attribution.
+  Agreement:
+    label: Agreement
+    abstract: true
+    description: A commitment between parties, with a lifecycle.
+  Subscription:
+    label: Subscription
+    parent: Agreement
+    description: A recurring agreement with a plan, term and status.
+  Order:
+    label: Order
+    parent: Agreement
+    description: A one-off purchase commitment.
+  Contract:
+    label: Contract
+    parent: Agreement
+    description: A negotiated agreement, usually with custom terms.
+  Event:
+    label: Event
+    abstract: true
+    description: Something that happened at a point in time. Immutable.
+  Payment:
+    label: Payment
+    parent: Event
+    description: Movement of money settling an agreement.
+  Refund:
+    label: Refund
+    parent: Event
+    description: Negative movement of money against a prior payment.
+  Usage:
+    label: Usage
+    parent: Event
+    description: Metered consumption attributable to an agreement.
+  Interaction:
+    label: Interaction
+    parent: Event
+    description: A touchpoint (email, call, session) with a party.
+  Product:
+    label: Product
+    description: A sellable thing. Plans and SKUs are Products.
+  Location:
+    label: Location
+    description: A geography. Country, region, or address.
+  Currency:
+    label: Currency
+    description: An ISO 4217 currency. Qualifies every money amount.
+roles:
+  natural_key:
+    datatype: string
+    description: Business key from the source system.
+  surrogate_key:
+    datatype: string
+    description: Generated key
+  foreign_key:
+    datatype: string
+    description: Reference to another concept instance.
+  event_time:
+    datatype: timestamp
+    description: When the event occurred. Candidate agg time dimension.
+  valid_from:
+    datatype: timestamp
+    description: SCD2 interval start.
+  valid_to:
+    datatype: timestamp
+    description: SCD2 interval end.
+  money_amount:
+    datatype: decimal
+    description: Monetary value. Requires a sibling currency_code.
+  currency_code:
+    datatype: string
+    description: ISO 4217 code qualifying a money_amount.
+  quantity:
+    datatype: integer
+    description: Countable measure.
+  status_enum:
+    datatype: string
+    description: Lifecycle state. Monitored for category drift.
+  geo_country:
+    datatype: string
+    description: ISO 3166 country code.
+  free_text:
+    datatype: string
+    description: Unstructured text. Never a dimension.
+  pii_email:
+    datatype: string
+    description: Email address.
+  pii_name:
+    datatype: string
+    description: Person name.
+  pii_phone:
+    datatype: string
+    description: Phone number.
+  pii_address:
+    datatype: string
+    description: Postal address.

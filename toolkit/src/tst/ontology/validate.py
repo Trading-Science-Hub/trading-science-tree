@@ -1,0 +1,173 @@
+"""Conformance: every class, role and link the code names must exist in the ontology.
+
+Checked, per group:
+
+1. instance.yaml   names platform classes only
+2. extension.yaml  parents resolve, identity is a property, roles exist, datatypes agree,
+                   relation domain/range resolve, relation names are unique
+3. dlt contracts   each project's contracts/annotations.yaml (exported by the ingest
+                   stage from the @annotate registry): concept, roles and link targets
+4. dbt yml         `meta.ontology_class`, column `meta.role` and `meta.links_to`
+5. semantic layer  a `sum` measure over a non-additive role (unit_price, ratio_statistic,
+                   probability, rate_fraction) is allowed only behind a simple metric
+                   flagged `ratio_component` — the building block of a mean, never an answer
+"""
+
+from __future__ import annotations
+
+import re
+from dataclasses import asdict, dataclass
+from pathlib import Path
+
+import yaml
+
+from tst import paths
+from tst.ontology.model import NON_ADDITIVE, Ontology, load
+
+IDENT = re.compile(r"^[a-z_][a-z0-9_]*$")
+
+
+@dataclass(frozen=True)
+class Issue:
+    severity: str   # error | warning
+    where: str
+    message: str
+
+    def as_dict(self) -> dict:
+        return asdict(self)
+
+
+def _yml_files(d: Path) -> list[Path]:
+    return sorted(p for p in d.rglob("*.yml") if "target" not in p.parts and "dbt_packages" not in p.parts)
+
+
+def check_ontology(o: Ontology) -> list[Issue]:
+    out: list[Issue] = []
+    where = f"groups/{o.group}/ontology"
+    for c in o.in_scope:
+        if o.classes.get(c, {}).get("tier") != "platform":
+            out.append(Issue("error", f"{where}/instance.yaml", f"class {c!r} is not a platform class"))
+    for name in o.group_classes():
+        spec = o.classes[name]
+        parent = spec.get("parent")
+        if parent and parent not in o.classes:
+            out.append(Issue("error", f"{where}/extension.yaml", f"{name}: parent {parent!r} is undefined"))
+        if parent and o.classes.get(parent, {}).get("tier") == "platform" and parent not in o.in_scope:
+            out.append(Issue("warning", f"{where}/instance.yaml",
+                             f"{name} extends platform class {parent!r}, which instance.yaml does not list"))
+        props = spec.get("properties") or {}
+        ident = spec.get("identity")
+        if ident and ident not in props:
+            out.append(Issue("error", f"{where}/extension.yaml", f"{name}: identity {ident!r} is not a property"))
+        for pname, p in props.items():
+            role = (p or {}).get("role")
+            if role and role not in o.roles:
+                out.append(Issue("error", f"{where}/extension.yaml", f"{name}.{pname}: role {role!r} is undefined"))
+            elif role:
+                want, have = o.roles[role].get("datatype"), (p or {}).get("datatype")
+                compatible = {("decimal", "integer"), ("decimal", "double"),
+                              ("timestamp", "date")}   # a session date is a day-grain event time
+                if want and have and want != have and (want, have) not in compatible:
+                    out.append(Issue("warning", f"{where}/extension.yaml",
+                                     f"{name}.{pname}: datatype {have} but role {role} is {want}"))
+    names = set()
+    for r in o.relations:
+        n = r.get("name", "?")
+        if n in names:
+            out.append(Issue("error", f"{where}/extension.yaml", f"relation {n!r} declared twice"))
+        names.add(n)
+        for end in ("domain", "range"):
+            if r.get(end) not in o.classes:
+                out.append(Issue("error", f"{where}/extension.yaml", f"relation {n}: {end} {r.get(end)!r} is undefined"))
+    return out
+
+
+def check_annotations(o: Ontology, project_dir: Path) -> list[Issue]:
+    f = project_dir / "contracts" / "annotations.yaml"
+    if not f.exists():
+        return [Issue("warning", paths.rel(f), "missing — run the ingest stage to export it")]
+    data = yaml.safe_load(f.read_text(encoding="utf-8")) or {}
+    out = []
+    for r in data.get("resources", []):
+        res = r.get("resource") or r.get("name")
+        where = f"{paths.rel(f)}#{res}"
+        if r.get("concept") not in o.classes:
+            out.append(Issue("error", where, f"concept {r.get('concept')!r} is undefined"))
+        for col, role in (r.get("roles") or {}).items():
+            if role not in o.roles:
+                out.append(Issue("error", where, f"{col}: role {role!r} is undefined"))
+        for col, target in (r.get("links") or {}).items():
+            if target not in o.classes:
+                out.append(Issue("error", where, f"{col}: links to undefined class {target!r}"))
+    return out
+
+
+def _models_meta(project_dir: Path) -> tuple[dict[str, dict[str, str]], list[tuple[Path, dict]], list[tuple[Path, dict]]]:
+    """(column roles per model, model entries, semantic files)."""
+    roles: dict[str, dict[str, str]] = {}
+    models, sem = [], []
+    for y in _yml_files(project_dir / "transform" / "models"):
+        doc = yaml.safe_load(y.read_text(encoding="utf-8")) or {}
+        for m in doc.get("models", []) or []:
+            models.append((y, m))
+            roles[m["name"]] = {c["name"]: ((c.get("meta") or {}).get("role") or "")
+                                for c in m.get("columns", []) or [] if isinstance(c, dict)}
+        if doc.get("semantic_models") or doc.get("metrics"):
+            sem.append((y, doc))
+    return roles, models, sem
+
+
+def check_dbt(o: Ontology, project_dir: Path) -> list[Issue]:
+    out = []
+    col_roles, models, sem = _models_meta(project_dir)
+    for y, m in models:
+        where = f"{paths.rel(y)}#{m['name']}"
+        cls = (m.get("meta") or {}).get("ontology_class")
+        if cls and cls not in o.classes:
+            out.append(Issue("error", where, f"ontology_class {cls!r} is undefined"))
+        for c in m.get("columns", []) or []:
+            meta = (c.get("meta") or {}) if isinstance(c, dict) else {}
+            if meta.get("role") and meta["role"] not in o.roles:
+                out.append(Issue("error", where, f"{c['name']}: role {meta['role']!r} is undefined"))
+            if meta.get("links_to") and meta["links_to"] not in o.classes:
+                out.append(Issue("error", where, f"{c['name']}: links_to {meta['links_to']!r} is undefined"))
+    # semantic additivity
+    ratio_components: set[str] = set()
+    simple_of: dict[str, list[str]] = {}
+    for _, doc in sem:
+        for met in doc.get("metrics", []) or []:
+            if met.get("type") == "simple":
+                measure = (met.get("type_params") or {}).get("measure")
+                measure = measure.get("name") if isinstance(measure, dict) else measure
+                simple_of.setdefault(measure, []).append(met["name"])
+                if ((met.get("config") or {}).get("meta") or {}).get("ratio_component"):
+                    ratio_components.add(met["name"])
+    for y, doc in sem:
+        for sm in doc.get("semantic_models", []) or []:
+            ref = re.search(r"ref\(['\"]([^'\"]+)['\"]\)", sm.get("model", ""))
+            model = ref.group(1) if ref else ""
+            for ms in sm.get("measures", []) or []:
+                expr = str(ms.get("expr") or ms["name"]).strip()
+                role = col_roles.get(model, {}).get(expr, "") if IDENT.match(expr) else ""
+                if ms.get("agg") == "sum" and role in NON_ADDITIVE:
+                    exposed = [m for m in simple_of.get(ms["name"], []) if m not in ratio_components]
+                    if exposed:
+                        out.append(Issue("error", f"{paths.rel(y)}#{sm['name']}.{ms['name']}",
+                                         f"sum over {model}.{expr} (role {role}, not additive) is exposed "
+                                         f"as metric(s) {', '.join(exposed)}; flag them ratio_component "
+                                         "or use a ratio/average"))
+    return out
+
+
+def validate(group: str) -> list[Issue]:
+    o = load(group)
+    issues = check_ontology(o)
+    for p in paths.projects(group):
+        d = paths.project_dir(group, p)
+        issues += check_annotations(o, d)
+        issues += check_dbt(o, d)
+    return issues
+
+
+def validate_all() -> dict[str, list[Issue]]:
+    return {g: validate(g) for g in paths.groups()}
