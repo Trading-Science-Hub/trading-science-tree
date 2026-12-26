@@ -1,0 +1,53 @@
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      TST_DATA_MODE: synthetic
+      PF_DUCKDB_PATH: ${{ github.workspace }}/.ci/warehouse.duckdb
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+      - name: Install
+        run: uv sync --python 3.12 --frozen
+      - name: Lint
+        run: uv run ruff check .
+      - name: Ontology conformance
+        run: uv run tst ontology validate
+      - name: OKF bundle is current
+        run: uv run tst okf build --check
+      - name: Agent context is in sync with CLAUDE.md
+        run: uv run tst agents sync --check
+      - name: Eval cases are well formed
+        run: uv run tst eval check
+      - name: Gate (paths this PR may not touch)
+        if: github.event_name == 'pull_request'
+        run: uv run tst gate check --base origin/${{ github.base_ref }}
+      - name: Unit and pipeline tests
+        run: uv run pytest -q
+      - name: Knowledge graph is current
+        run: uv run tst kg build --check
+      - name: dbt build on a small synthetic warehouse
+        env:
+          TST_UNIVERSE_LIMIT: "8"
+        run: |
+          mkdir -p .ci
+          uv run tst run --stages ingest transform --no-ml

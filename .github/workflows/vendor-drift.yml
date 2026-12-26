@@ -1,0 +1,39 @@
+# Weekly: how far each pinned upstream has moved, and whether paths this repo reads changed.
+# Report only. Moving a pin is a maintainer decision (vendor.lock.json, gate.yaml).
+name: vendor-drift
+
+on:
+  schedule:
+    - cron: "0 6 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  drift:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - run: uv sync --python 3.12 --frozen --no-dev --package tst
+      - run: uv run tst vendor fetch
+      - name: Drift table
+        run: |
+          uv run tst vendor status --json > drift.txt
+          sed -n '1,/^\[/p' drift.txt | sed '$d' > drift.md
+          cat drift.md >> "$GITHUB_STEP_SUMMARY"
+      - name: Open or update the drift issue when adopted paths changed
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if grep -q '`' <(awk -F'|' 'NR>2 {print $5}' drift.md); then
+            n=$(gh issue list --label vendor-drift --state open --json number -q '.[0].number')
+            gh label create vendor-drift --color FBCA04 --force >/dev/null 2>&1 || true
+            if [ -z "$n" ]; then
+              gh issue create --title "Upstream drift: adopted paths changed" --label vendor-drift --body-file drift.md
+            else
+              gh issue comment "$n" --body-file drift.md
+            fi
+          fi
