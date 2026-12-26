@@ -12,6 +12,12 @@ concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
 
+env:
+  # The PR's own parent branch. In a GitHub stack the event's top-level base names the
+  # stack's trunk, which would judge a PR on every PR below it. Read through env and
+  # quoted, never pasted into a script: a branch name can hold shell syntax.
+  BASE_REF: ${{ github.event.pull_request.base.ref }}
+
 jobs:
   test:
     runs-on: ubuntu-latest
@@ -40,7 +46,7 @@ jobs:
         run: uv run tst eval check
       - name: Gate (paths this PR may not touch)
         if: github.event_name == 'pull_request'
-        run: uv run tst gate check --base origin/${{ github.base_ref }}
+        run: uv run tst gate check --base "origin/$BASE_REF"
       - name: Unit and pipeline tests
         run: uv run pytest -q
       - name: Knowledge graph is current
