@@ -6,11 +6,18 @@ Checked, per group:
 2. extension.yaml  parents resolve, identity is a property, roles exist, datatypes agree,
                    relation domain/range resolve, relation names are unique
 3. dlt contracts   each project's contracts/annotations.yaml (exported by the ingest
-                   stage from the @annotate registry): concept, roles and link targets
-4. dbt yml         `meta.ontology_class`, column `meta.role` and `meta.links_to`
+                   stage from the @annotate registry): the concept is concrete, roles and
+                   link targets exist, every link is an edge of the topology, money has a
+                   currency, and a resource annotates exactly one key column
+4. dbt yml         `meta.ontology_class`, column `meta.role` and `meta.links_to`; every
+                   metric has a `label` (dbt 1.11 refuses a metric without one)
 5. semantic layer  a `sum` measure over a non-additive role (unit_price, ratio_statistic,
                    probability, rate_fraction) is allowed only behind a simple metric
                    flagged `ratio_component` — the building block of a mean, never an answer
+
+Rules 3 and 4 copy data-platform's `pf check` (pf.ontology.validate) so they fail here,
+offline, before `tst platform check` runs them at the pin. When the two disagree,
+`pf check` is right and this module is brought into line (docs/platform.md).
 """
 
 from __future__ import annotations
@@ -25,6 +32,8 @@ from tst import paths
 from tst.ontology.model import NON_ADDITIVE, Ontology, load
 
 IDENT = re.compile(r"^[a-z_][a-z0-9_]*$")
+CURRENCY = re.compile(r"^[A-Z]{3}$")
+KEY_ROLES = ("natural_key", "surrogate_key")
 
 
 @dataclass(frozen=True)
@@ -91,14 +100,33 @@ def check_annotations(o: Ontology, project_dir: Path) -> list[Issue]:
     for r in data.get("resources", []):
         res = r.get("resource") or r.get("name")
         where = f"{paths.rel(f)}#{res}"
-        if r.get("concept") not in o.classes:
-            out.append(Issue("error", where, f"concept {r.get('concept')!r} is undefined"))
-        for col, role in (r.get("roles") or {}).items():
+        concept = r.get("concept")
+        roles = r.get("roles") or {}
+        if concept not in o.classes:
+            out.append(Issue("error", where, f"concept {concept!r} is undefined"))
+        elif o.classes[concept].get("abstract"):
+            out.append(Issue("error", where, f"concept {concept!r} is abstract; use a concrete subclass"))
+        for col, role in roles.items():
             if role not in o.roles:
                 out.append(Issue("error", where, f"{col}: role {role!r} is undefined"))
         for col, target in (r.get("links") or {}).items():
             if target not in o.classes:
                 out.append(Issue("error", where, f"{col}: links to undefined class {target!r}"))
+            elif concept in o.classes and not o.edge_allowed(concept, target):
+                out.append(Issue("error", where, f"{col}: the topology has no edge between "
+                                                 f"{concept!r} and {target!r}; add a relation"))
+        money = [c for c, role in roles.items() if role == "money_amount"]
+        if money and "currency_code" not in roles.values() and not r.get("currency"):
+            out.append(Issue("error", where, f"{', '.join(money)}: money_amount with no currency_code "
+                                             "column and no constant currency"))
+        if r.get("currency") and not CURRENCY.match(str(r["currency"])):
+            out.append(Issue("error", where, f"currency {r['currency']!r} is not an ISO 4217 code"))
+        keys = [c for c, role in roles.items() if role in KEY_ROLES]
+        if not keys:
+            out.append(Issue("warning", where, "no natural_key or surrogate_key column"))
+        elif len(keys) > 1:
+            out.append(Issue("warning", where, f"key columns {', '.join(keys)}: annotate one key and "
+                                               "declare a compound key in the resource primary_key"))
     return out
 
 
@@ -143,6 +171,9 @@ def check_dbt(o: Ontology, project_dir: Path) -> list[Issue]:
                 if ((met.get("config") or {}).get("meta") or {}).get("ratio_component"):
                     ratio_components.add(met["name"])
     for y, doc in sem:
+        for met in doc.get("metrics", []) or []:
+            if not met.get("label"):
+                out.append(Issue("error", f"{paths.rel(y)}#{met['name']}", "metric has no label"))
         for sm in doc.get("semantic_models", []) or []:
             ref = re.search(r"ref\(['\"]([^'\"]+)['\"]\)", sm.get("model", ""))
             model = ref.group(1) if ref else ""
