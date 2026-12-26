@@ -20,6 +20,10 @@ concurrency:
   cancel-in-progress: true
 
 env:
+  # The PR's own parent branch. In a GitHub stack the event's top-level base names the
+  # stack's trunk, which would judge a PR on every PR below it. Read through env and
+  # quoted, never pasted into a script: a branch name can hold shell syntax.
+  BASE_REF: ${{ github.event.pull_request.base.ref }}
   P: groups/trading/projects/trading-india
 
 jobs:
@@ -39,7 +43,7 @@ jobs:
       - id: areas
         run: |
           if [ "${{ github.event_name }}" = "pull_request" ]; then
-            BASE="origin/${{ github.base_ref }}"
+            BASE="origin/$BASE_REF"
           else
             BASE="${{ github.event.before }}"
             git cat-file -e "$BASE^{commit}" 2>/dev/null || BASE="HEAD~1"
@@ -111,23 +115,23 @@ jobs:
       - name: Models this change touches
         id: changed
         run: |
-          CHANGED=$(git diff --name-only origin/${{ github.base_ref }}...HEAD -- "$P/transform/models/**/*.sql" \
+          CHANGED=$(git diff --name-only "origin/$BASE_REF...HEAD" -- "$P/transform/models/**/*.sql" \
             | xargs -r -n1 basename | sed 's/\.sql$//' | sed 's/^/model:/' | paste -sd, -)
           [ -z "$CHANGED" ] && echo "no model changes"
           echo "models=$CHANGED" >> "$GITHUB_OUTPUT"
       - name: Decisions this change adds or edits
         id: decided
         run: |
-          DECIDED=$(git diff --name-only origin/${{ github.base_ref }}...HEAD -- "$P/decisions/*.md" \
+          DECIDED=$(git diff --name-only "origin/$BASE_REF...HEAD" -- "$P/decisions/*.md" \
             | grep -v '/README\.md$' | paste -sd, -)
           echo "decisions=$DECIDED" >> "$GITHUB_OUTPUT"
       - name: Blast radius against the base
         if: steps.changed.outputs.models != ''
         run: |
           git rm -rq --cached groups/trading && rm -rf groups/trading
-          git checkout origin/${{ github.base_ref }} -- groups/trading 2>/dev/null || true
+          git checkout "origin/$BASE_REF" -- groups/trading 2>/dev/null || true
           if [ ! -f "$P/transform/dbt_project.yml" ]; then
-            echo "trading/trading-india does not exist on ${{ github.base_ref }} yet: nothing there to break"
+            echo "trading/trading-india does not exist on $BASE_REF yet: nothing there to break"
             exit 0
           fi
           uv run --no-sync tst platform run -- kg build trading trading-india
