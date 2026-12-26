@@ -171,7 +171,8 @@ def add_dbt(g: Graph, m: dict, project_id: str) -> None:
             nid = g.node(f"model:{n['name']}", "Model", n["name"], _layer(n["original_file_path"]),
                          materialized=n["config"].get("materialized"), tags=sorted(n.get("tags", [])),
                          path=n["original_file_path"], description=n.get("description", "")[:300],
-                         ontology_class=(n.get("meta") or {}).get("ontology_class"))
+                         ontology_class=(n.get("meta") or {}).get("ontology_class"),
+                         ontology_exempt=(n.get("meta") or {}).get("ontology_exempt"))
             g.edge(project_id, nid, "contains")
             ids[uid] = nid
             cls = (n.get("meta") or {}).get("ontology_class")
@@ -186,9 +187,20 @@ def add_dbt(g: Graph, m: dict, project_id: str) -> None:
                 if meta.get("links_to"):
                     g.edge(cid, f"concept:{meta['links_to']}", "links_to")
         elif rt == "seed":
+            meta = n.get("meta") or {}
             ids[uid] = g.node(f"table:seed.{n['name']}", "Table", n["name"], "seed",
-                              path=n["original_file_path"])
+                              path=n["original_file_path"], concept=meta.get("ontology_class"),
+                              ontology_exempt=meta.get("ontology_exempt"))
             g.edge(project_id, ids[uid], "contains")
+            if meta.get("ontology_class"):
+                g.edge(ids[uid], f"concept:{meta['ontology_class']}", "instantiates")
+            for cname, c in sorted(n.get("columns", {}).items()):
+                cmeta = c.get("meta") or {}
+                cid = g.node(f"col:seed:{n['name']}.{cname}", "Column", cname, "seed",
+                             f"{n['name']}.{cname}", role=cmeta.get("role"), seed=n["name"])
+                g.edge(ids[uid], cid, "has_column")
+                if cmeta.get("links_to"):
+                    g.edge(cid, f"concept:{cmeta['links_to']}", "links_to")
     for uid, n in sorted(nodes.items()):
         if n["resource_type"] in ("model", "seed"):
             for dep in n.get("depends_on", {}).get("nodes", []):
