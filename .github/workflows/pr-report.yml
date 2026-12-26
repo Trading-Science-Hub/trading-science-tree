@@ -14,6 +14,12 @@ concurrency:
   group: pr-report-${{ github.event.pull_request.number }}
   cancel-in-progress: true
 
+env:
+  # The PR's own parent branch. In a GitHub stack the event's top-level base names the
+  # stack's trunk, which would judge a PR on every PR below it. Read through env and
+  # quoted, never pasted into a script: a branch name can hold shell syntax.
+  BASE_REF: ${{ github.event.pull_request.base.ref }}
+
 jobs:
   report:
     runs-on: ubuntu-latest
@@ -32,7 +38,7 @@ jobs:
         run: |
           NARRATE=""
           if [ -n "$ANTHROPIC_API_KEY" ]; then NARRATE="--narrate"; fi
-          uv run tst pr report --base origin/${{ github.base_ref }} --online $NARRATE \
+          uv run tst pr report --base "origin/$BASE_REF" --online $NARRATE \
             --out-md pr-report.md --out-json pr-report.json
           cat pr-report.md >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
