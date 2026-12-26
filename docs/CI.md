@@ -51,6 +51,11 @@ repository's own.
 - **checkout.** `fatal: couldn't find remote ref <64 hex digits>` in the first step means an
   `actions/checkout` older than v6.0.3. Older versions make a SHA-1 clone, and this repository's
   objects are SHA-256 (ADR-0009). Use v7; `toolkit/tests/test_workflows.py` fails on an older one.
+- **base.** A PR job that reports a whole stack's files (rule 9's count far over 10, a gate
+  finding from a PR below) is reading the stack's trunk as its base. In a GitHub stack the
+  event's top-level base ref is the trunk; the PR's parent is `github.event.pull_request.base.ref`.
+  The workflows read it through the `BASE_REF` env key, and `toolkit/tests/test_workflows.py`
+  fails on a workflow that doesn't.
 - **architecture.** It fails at the current pin because pf's map claims no feature for
   `config/` or `research/` (docs/platform.md). Any other line in its output is real drift:
   run `uv run tst platform sync` and commit what it writes.

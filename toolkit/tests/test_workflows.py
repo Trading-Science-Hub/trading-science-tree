@@ -37,3 +37,15 @@ def test_every_checkout_reads_a_sha256_repository():
             assert reads_sha256(ref), (f"{wf.name}: actions/checkout@{ref} cannot check out a SHA-256 "
                                        f"repository; use v7 (docs/CI.md, 'checkout')")
     assert found, "no workflow checks out the repository"
+
+
+def test_every_pull_request_job_compares_against_its_own_parent():
+    """In a GitHub stack, the event's top-level base ref names the stack's trunk, not the branch
+    below the PR. A job reading it judges a PR on every PR under it: rule 9's count, the gate,
+    the ledger's append-only check. The parent is github.event.pull_request.base.ref, read
+    through an env key, never pasted into a script, because a branch name can hold shell syntax."""
+    for wf in sorted((REPO / ".github" / "workflows").glob("*.y*ml")):
+        for n, line in enumerate(wf.read_text(encoding="utf-8").splitlines(), 1):
+            assert "github.base_ref" not in line, f"{wf.name}:{n} reads the stack's trunk as its base"
+            if "github.event.pull_request.base.ref" in line:
+                assert re.match(r"\s*[A-Z][A-Z0-9_]*:\s", line), f"{wf.name}:{n} pastes the base into a script"
