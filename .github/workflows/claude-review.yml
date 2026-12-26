@@ -44,7 +44,7 @@ jobs:
             echo "ready=true" >> "$GITHUB_OUTPUT"
           fi
 
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         if: steps.guard.outputs.ready == 'true'
         with:
           # The review reasons about what changed against the merge base, so a
