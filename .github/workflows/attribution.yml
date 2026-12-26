@@ -9,6 +9,12 @@ on:
 permissions:
   contents: read
 
+env:
+  # The PR's own parent branch. In a GitHub stack the event's top-level base names the
+  # stack's trunk, which would judge a PR on every PR below it. Read through env and
+  # quoted, never pasted into a script: a branch name can hold shell syntax.
+  BASE_REF: ${{ github.event.pull_request.base.ref }}
+
 jobs:
   check:
     runs-on: ubuntu-latest
@@ -25,4 +31,4 @@ jobs:
       - name: Commits and description name whatifnse, not Claude
         env:
           PR_BODY: ${{ github.event.pull_request.body }}
-        run: uv run --package tst tst attribution check --base origin/${{ github.base_ref }} --body-env PR_BODY
+        run: uv run --package tst tst attribution check --base "origin/$BASE_REF" --body-env PR_BODY
