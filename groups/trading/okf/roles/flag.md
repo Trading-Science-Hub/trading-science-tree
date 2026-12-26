@@ -11,3 +11,5 @@ okf_x_review: null
 
 * `MarketIndex.is_volatility_index`
 * `Strategy.requires_fno`
+* `TradingSession.is_month_end_session`
+* `TradingSession.is_week_end_session`

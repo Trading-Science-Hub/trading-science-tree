@@ -12,3 +12,4 @@ okf_x_review: distribution
 * `BacktestTrial.max_drawdown`
 * `CompanyFundamentals.dividend_yield`
 * `CompanyFundamentals.roe`
+* `MarketState.vol_percentile_1y`

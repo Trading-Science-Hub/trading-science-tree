@@ -175,6 +175,63 @@ classes:
       stress_probability: {datatype: decimal, role: probability}
       garch_vol_forecast: {datatype: decimal, role: ratio_statistic}
 
+  # --- derived by dbt (no dlt resource): the chain from extraction to the answers ---
+  TradingSession:
+    label: TradingSession
+    parent: Event
+    description: One NSE session as observed, a day the benchmark printed. Holidays are absent sessions, never a hard-coded list.
+    identity: trade_date
+    properties:
+      trade_date: {datatype: date, role: event_time, required: true}
+      session_index: {datatype: integer, role: ordinal, required: true}
+      is_month_end_session: {datatype: boolean, role: flag}
+      is_week_end_session: {datatype: boolean, role: flag}
+      days_since_prior_session: {datatype: integer, role: quantity}
+
+  MarketState:
+    label: MarketState
+    parent: Event
+    description: >-
+      A rule-based reading of the benchmark on one session (trailing-year volatility
+      percentile and 200-session trend). The transparent baseline a learned MarketRegime
+      has to beat.
+    identity: market_state_id
+    properties:
+      market_state_id: {datatype: string, role: natural_key, required: true}
+      index_code: {datatype: string, role: foreign_key, required: true}
+      trade_date: {datatype: date, role: event_time, required: true}
+      vol_percentile_1y: {datatype: decimal, role: rate_fraction}
+      volatility_state: {datatype: string, role: status_enum, required: true}
+      trend_state: {datatype: string, role: status_enum}
+
+  StrategyRevision:
+    label: StrategyRevision
+    description: >-
+      One revision of a strategy as the research loop judged it: development, selection-bias
+      and hold-out statistics, and its outcome (validated, retired or in progress). A new idea
+      is a new revision; a revision sees its hold-out once.
+    identity: strategy_revision_id
+    properties:
+      strategy_revision_id: {datatype: string, role: natural_key, required: true}
+      strategy_id: {datatype: string, role: foreign_key, required: true}
+      revision: {datatype: integer, role: ordinal, required: true}
+      deflated_sharpe: {datatype: decimal, role: probability}
+      pbo: {datatype: decimal, role: probability}
+      holdout_sharpe: {datatype: decimal, role: ratio_statistic}
+      outcome: {datatype: string, role: status_enum, required: true}
+
+  ValidationStage:
+    label: ValidationStage
+    description: >-
+      One stage of the pre-registered validation pipeline (R, B, V1-V6) and how the strategy
+      revisions that reached it fared. The pass bars are gate.yaml's, fixed before results.
+    identity: stage
+    properties:
+      stage: {datatype: string, role: natural_key, required: true}
+      revisions: {datatype: integer, role: quantity}
+      passed: {datatype: integer, role: quantity}
+      failed: {datatype: integer, role: quantity}
+
   # --- broker (Zerodha Kite, read-only; ADR-0010) --------------------------
   # Snapshots of the user's own account, landed from Kite MCP read results.
   # Personal financial data: local warehouse only, never committed or reported
@@ -379,6 +436,14 @@ relations:
     cardinality: MANY_TO_ONE
     description: A feature row is one instrument's state after one session close.
 
+  - name: market_feature_from_price_bar
+    label: is computed from
+    inverse: computes
+    domain: MarketFeature
+    range: PriceBar
+    cardinality: ONE_TO_ONE
+    description: One feature row per daily bar, from bars up to that session's close.
+
   - name: strategy_implements_card
     label: implements
     inverse: is implemented by
@@ -514,3 +579,68 @@ relations:
     range: Instrument
     cardinality: MANY_TO_ONE
     description: Optional — list rows resolve by ticker; rows without a recognisable ticker keep the company name only.
+
+  # --- derived by dbt ------------------------------------------------------
+  - name: index_level_on_trading_session
+    label: is printed in
+    inverse: prints
+    domain: IndexLevel
+    range: TradingSession
+    cardinality: MANY_TO_ONE
+    description: A session exists because the benchmark printed a level that day.
+
+  - name: price_bar_on_trading_session
+    label: trades in
+    inverse: trades
+    domain: PriceBar
+    range: TradingSession
+    cardinality: MANY_TO_ONE
+    description: Every daily bar falls on one observed session.
+
+  - name: market_state_of_market_index
+    label: reads
+    inverse: is read by
+    domain: MarketState
+    range: MarketIndex
+    cardinality: MANY_TO_ONE
+    description: The state is read from the benchmark index only.
+
+  - name: market_state_from_index_level
+    label: is computed from
+    inverse: computes
+    domain: MarketState
+    range: IndexLevel
+    cardinality: ONE_TO_ONE
+    description: One state per benchmark level, from data up to that session's close.
+
+  - name: market_regime_beside_market_state
+    label: is compared with
+    inverse: is the baseline for
+    domain: MarketRegime
+    range: MarketState
+    cardinality: ONE_TO_ONE
+    description: The learned regime and the rule-based state of the same session, side by side.
+
+  - name: strategy_revision_of_strategy
+    label: is a revision of
+    inverse: has revision
+    domain: StrategyRevision
+    range: Strategy
+    cardinality: MANY_TO_ONE
+    description: A strategy is revised, never repaired; each revision is judged on its own.
+
+  - name: backtest_trial_of_strategy_revision
+    label: tests
+    inverse: is tested by
+    domain: BacktestTrial
+    range: StrategyRevision
+    cardinality: MANY_TO_ONE
+    description: Every ledger trial belongs to one revision; the revision's outcome is read from its trials.
+
+  - name: backtest_trial_at_validation_stage
+    label: runs at
+    inverse: runs
+    domain: BacktestTrial
+    range: ValidationStage
+    cardinality: MANY_TO_ONE
+    description: Every trial runs one stage of the pipeline.
