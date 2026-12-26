@@ -4636,6 +4636,17 @@
    }
   },
   {
+   "id": "decision:ADR-0012",
+   "kind": "Decision",
+   "name": "ADR-0012-data-platform-as-the-engine",
+   "layer": "governance",
+   "label": "ADR-0012: data-platform as the engine, run at its pin",
+   "props": {
+    "path": "groups/trading/projects/trading-india/decisions/ADR-0012-data-platform-as-the-engine.md",
+    "status": "accepted"
+   }
+  },
+  {
    "id": "dim:backtest_trials.data_mode",
    "kind": "Dimension",
    "name": "data_mode",
@@ -9965,6 +9976,19 @@
     "license": "MIT (code) + CC BY 4.0 (written content)",
     "role": "The 44 strategy cards ingested by the strategy_library dlt source; the research loop's leads come from them.",
     "url": "https://github.com/whatifnse/awesome-claude-trading"
+   }
+  },
+  {
+   "id": "upstream:data-platform",
+   "kind": "Upstream",
+   "name": "data-platform",
+   "layer": "governance",
+   "label": "data-platform",
+   "props": {
+    "commit": "89817c79b768caab8020a7ef6f27588362255f10",
+    "license": "Apache-2.0",
+    "role": "The platform this group is built for: the pf engine (ontology conformance, knowledge graph, impact analysis, architecture and harness maps, loops, governance, DORA evidence, Dagster) and the checks it runs on every pull request. `tst platform` runs pf at this pin, in an isolated workspace with this group exported into it; nothing imports it (ADR-0012).",
+    "url": "https://github.com/Atomz-org/data-platform"
    }
   },
   {
@@ -15512,6 +15536,12 @@
   {
    "src": "project:trading-india",
    "dst": "decision:ADR-0011",
+   "kind": "contains",
+   "props": {}
+  },
+  {
+   "src": "project:trading-india",
+   "dst": "decision:ADR-0012",
    "kind": "contains",
    "props": {}
   },

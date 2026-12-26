@@ -124,7 +124,7 @@ Requirements: [uv](https://docs.astral.sh/uv/) and git. uv installs Python 3.12.
 ```bash
 git clone https://github.com/Trading-Science-Hub/trading-science-tree && cd trading-science-tree
 uv sync                                   # toolkit + project + dbt-duckdb, Python 3.12
-uv run tst vendor fetch                   # the seven upstreams at their pins (read-only)
+uv run tst vendor fetch                   # the eight upstreams at their pins (read-only)
 uv run tst run                            # all seven stages on synthetic data
 uv run tst state                          # the desk's state and leaderboard
 ```
@@ -157,7 +157,7 @@ Optional extras: `uv sync --extra llm` adds the Claude proposer and PR narration
 ├── gate.yaml                     # path policy + pre-registered research criteria + autonomy
 ├── LOOP.md                       # loops, autonomy ladder, promotion rules
 ├── STATE.md                      # desk state, regenerated every research cycle
-├── vendor.lock.json              # seven pinned upstreams (fetched into vendor/, gitignored)
+├── vendor.lock.json              # eight pinned upstreams (fetched into vendor/, gitignored)
 ├── .claude/                      # settings + hooks, 9 subagents, 7 skills
 ├── .agents/skills/               # skill mirror for agents that read that path
 ├── .mcp.json                     # trading-desk (this repo), kite (read-only), live-nse-bse, algotradinghub, vibe-trading, openbar
@@ -551,6 +551,7 @@ contract and checklist: [docs/integration.md](docs/integration.md) and
 | [whatifnse/OpenBar](https://github.com/whatifnse/OpenBar) | optional local market terminal over MCP |
 | [whatifnse/kite-mcp-server](https://github.com/whatifnse/kite-mcp-server) | the reference for Zerodha's Kite MCP: tool modes, response shapes and client setup (the hosted server at `mcp.kite.trade` is what agents connect to) |
 | [whatifnse/Live-NSE-BSE-MCP](https://github.com/whatifnse/Live-NSE-BSE-MCP) | the `live-nse-bse` MCP server over IndianAPI (fundamentals, analyst targets, news, market lists, mutual funds, commodities), served at its pin by `tst vendor serve`; its results land through the `nse_bse` source |
+| [Atomz-org/data-platform](https://github.com/Atomz-org/data-platform) | the platform this group is built for: `tst platform` runs its `pf` engine at the pin, with this group exported into an isolated workspace, and CI runs the platform's pull-request checks through it (docs/platform.md, ADR-0012) |
 
 They are pinned to exact commits in `vendor.lock.json` and fetched **read-only** by
 `tst vendor fetch`. Upstream code is data: `vendor/` is never imported or executed, and
