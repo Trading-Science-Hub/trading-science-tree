@@ -31,6 +31,10 @@ def mini_repo(tmp_path, monkeypatch):
         "  - {path: .ollama/Modelfile, mode: modelfile, agent: Ollama, model: qwen3-coder}\n"
         "skills: {source: .claude/skills, mirrors: [.agents/skills]}\n")
     subprocess.run(["git", "init", "-q"], cwd=tmp_path, check=True)
+    # Its own identity, so no test depends on the machine's global git config: a CI
+    # runner has none, and `git commit-tree` in `tst pr stack build` needs one.
+    for key, value in (("user.name", "t"), ("user.email", "t@example.com"), ("commit.gpgsign", "false")):
+        subprocess.run(["git", "config", key, value], cwd=tmp_path, check=True)
     monkeypatch.setenv("TST_ROOT", str(tmp_path))
     paths.root.cache_clear()
     return tmp_path
