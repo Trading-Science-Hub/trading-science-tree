@@ -108,6 +108,35 @@ resources:
     Kite serves them.
   grain: one instrument per NSE session
   currency: INR
+- resource: kite_gtt_triggers
+  concept: GttTrigger
+  source: kite
+  roles:
+    gtt_id: natural_key
+    account_ref: foreign_key
+    snapshot_date: event_time
+    trigger_type: status_enum
+    status: status_enum
+    tradingsymbol: foreign_key
+    exchange: foreign_key
+    trigger_values: free_text
+    last_price: unit_price
+    legs: quantity
+    leg_transaction_type: status_enum
+    leg_product: status_enum
+    leg_quantity: quantity
+    created_at: event_time
+    expires_at: event_time
+  rename: {}
+  links:
+    account_ref: BrokerAccount
+    tradingsymbol: Instrument
+    exchange: Exchange
+  description: 'Good-till-triggered orders standing in the account (GET /gtt/triggers):
+    type, status, trigger prices and the first leg. user_id, the client ID, is dropped.
+    Read only: the desk never creates, changes or deletes a GTT.'
+  grain: one GTT per account per snapshot date
+  currency: INR
 - resource: kite_holdings
   concept: Holding
   source: kite
@@ -178,6 +207,56 @@ resources:
     account_ref: BrokerAccount
   description: Coin mutual fund holdings (mutual_funds mode=holdings). Units are fractional.
   grain: one mutual fund holding per account per snapshot date
+  currency: INR
+- resource: kite_mf_orders
+  concept: MutualFundOrder
+  source: kite
+  roles:
+    order_id: natural_key
+    account_ref: foreign_key
+    snapshot_date: reference_date
+    order_timestamp: event_time
+    tradingsymbol: status_enum
+    fund: free_text
+    folio: status_enum
+    status: status_enum
+    transaction_type: status_enum
+    purchase_type: status_enum
+    variety: status_enum
+    quantity: quantity
+    amount: money_amount
+    average_price: unit_price
+    last_price: unit_price
+  rename: {}
+  links:
+    account_ref: BrokerAccount
+  description: 'Coin mutual fund orders (GET /mf/orders): purchases and redemptions
+    with amount, units and NAV. placed_by is dropped.'
+  grain: one mutual fund order per account, as last seen
+  currency: INR
+- resource: kite_mf_sips
+  concept: MutualFundSip
+  source: kite
+  roles:
+    sip_id: natural_key
+    account_ref: foreign_key
+    snapshot_date: event_time
+    tradingsymbol: status_enum
+    fund: free_text
+    status: status_enum
+    frequency: status_enum
+    transaction_type: status_enum
+    instalment_amount: money_amount
+    instalments: quantity
+    completed_instalments: quantity
+    pending_instalments: quantity
+    next_instalment: reference_date
+  rename: {}
+  links:
+    account_ref: BrokerAccount
+  description: 'Systematic investment plans (GET /mf/sips): fund, status, frequency,
+    instalment amount and progress, as of each snapshot.'
+  grain: one SIP per account per snapshot date
   currency: INR
 - resource: kite_orders
   concept: BrokerOrder

@@ -90,3 +90,43 @@ models:
       - {name: transaction_type, meta: {role: status_enum}}
       - {name: quantity, meta: {role: quantity}}
       - {name: average_price, meta: {role: unit_price}}
+  - name: stg_kite__mf_orders
+    description: Mutual fund orders as last seen, one row per account and order.
+    meta: {ontology_class: MutualFundOrder}
+    columns:
+      - {name: order_key, meta: {role: surrogate_key}, data_tests: [unique, not_null]}
+      - {name: order_id, meta: {role: natural_key}}
+      - {name: account_ref, meta: {role: foreign_key, links_to: BrokerAccount}}
+      - {name: order_timestamp, meta: {role: event_time}}
+      - {name: fund, meta: {role: free_text}}
+      - {name: status, meta: {role: status_enum}}
+      - {name: transaction_type, meta: {role: status_enum}}
+      - {name: units, meta: {role: quantity}}
+      - {name: amount, meta: {role: money_amount}}
+      - {name: average_price, meta: {role: unit_price}}
+  - name: stg_kite__mf_sips
+    description: SIPs per account per snapshot date.
+    meta: {ontology_class: MutualFundSip}
+    columns:
+      - {name: sip_key, meta: {role: surrogate_key}, data_tests: [unique, not_null]}
+      - {name: sip_id, meta: {role: natural_key}}
+      - {name: account_ref, meta: {role: foreign_key, links_to: BrokerAccount}}
+      - {name: snapshot_date, meta: {role: event_time}}
+      - {name: status, meta: {role: status_enum}}
+      - {name: frequency, meta: {role: status_enum}}
+      - {name: instalment_amount, meta: {role: money_amount}}
+      - {name: completed_instalments, meta: {role: quantity}}
+      - {name: next_instalment, meta: {role: reference_date}}
+  - name: stg_kite__gtt_triggers
+    description: GTTs per account per snapshot date, with the first leg.
+    meta: {ontology_class: GttTrigger}
+    columns:
+      - {name: gtt_key, meta: {role: surrogate_key}, data_tests: [unique, not_null]}
+      - {name: gtt_id, meta: {role: natural_key}}
+      - {name: account_ref, meta: {role: foreign_key, links_to: BrokerAccount}}
+      - {name: snapshot_date, meta: {role: event_time}}
+      - {name: tradingsymbol, meta: {role: foreign_key, links_to: Instrument}}
+      - {name: exchange_code, meta: {role: foreign_key, links_to: Exchange}}
+      - {name: status, meta: {role: status_enum}}
+      - {name: last_price, meta: {role: unit_price}}
+      - {name: leg_quantity, meta: {role: quantity}}

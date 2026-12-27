@@ -15,5 +15,6 @@ classes:
   - Currency       # INR; every price carries a currency_code
   - Location       # exchange country / time zone
   - Agreement      # parent of BrokerAccount (read-only Kite snapshots, ADR-0010)
-  - Order          # parent of BrokerOrder (read, never placed; ADR-0015)
+  - Order          # parent of BrokerOrder, MutualFundOrder, GttTrigger (read, never placed; ADR-0015)
+  - Subscription   # parent of MutualFundSip (ADR-0015)
 shared_sources: []

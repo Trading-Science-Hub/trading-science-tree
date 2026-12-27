@@ -13,6 +13,7 @@ okf_x_review: distribution
 * `BrokerOrder.average_price`
 * `BrokerOrder.price`
 * `CompanyFundamentals.eps`
+* `GttTrigger.last_price`
 * `Holding.average_price`
 * `Holding.last_price`
 * `IndexLevel.close`

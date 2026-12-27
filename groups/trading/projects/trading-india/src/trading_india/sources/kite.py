@@ -13,7 +13,8 @@ snapshot folder:
     data/kite/<YYYY-MM-DD>/mf_holdings.json    mutual_funds mode=holdings
     data/kite/<YYYY-MM-DD>/historical/<SYMBOL>.json   market mode=historical, interval=day
                                                        (NIFTY50.json for the benchmark)
-    data/kite/<YYYY-MM-DD>/orders.json, trades.json   `tst kite pull` only (ADR-0015)
+    data/kite/<YYYY-MM-DD>/orders.json, trades.json, mf_orders.json, mf_sips.json,
+                           gtt_triggers.json         `tst kite pull` only (ADR-0015)
 
 This source lands those files. `data/` is gitignored, so none of it is ever
 committed. Two deliberate departures from "land raw only", both for privacy:
@@ -370,7 +371,8 @@ def kite_candles() -> Iterator[dict[str, Any]]:
 # --- account activity, from `tst kite pull` (ADR-0015) ------------------------
 # Kite answers /orders and /trades with the day's only, so daily pulls build the history.
 # An order's key is its account and Kite's order ID: a later snapshot of the same order (a
-# status that moved) replaces the earlier one. `placed_by` is the client ID and never lands.
+# status that moved) replaces the earlier one. `placed_by` and a GTT's `user_id` are the client ID
+# and never land.
 ORDER_NUMS = ("quantity", "price", "trigger_price", "average_price", "filled_quantity",
               "pending_quantity", "cancelled_quantity", "disclosed_quantity")
 ORDER_TEXT = ("order_id", "exchange_order_id", "parent_order_id", "status", "status_message",
@@ -458,10 +460,115 @@ def kite_trades() -> Iterator[dict[str, Any]]:
                    "quantity": _num(r.get("quantity")), "average_price": _num(r.get("average_price"))}
 
 
+@dlt.resource(name="kite_mf_orders", write_disposition="merge", primary_key=["account_ref", "order_id"],
+              columns={"order_id": {**TXT, "nullable": False}, "account_ref": {**TXT, "nullable": False},
+                       "snapshot_date": {"data_type": "date"},
+                       "order_timestamp": TXT, "quantity": NUM, "amount": NUM,
+                       "average_price": NUM, "last_price": NUM})
+@annotate(
+    source="kite",
+    concept="MutualFundOrder",
+    grain="one mutual fund order per account, as last seen",
+    description="Coin mutual fund orders (GET /mf/orders): purchases and redemptions with "
+                "amount, units and NAV. placed_by is dropped.",
+    roles={"order_id": "natural_key", "account_ref": "foreign_key",
+           "snapshot_date": "reference_date", "order_timestamp": "event_time",
+           "tradingsymbol": "status_enum", "fund": "free_text", "folio": "status_enum",
+           "status": "status_enum", "transaction_type": "status_enum",
+           "purchase_type": "status_enum", "variety": "status_enum", "quantity": "quantity",
+           "amount": "money_amount", "average_price": "unit_price", "last_price": "unit_price"},
+    links={"account_ref": "BrokerAccount"},
+    currency="INR",
+)
+def kite_mf_orders() -> Iterator[dict[str, Any]]:
+    for d, folder, acct in _snapshots():
+        for r in _rows(folder, "mf_orders"):
+            if not r.get("order_id"):
+                continue
+            yield {"account_ref": acct, "snapshot_date": d, "order_id": str(r["order_id"]),
+                   **{k: r.get(k) for k in ("tradingsymbol", "fund", "folio", "status",
+                                            "transaction_type", "purchase_type", "variety")},
+                   "order_timestamp": _ts(r.get("order_timestamp")),
+                   **{k: _num(r.get(k)) for k in ("quantity", "amount", "average_price", "last_price")}}
+
+
+@dlt.resource(name="kite_mf_sips", write_disposition="merge",
+              primary_key=["snapshot_date", "account_ref", "sip_id"],
+              columns={"sip_id": {**TXT, "nullable": False}, "account_ref": {**TXT, "nullable": False},
+                       "snapshot_date": {"data_type": "date", "nullable": False},
+                       "instalment_amount": NUM, "instalments": NUM, "completed_instalments": NUM,
+                       "pending_instalments": NUM, "next_instalment": {"data_type": "date"}})
+@annotate(
+    source="kite",
+    concept="MutualFundSip",
+    grain="one SIP per account per snapshot date",
+    description="Systematic investment plans (GET /mf/sips): fund, status, frequency, "
+                "instalment amount and progress, as of each snapshot.",
+    roles={"sip_id": "natural_key", "account_ref": "foreign_key",
+           "snapshot_date": "event_time", "tradingsymbol": "status_enum", "fund": "free_text",
+           "status": "status_enum", "frequency": "status_enum", "transaction_type": "status_enum",
+           "instalment_amount": "money_amount", "instalments": "quantity",
+           "completed_instalments": "quantity", "pending_instalments": "quantity",
+           "next_instalment": "reference_date"},
+    links={"account_ref": "BrokerAccount"},
+    currency="INR",
+)
+def kite_mf_sips() -> Iterator[dict[str, Any]]:
+    for d, folder, acct in _snapshots():
+        for r in _rows(folder, "mf_sips"):
+            if not r.get("sip_id"):
+                continue
+            nxt = r.get("next_instalment")
+            yield {"account_ref": acct, "snapshot_date": d, "sip_id": str(r["sip_id"]),
+                   **{k: r.get(k) for k in ("tradingsymbol", "fund", "status", "frequency",
+                                            "transaction_type")},
+                   **{k: _num(r.get(k)) for k in ("instalment_amount", "instalments",
+                                                  "completed_instalments", "pending_instalments")},
+                   "next_instalment": _candle_date(nxt) if isinstance(nxt, str) else None}
+
+
+@dlt.resource(name="kite_gtt_triggers", write_disposition="merge",
+              primary_key=["snapshot_date", "account_ref", "gtt_id"],
+              columns={"gtt_id": {**TXT, "nullable": False}, "account_ref": {**TXT, "nullable": False},
+                       "snapshot_date": {"data_type": "date", "nullable": False},
+                       "last_price": NUM, "legs": {"data_type": "bigint"}, "leg_quantity": NUM,
+                       "created_at": TXT, "expires_at": TXT})
+@annotate(
+    source="kite",
+    concept="GttTrigger",
+    grain="one GTT per account per snapshot date",
+    description="Good-till-triggered orders standing in the account (GET /gtt/triggers): "
+                "type, status, trigger prices and the first leg. user_id, the client ID, is "
+                "dropped. Read only: the desk never creates, changes or deletes a GTT.",
+    roles={"gtt_id": "natural_key", "account_ref": "foreign_key",
+           "snapshot_date": "event_time", "trigger_type": "status_enum", "status": "status_enum",
+           "tradingsymbol": "foreign_key", "exchange": "foreign_key",
+           "trigger_values": "free_text", "last_price": "unit_price", "legs": "quantity",
+           "leg_transaction_type": "status_enum", "leg_product": "status_enum",
+           "leg_quantity": "quantity", "created_at": "event_time", "expires_at": "event_time"},
+    links={"account_ref": "BrokerAccount", "tradingsymbol": "Instrument", "exchange": "Exchange"},
+    currency="INR",
+)
+def kite_gtt_triggers() -> Iterator[dict[str, Any]]:
+    for d, folder, acct in _snapshots():
+        for r in _rows(folder, "gtt_triggers"):
+            if r.get("id") is None:
+                continue
+            cond, legs = r.get("condition") or {}, r.get("orders") or []
+            first = legs[0] if legs and isinstance(legs[0], dict) else {}
+            yield {"account_ref": acct, "snapshot_date": d, "gtt_id": str(r["id"]), "trigger_type": r.get("type"), "status": r.get("status"),
+                   "tradingsymbol": cond.get("tradingsymbol"), "exchange": cond.get("exchange"),
+                   "trigger_values": ",".join(str(v) for v in cond.get("trigger_values") or []),
+                   "last_price": _num(cond.get("last_price")), "legs": len(legs),
+                   "leg_transaction_type": first.get("transaction_type"),
+                   "leg_product": first.get("product"), "leg_quantity": _num(first.get("quantity")),
+                   "created_at": _ts(r.get("created_at")), "expires_at": _ts(r.get("expires_at"))}
+
+
 @dlt.source(name="kite")
 def kite_source():
     if not snapshot_dirs():
         log.info("kite: no snapshots under %s; nothing to land (see the hedge-fund-manager skill)",
                  snapshot_root())
     return (kite_profile, kite_margins, kite_holdings, kite_positions, kite_mf_holdings, kite_candles,
-            kite_orders, kite_trades)
+            kite_orders, kite_trades, kite_mf_orders, kite_mf_sips, kite_gtt_triggers)

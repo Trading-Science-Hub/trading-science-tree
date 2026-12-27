@@ -23,7 +23,10 @@ okf_x_identity: account_ref
 
 * [broker_order_in_broker_account](/relations/broker_order_in_broker_account.md) — BrokerOrder is placed in BrokerAccount
 * [funds_snapshot_of_broker_account](/relations/funds_snapshot_of_broker_account.md) — FundsSnapshot funds BrokerAccount
+* [gtt_trigger_in_broker_account](/relations/gtt_trigger_in_broker_account.md) — GttTrigger stands in BrokerAccount
 * [holding_in_broker_account](/relations/holding_in_broker_account.md) — Holding is held in BrokerAccount
+* [mutual_fund_order_in_broker_account](/relations/mutual_fund_order_in_broker_account.md) — MutualFundOrder is placed in BrokerAccount
+* [mutual_fund_sip_in_broker_account](/relations/mutual_fund_sip_in_broker_account.md) — MutualFundSip runs in BrokerAccount
 * [position_in_broker_account](/relations/position_in_broker_account.md) — Position is open in BrokerAccount
 * [trade_in_broker_account](/relations/trade_in_broker_account.md) — Trade is filled in BrokerAccount
 
