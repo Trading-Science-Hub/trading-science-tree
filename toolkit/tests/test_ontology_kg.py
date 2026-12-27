@@ -124,3 +124,12 @@ def test_graph_builds_without_dbt_and_is_deterministic():
     kinds = {x["kind"] for x in a["nodes"]}
     assert {"Concept", "Strategy", "Policy", "Upstream", "Decision"} <= kinds
     assert a["schema"]["extensions"]["node_kinds"]["Strategy"] == "Model"
+
+
+def test_every_decision_has_its_own_number():
+    """The graph keys a Decision by its number, and so does data-platform's: two ADR-0013s
+    became one node, and one of the decisions vanished from both graphs."""
+    for project in paths.root().glob("groups/*/projects/*"):
+        numbers = [f.name[:8] for f in sorted((project / "decisions").glob("ADR-*.md"))]
+        dupes = sorted({n for n in numbers if numbers.count(n) > 1})
+        assert not dupes, f"{project.name}: {', '.join(dupes)} name more than one decision"

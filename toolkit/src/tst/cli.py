@@ -16,7 +16,7 @@
     tst attribution fix FILE | check --base REF [--body-env NAME] | install   co-author rule
     tst coderabbit sync [--pr N ...] [--as USER] [--dry-run]   CodeRabbit comments -> project issues
     tst platform prepare | run -- PF_ARGS | check [--only NAME] | sync [--check]   data-platform's pf at its pin
-    tst platform publish --target DP [--json F] [--message F] [--body F]   rebuild data-platform's copy (ADR-0013)
+    tst platform publish --target DP [--json F] [--message F] [--body F]   rebuild data-platform's copy (ADR-0014)
     tst platform follow [--target DP] [--json F] [--write] [--body F]      has its engine passed the pin?
     tst state                                       print STATE.md
     tst mcp                                         serve the desk over MCP (stdio)
