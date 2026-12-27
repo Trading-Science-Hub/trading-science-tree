@@ -13,6 +13,7 @@
     tst export data-platform --target PATH [--dry-run] [--force] [--platform-kinds-only]
     tst eval check                                  validate group eval cases
     tst portfolio status | land | review [--warehouse] [--snapshot DIR]   Kite read-only review
+    tst kite login [--push] [--paste] | pull [--out DIR] | status [--check]   Kite Connect, read-only (ADR-0015)
     tst attribution fix FILE | check --base REF [--body-env NAME] | install   co-author rule
     tst coderabbit sync [--pr N ...] [--as USER] [--dry-run]   CodeRabbit comments -> project issues
     tst platform prepare | run -- PF_ARGS | check [--only NAME] | sync [--check]   data-platform's pf at its pin
@@ -74,6 +75,46 @@ def _cmd_portfolio(a) -> int:
     print(result.to_json() if a.json else result.to_markdown())
     print(f"\nwritten: {md} and {js.name}", file=sys.stderr)
     return 0
+
+
+def _cmd_kite(a) -> int:
+    import os  # noqa: PLC0415
+
+    from trading_india.portfolio import kite_connect as kc  # noqa: PLC0415
+    from trading_india.sources import kite  # noqa: PLC0415
+
+    secrets = Path(a.secrets).expanduser() if a.secrets else None
+    if a.action == "login":
+        return kc.login(secrets, push=a.push, paste=a.paste, port=a.port,
+                        browser=not a.no_browser, repo=a.repo)
+    if a.action == "status":
+        return kc.status(secrets, check=a.check)
+    c = kc.credentials(secrets)
+    if not c["api_key"] or not c["access_token"]:
+        print("kite pull: no API key or access token (secrets.toml [kite], or KITE_API_KEY and "
+              "KITE_ACCESS_TOKEN); run `uv run tst kite login`", file=sys.stderr)
+        return 2
+    gha = bool(os.environ.get("GITHUB_ACTIONS"))
+    try:
+        got = kc.pull(kc.Client(c["api_key"], c["access_token"]),
+                      root=Path(a.out) if a.out else kite.snapshot_root(),
+                      history_days=a.history_days, expected_user=c["user_id"])
+    except kc.TokenExpired:
+        print(("::error::" if gha else "kite pull: ") + kc.LOGIN_HINT, file=sys.stderr)
+        return 3
+    except PermissionError as e:
+        print(("::error::" if gha else "kite pull: ") + str(e), file=sys.stderr)
+        return 2
+    shown = kc.public(got.endpoints)   # statuses and counts only: logs of this repository are public
+    for e in shown:
+        print(f"{e['status']:<8} {e['rows']:>6}  {e['endpoint']}"
+              + (f"  ({e['instruments']} instruments)" if "instruments" in e else "")
+              + (f"  ({e['error']})" if e.get("error") else ""))
+    if a.json:
+        Path(a.json).write_text(json.dumps({"folder": got.folder.name, "endpoints": shown},
+                                           indent=1), encoding="utf-8")
+    print(f"kite pull: {len(got.endpoints)} request(s) into {got.folder.name}/", file=sys.stderr)
+    return 0 if got.ok else 1
 
 
 def _cmd_loop(a) -> int:
@@ -393,6 +434,21 @@ def parser() -> argparse.ArgumentParser:
     pf.add_argument("--out", help="report folder (default: data/reports/portfolio)")
     pf.add_argument("--json", action="store_true", help="print JSON instead of markdown")
     pf.set_defaults(fn=_cmd_portfolio)
+
+    k = sub.add_parser("kite", help="Kite Connect, read-only: login, pull, status (ADR-0015)")
+    k.add_argument("action", choices=["login", "pull", "status"])
+    k.add_argument("--secrets", help="the secrets file (default: secrets.toml, or TST_SECRETS)")
+    k.add_argument("--push", action="store_true",
+                   help="login: also set the token, API key and salt in the `kite` environment")
+    k.add_argument("--paste", action="store_true", help="login: paste the redirect URL instead")
+    k.add_argument("--port", type=int, default=5010, help="login: the redirect's local port")
+    k.add_argument("--no-browser", action="store_true", help="login: print the URL only")
+    k.add_argument("--repo", help="login --push: OWNER/REPO (default: this clone's)")
+    k.add_argument("--out", help="pull: the snapshot root (default: data/kite, or KITE_SNAPSHOT_DIR)")
+    k.add_argument("--history-days", type=int, default=400, help="pull: days of daily candles")
+    k.add_argument("--json", help="pull: write the endpoints' statuses here")
+    k.add_argument("--check", action="store_true", help="status: ask Kite whether it accepts the token")
+    k.set_defaults(fn=_cmd_kite)
 
     at = sub.add_parser("attribution", help="whatifnse as co-author, no Claude Code line (rule 8)")
     at.add_argument("action", choices=["fix", "check", "install"])
