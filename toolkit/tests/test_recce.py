@@ -142,7 +142,7 @@ def test_a_later_run_of_a_check_replaces_an_earlier_one() -> None:
 
 
 def test_the_comment_is_marked_and_fits_github(tmp_path: Path) -> None:
-    rv = recce.Review(base="b" * 40, head="h" * 40, merge_base="m" * 40, out=str(tmp_path),
+    rv = recce.Review(base="b" * 40, head="h" * 40, merge_base="m" * 40, out=str(tmp_path), cll=True,
                       checks=[{"name": "rows", "type": "row_count_diff", "status": "Finished",
                                "changed": True}], missing=["gone"])
     body = recce.comment(rv, "x" * 200_000, run_url="https://example.invalid/run/1")
@@ -156,9 +156,11 @@ def test_the_comment_is_marked_and_fits_github(tmp_path: Path) -> None:
 class FakeRun:
     """Plays git, uv and recce. Worktrees become directories; builds write artefacts."""
 
-    def __init__(self, tmp: Path, *, head_has_config: bool = True, recce_fails: bool = False):
+    def __init__(self, tmp: Path, *, head_has_config: bool = True, recce_fails: bool = False,
+                 base_status: int = 0, init_fails: bool = False):
         self.tmp, self.calls = tmp, []
         self.head_has_config, self.recce_fails = head_has_config, recce_fails
+        self.base_status, self.init_fails = base_status, init_fails
         self.base_manifest = None
 
     def __call__(self, argv, cwd=None, env=None, **kw):
@@ -180,6 +182,11 @@ class FakeRun:
             t.mkdir(parents=True, exist_ok=True)
             for f in recce.ARTEFACTS:
                 (t / f).write_text(json.dumps({"side": Path(cwd).name}))
+        elif Path(argv[0]).name == "recce" and argv[1] == "check-base":
+            status = {0: "fresh", 1: "missing", 2: "stale_time"}[self.base_status]
+            return subprocess.CompletedProcess(argv, self.base_status, json.dumps({"status": status}), "")
+        elif Path(argv[0]).name == "recce" and argv[1] == "init":
+            return subprocess.CompletedProcess(argv, 1 if self.init_fails else 0, "", "")
         elif Path(argv[0]).name == "recce" and argv[1] == "run":
             base = Path(cwd) / "target-base" / "manifest.json"
             self.base_manifest = json.loads(base.read_text()) if base.exists() else None
@@ -215,8 +222,11 @@ def test_a_review_builds_the_merge_base_and_the_head_then_runs_recce(fake_recce,
     assert [Path(c["env"]["PF_DUCKDB_PATH"]).name for c in builds] == [recce.BASE_DB, recce.HEAD_DB]
     assert all(c["env"]["TST_DATA_MODE"] == "synthetic" for c in builds)
     recce_calls = [c for c in run.calls if c["argv"][0] == str(fake_recce)]
-    assert [c["argv"][1] for c in recce_calls] == ["debug", "run"]
-    rr = recce_calls[1]
+    assert [c["argv"][1] for c in recce_calls] == ["check-base", "debug", "init", "run"]
+    rr = recce_calls[-1]
+    init = recce_calls[2]["argv"]
+    assert Path(init[init.index("--cache-db") + 1]) == out / recce.CLL_FILE
+    assert rv.base_artifacts == "fresh" and rv.cll is True
     assert rr["argv"][:4] == [str(fake_recce), "run", "--target", "recce"]
     assert "--github-pull-request-url" in rr["argv"] and "--git-base-branch" in rr["argv"]
     assert rr["env"]["DBT_TARGET"] == "recce"
@@ -234,6 +244,17 @@ def test_a_head_without_preset_checks_is_refused(fake_recce, tmp_path: Path) -> 
     with pytest.raises(recce.ReviewError, match="recce.yml"):
         recce.review(out=tmp_path / "r", repo=tmp_path, run=run)
     assert len([c for c in run.calls if c["argv"][:3] == ["git", "worktree", "remove"]]) == 2
+
+
+def test_a_base_with_no_artefacts_is_refused(fake_recce, tmp_path: Path) -> None:
+    with pytest.raises(recce.ReviewError, match="no artefacts"):
+        recce.review(out=tmp_path / "r", repo=tmp_path, run=FakeRun(tmp_path, base_status=1))
+
+
+def test_lineage_that_cannot_be_computed_is_reported_not_failed(fake_recce, tmp_path: Path) -> None:
+    rv = recce.review(out=tmp_path / "r", repo=tmp_path, run=FakeRun(tmp_path, init_fails=True))
+    assert rv.ok and rv.cll is False
+    assert "Column-level lineage wasn't computed" in recce.comment(rv, "")
 
 
 def test_no_state_file_is_a_failed_review(fake_recce, tmp_path: Path) -> None:
@@ -259,3 +280,18 @@ def test_serve_opens_a_state_file_on_this_machine_only(fake_recce, tmp_path: Pat
     assert c["argv"][1:4] == ["server", "--review", str(state.resolve())]
     assert c["argv"][c["argv"].index("--host") + 1] == "127.0.0.1"
     assert c["env"]["DBT_TARGET"] == "recce"
+    assert "--enable-cll-cache" not in c["argv"] and "CLL_CACHE_DB" not in c["env"]
+
+
+def test_serve_uses_the_reviews_column_level_lineage(fake_recce, tmp_path: Path) -> None:
+    state = tmp_path / ".recce" / recce.STATE_FILE
+    state.parent.mkdir()
+    state.write_text("{}")
+    (state.parent / recce.CLL_FILE).write_bytes(b"")
+    run = FakeRun(tmp_path)
+
+    recce.serve(state, repo=tmp_path, run=run)
+
+    (c,) = run.calls
+    assert "--enable-cll-cache" in c["argv"]
+    assert c["env"]["CLL_CACHE_DB"] == str(state.resolve().parent / recce.CLL_FILE)
