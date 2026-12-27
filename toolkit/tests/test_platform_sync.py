@@ -72,7 +72,12 @@ def test_the_engine_moves_only_through_platform_commits(tmp_path):
     git(dp, "switch", "-q", "main")
     git(dp, "merge", "-q", "--no-ff", "sync/trading-science-tree/1",
         "-m", "Merge pull request #7 from Atomz-org/sync/trading-science-tree/1")
+    commit(dp, {"groups/acme/projects/acme-eu/dbt_project.yml": "name: eu\n",
+                ".github/workflows/acme-eu.yml": "on: push\n", ".github/workflows/acme-rollup.yml": "on: push\n"},
+           "acme: bootstrap rewrote its project workflow")
     assert ps.engine_commits(dp, pin) == [], "the group's own sync and another group's work are not the engine"
+    assert ps.engine_path(".github/workflows/acme-eu.yml") and not ps.engine_path(
+        ".github/workflows/acme-eu.yml", ps.group_workflows(dp, "HEAD")), "a group's workflow is the group's"
     moved = commit(dp, {"platform/pf.py": "v2\n"}, "pf: a tighter rule")
     assert [c.sha for c in ps.engine_commits(dp, pin)] == [moved]
 
