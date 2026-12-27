@@ -43,9 +43,11 @@ stamps aside, stays open. `groups/trading/sync.json` records the source commit a
 
 **Up: `tst platform follow`, run by the `platform-follow` workflow.** Reads data-platform's
 main. When a commit outside every group has moved the platform past the pin, it opens a pull
-request here that moves the pin in `vendor.lock.json`. The PR body lists those commits and
-the adopted paths that changed. Commits that came from this sync don't count. A maintainer
-merges it, and that merge is the decision rule 5 asks for.
+request here that moves the pin in `vendor.lock.json`. The workflows pf writes for a group
+(one per project and a roll-up) live under `.github/` but count as that group's files, not as
+the platform's. The PR body lists those commits and the adopted paths that changed. Commits
+that came from this sync don't count. A maintainer merges it, and that merge is the decision
+rule 5 asks for.
 
 **Why it can't cycle.**
 - Down writes only data-platform's copy of the group. Up writes only this repository's pin.
