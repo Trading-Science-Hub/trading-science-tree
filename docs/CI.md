@@ -49,6 +49,7 @@ repository's own.
 | platform-follow · `follow` (daily, or a dispatch from data-platform) | has data-platform's engine moved past the pin? If so, a PR here proposes the new pin | `uv run tst platform follow` |
 | kite-daily · `pull` (main, weekdays 17:00 IST, environment `kite`) | pulls your own Kite account read-only with the day's token, builds the portfolio marts and the review, prints statuses and counts only and keeps the rest age-encrypted for 30 days (ADR-0015) | `uv run tst kite pull && uv run tst portfolio land && uv run tst portfolio review --warehouse` |
 | recce-review · `review` | a Recce data diff of the PR against its own parent, both built from synthetic data: lineage, schema, row counts, values, profile, histograms, top-k and queries; one comment, one artifact, no secret (ADR-0016, docs/recce.md) | `uv sync --extra recce && uv run tst recce review --base origin/<parent>` |
+| recce-review · `base` (main: push, nightly, by hand) | builds main as the base a review reuses when it is the merge-base, and keeps it as the `recce-base` artifact | `uv run tst recce base --ref main` |
 
 ## Reading a red job
 

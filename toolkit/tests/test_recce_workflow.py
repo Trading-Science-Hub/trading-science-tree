@@ -21,8 +21,8 @@ def workflow() -> dict:
     return yaml.safe_load(WORKFLOW.read_text(encoding="utf-8"))
 
 
-def steps() -> list[dict]:
-    return workflow()["jobs"]["review"]["steps"]
+def steps(job: str = "review") -> list[dict]:
+    return workflow()["jobs"][job]["steps"]
 
 
 def step(name: str) -> dict:
@@ -30,11 +30,41 @@ def step(name: str) -> dict:
     return s
 
 
-def test_it_runs_on_pull_requests_only_and_reads_no_secret() -> None:
+def test_it_reviews_pull_requests_and_refreshes_mains_base_and_reads_no_secret() -> None:
     text = WORKFLOW.read_text(encoding="utf-8")
     assert "secrets." not in text
     on = workflow()[True]                      # YAML 1.1 reads the `on` key as True
-    assert set(on) == {"pull_request"}, "never pull_request_target: it would run fork code with a write token"
+    assert set(on) == {"pull_request", "push", "schedule", "workflow_dispatch"}, \
+        "never pull_request_target: it would run fork code with a write token"
+    assert on["push"]["branches"] == ["main"]
+    assert on["push"]["paths"] == on["pull_request"]["paths"]
+    assert on["schedule"], "a nightly base, so main always has one younger than its artifact"
+
+
+def test_the_base_job_runs_on_main_only_and_keeps_the_base_alone() -> None:
+    job = workflow()["jobs"]["base"]
+    assert "github.event_name != 'pull_request'" in job["if"] and "refs/heads/main" in job["if"]
+    assert job["permissions"] == {"contents": "read"}
+    run = "\n".join(s.get("run", "") for s in steps("base"))
+    assert "tst recce base --ref HEAD" in run
+    (up,) = [s for s in steps("base") if str(s.get("uses", "")).startswith("actions/upload-artifact@")]
+    assert up["with"]["name"] == "recce-base"
+    paths = [p.strip() for p in up["with"]["path"].splitlines() if p.strip()]
+    assert all("/recce-base/" in p for p in paths) and not any("/data/" in p for p in paths)
+    assert {Path(p).name for p in paths} >= {recce.BASE_META, recce.BASE_DB, *recce.ARTEFACTS}
+
+
+def test_the_review_job_reuses_mains_base_before_any_pr_code_runs() -> None:
+    job = workflow()["jobs"]["review"]
+    assert job["if"] == "github.event_name == 'pull_request'"
+    assert job["permissions"]["actions"] == "read"
+    names = [s.get("name") or s.get("uses") for s in steps()]
+    fetch = names.index("Main's prepared base, if it is this PR's merge-base")
+    first_uv = next(i for i, s in enumerate(steps()) if "uv" in str(s.get("run", "")) or "setup-uv" in str(s.get("uses", "")))
+    assert fetch < first_uv, "the token step runs before the PR's code can touch the runner"
+    token_steps = [s for s in steps() if "GH_TOKEN" in (s.get("env") or {})]
+    assert token_steps == [steps()[fetch]]
+    assert '--base-from "${BASE_FROM:-}"' in step("Build both sides and run the preset checks")["run"]
 
 
 def test_every_side_builds_from_synthetic_data() -> None:
@@ -72,5 +102,5 @@ def test_the_comment_is_posted_only_on_this_repositorys_own_pull_requests() -> N
 
 
 def test_every_path_the_trigger_watches_exists() -> None:
-    for p in workflow()[True]["pull_request"]["paths"]:
+    for p in workflow()[True]["pull_request"]["paths"]:  # push watches the same list
         assert glob.glob(str(REPO / p), recursive=True), f"the trigger watches {p}, which matches nothing"

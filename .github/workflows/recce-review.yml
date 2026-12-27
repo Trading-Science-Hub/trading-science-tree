@@ -5,6 +5,11 @@
 # preset checks in transform/recce.yml. No secret is read and no account data exists here,
 # which matters: this repository is public, so the log, the artifact and the comment are too.
 #
+# Recce's CI/CD shape, in open source: on main (every push, nightly, by hand) the `base` job
+# builds the commit the way a review builds its base and keeps it as the `recce-base`
+# artifact (Recce's CD step). A pull request whose merge-base is that commit reuses it; any
+# other base, such as the PR below in a stack, is built on the spot.
+#
 # trading-india · recce is data-platform's own job, which diffs against base builds kept in
 # its artifact store and runs only where that store's credentials are set. This one needs
 # nothing. docs/recce.md says what each check asks; docs/CI.md has the local command.
@@ -23,12 +28,27 @@ on:
       - "pyproject.toml"
       - "uv.lock"
       - ".github/workflows/recce-review.yml"
+  push:
+    branches: [main]
+    paths:
+      - "groups/trading/projects/trading-india/src/**"
+      - "groups/trading/projects/trading-india/transform/**"
+      - "groups/trading/projects/trading-india/config/**"
+      - "groups/trading/projects/trading-india/research/**"
+      - "groups/trading/projects/trading-india/pyproject.toml"
+      - "toolkit/src/tst/recce.py"
+      - "pyproject.toml"
+      - "uv.lock"
+      - ".github/workflows/recce-review.yml"
+  schedule:
+    - cron: "0 2 * * *"   # nightly, so main always has a base younger than the artifact's 7 days
+  workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: recce-review-${{ github.event.pull_request.number }}
+  group: recce-review-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
 env:
@@ -47,10 +67,55 @@ env:
   DO_NOT_TRACK: "1"
 
 jobs:
+  # Recce's CD step: main's base, kept for the reviews whose merge-base it is.
+  base:
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+      - name: Install, with Recce
+        run: uv sync --python 3.12 --frozen --extra recce
+      - name: Build main as the base a review reuses
+        run: uv run --no-sync tst recce base --ref HEAD --out "$RUNNER_TEMP/recce-base"
+      - name: How fresh the base artefacts are
+        run: |
+          {
+            echo '### recce-base'
+            echo ''
+            echo '```'
+            uv run --no-sync recce check-base --project-dir "$P/transform" \
+              --target-base-path "$RUNNER_TEMP/recce-base" --format text || true
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+        env:
+          P: groups/trading/projects/trading-india
+      - uses: actions/upload-artifact@v4
+        with:
+          name: recce-base
+          retention-days: 7
+          if-no-files-found: error
+          path: |
+            ${{ runner.temp }}/recce-base/base.json
+            ${{ runner.temp }}/recce-base/manifest.json
+            ${{ runner.temp }}/recce-base/catalog.json
+            ${{ runner.temp }}/recce-base/trading_india_base.duckdb
+            ${{ runner.temp }}/recce-base/build.log
+
   review:
+    if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 40
     permissions:
+      actions: read         # main's recce-base artifact
       contents: read
       pull-requests: write
     steps:
@@ -58,6 +123,21 @@ jobs:
         with:
           fetch-depth: 0              # the merge-base, and both sides' worktrees
           persist-credentials: false  # the builds run the PR's code; they need no token
+      # Before any of the PR's code runs, so nothing it does can reach this step's token.
+      - name: Main's prepared base, if it is this PR's merge-base
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mb=$(git merge-base "origin/$BASE_REF" "$HEAD_SHA")
+          id=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow recce-review.yml --branch main \
+                 --status success --limit 30 --json databaseId,headSha,event \
+                 --jq "[.[] | select(.event != \"pull_request\" and .headSha == \"$mb\")][0].databaseId // empty")
+          if [ -n "$id" ] && gh run download "$id" --repo "$GITHUB_REPOSITORY" -n recce-base -D "$RUNNER_TEMP/recce-base"; then
+            echo "BASE_FROM=$RUNNER_TEMP/recce-base" >> "$GITHUB_ENV"
+            echo "reusing main's base of ${mb:0:12} from run $id"
+          else
+            echo "no prepared base of ${mb:0:12}; the review builds it"
+          fi
       - uses: astral-sh/setup-uv@v6
         with:
           enable-cache: true
@@ -67,7 +147,7 @@ jobs:
         run: |
           uv run --no-sync tst recce review \
             --base "origin/$BASE_REF" --head "$HEAD_SHA" \
-            --out "$RUNNER_TEMP/recce" \
+            --base-from "${BASE_FROM:-}" --out "$RUNNER_TEMP/recce" \
             --pr-url "$PR_URL" --base-branch "$BASE_REF" --head-branch "$HEAD_REF" \
             --comment "$RUNNER_TEMP/recce/comment.md" --run-url "$RUN_URL"
       - name: Job summary
