@@ -25,7 +25,11 @@ committed. Two deliberate departures from "land raw only", both for privacy:
   anonymisation: whoever holds the salt can recompute it.
 
 `KITE_USER_ID` (optional, in `.env`) guards against landing someone else's
-snapshot: a profile whose client ID differs is refused.
+snapshot: a profile whose client ID differs is refused. `KITE_ACCOUNT_SALT` replaces the
+salt file where there is none to keep, as on a GitHub runner.
+
+`tst kite pull` (`trading_india.portfolio.kite_connect`, ADR-0015) writes the same folders
+from Kite Connect's REST API, with orders, trades, mutual fund orders, SIPs and GTTs too.
 """
 
 from __future__ import annotations
@@ -99,12 +103,20 @@ def rows_of(obj: Any) -> list[dict[str, Any]]:
 
 
 def _salt(root: Path) -> str:
+    env = os.environ.get("KITE_ACCOUNT_SALT", "").strip()
+    if env:       # a runner has no salt file: the workflow passes the holder's (ADR-0015)
+        return env
     f = root / ".account_salt"
     if not f.exists():
         root.mkdir(parents=True, exist_ok=True)
         f.write_text(secrets.token_hex(16), encoding="utf-8")
         f.chmod(0o600)
     return f.read_text(encoding="utf-8").strip()
+
+
+def account_salt(root: Path | None = None) -> str:
+    """The salt behind every account_ref: KITE_ACCOUNT_SALT, or the snapshot root's file."""
+    return _salt(root or snapshot_root())
 
 
 def account_ref(user_id: str, root: Path | None = None) -> str:
