@@ -320,9 +320,18 @@ def _cmd_recce(a) -> int:
 
     if a.action == "serve":
         return recce.serve(Path(a.state) if a.state else None, port=a.port)
+    if a.action == "base":
+        try:
+            meta = recce.prepare_base(a.ref, Path(a.out) if a.out else None)
+        except recce.ReviewError as e:
+            print(f"recce base: {e}", file=sys.stderr)
+            return 2
+        print(f"recce base: {meta['commit'][:12]} built; reuse it with --base-from")
+        return 0
     try:
         rv = recce.review(a.base, a.head, Path(a.out) if a.out else None, pr_url=a.pr_url,
                           base_branch=a.base_branch, head_branch=a.head_branch,
+                          base_from=Path(a.base_from) if a.base_from else None,
                           keep=a.keep_worktrees)
     except recce.ReviewError as e:
         print(f"recce review: {e}", file=sys.stderr)
@@ -483,11 +492,15 @@ def parser() -> argparse.ArgumentParser:
     k.set_defaults(fn=_cmd_kite)
 
     rc = sub.add_parser("recce", help="Recce data diff against a base built from synthetic data (ADR-0016)")
-    rc.add_argument("action", choices=["review", "serve"])
+    rc.add_argument("action", choices=["review", "base", "serve"])
     rc.add_argument("--base", default="origin/main",
                     help="review: the ref to compare against; its merge-base with --head is built")
     rc.add_argument("--head", default="HEAD", help="review: the commit to review (default HEAD)")
-    rc.add_argument("--out", help="review: the review directory (default .recce/)")
+    rc.add_argument("--ref", default="HEAD", help="base: the commit to build as a base (default HEAD)")
+    rc.add_argument("--out", help="review: the review directory (default .recce/); "
+                    "base: where the prepared base goes (default .recce/base/)")
+    rc.add_argument("--base-from", help="review: a prepared base (`tst recce base`), reused when it "
+                    "was built from the merge-base")
     rc.add_argument("--pr-url", default="", help="review: the pull request, for Recce's state file")
     rc.add_argument("--base-branch", default="", help="review: the base branch's name")
     rc.add_argument("--head-branch", default="", help="review: the head branch's name")
