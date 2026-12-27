@@ -128,7 +128,7 @@ flowchart TB
 | agent permissions | **gap** | `.claude/settings.json` | the deny list and the PreToolUse hook — sisters unreadable by policy — `pf new-project` |
 | harness map | ✓ | `HARNESS.md` | what wraps an agent here — settings, gate verdicts, hooks, CI, loops — read from the files that enforce it |
 | MCP servers | — | `.mcp.json` | the servers a capability wires into the agent's session; merged, never overwritten — `pf capability-add` |
-| decision records | ✓ 15 | `decisions/ADR-0001-raw-only-ingest.md` | why this project is shaped the way it is, where code cannot say so |
+| decision records | ✓ 16 | `decisions/ADR-0001-raw-only-ingest.md` | why this project is shaped the way it is, where code cannot say so |
 | requirements | — | `requirements/**/*.md` | the business requirements it was built from: page snapshot, validated spec, trace — `/build-from-requirement` |
 | **delivery** | | | |
 | exposures | ✓ 2 | `transform/models/_exposures.yml` | who reads the output — impact analysis stops at the mart without them |

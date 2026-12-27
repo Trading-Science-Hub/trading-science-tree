@@ -11,6 +11,18 @@ trading_india:
       type: duckdb
       path: "{{ env_var('PF_DUCKDB_PATH', 'data/trading_india.duckdb') }}"
       threads: 8
+    # Recce (`tst recce review`, ADR-0016): this change's warehouse, with the base
+    # build's warehouse attached read-only. The base is built into a file named
+    # trading_india_base.duckdb, so its manifest names that catalog and every
+    # base-side query resolves to the attached file, never to this one.
+    recce:
+      type: duckdb
+      path: "{{ env_var('PF_DUCKDB_PATH', 'data/trading_india.duckdb') }}"
+      threads: 4
+      attach:
+        - path: "{{ env_var('RECCE_BASE_DUCKDB_PATH', 'data/trading_india_base.duckdb') }}"
+          alias: trading_india_base
+          read_only: true
     prod:
       type: snowflake
       account: "{{ env_var('SNOWFLAKE_ACCOUNT', '') }}"

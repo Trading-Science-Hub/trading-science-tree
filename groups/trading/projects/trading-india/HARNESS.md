@@ -123,14 +123,14 @@ Loop memory: `decisions/loop-memory.yaml`, 0 entries. Delivery: `groups/trading/
 - **Policy.** `governance/policy.yaml` layers over the group's and the platform floor and may only tighten; the capabilities present add `agent-settings-schema-valid`, `entity-isolation-enforced`, `vendor-is-read-only`.
 - **Evals.** 0 hand-written cases in `evals/cases/`, generated ones gitignored; `pf evals trading trading-india` runs them, `pf evals-gate` on an agent-surface change.
 - **The onboarding ladder.** `pf align trading trading-india`: `import` → `ontology` → `dialect` → `layers` → `metrics` → `review`; each stage may write only its own globs.
-- **Decisions.** 15 ADRs in `decisions/`; 0 capability pages in `docs/`.
+- **Decisions.** 16 ADRs in `decisions/`; 0 capability pages in `docs/`.
 
 ## 7. The subprojects, and their harness
 
 | subproject | where | what wraps it |
 |---|---|---|
 | dlt pipeline | `src/trading_india/` | 6 sources, each `@annotate`d against `contracts/annotations.yaml`; `sources/*.py` impact-gated; `.dlt/secrets.toml` unreadable and unwritable; `definitions.py` is the Dagster code location |
-| dbt project | `transform/` | targets dev `duckdb`, ci `duckdb`, prod `snowflake`; `target/` and `dbt_packages/` denied; bound to its manifest: `okf` |
+| dbt project | `transform/` | targets dev `duckdb`, ci `duckdb`, recce `duckdb`, prod `snowflake`; `target/` and `dbt_packages/` denied; bound to its manifest: `okf` |
 | semantic layer | `transform/models/semantic/` | MetricFlow metrics, projected to `mdl/mdl.json` (denied, carried) by `pf semantic mdl`; queried by `mf`, `pf ask` and the `query_metrics` MCP tool |
 | knowledge graph | `kg/` | `graph.json` tracked and `graph.duckdb` denied (`pf kg build`); `context_card.md` denied (`pf kg card`); `architecture.md` carried (`pf arch`); CI `kg-current` and `architecture` |
 | Evidence report | `reporting/` | not enabled — `pf tool enable evidence` |
