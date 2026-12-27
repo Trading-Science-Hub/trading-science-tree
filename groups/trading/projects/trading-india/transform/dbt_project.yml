@@ -14,6 +14,11 @@ test-paths: ["tests"]
 target-path: "target"
 clean-targets: ["target", "dbt_packages"]
 
+# dbt >= 1.9: state:modified compares a node's unrendered config, so the warehouse file
+# each side of a Recce review builds into (ADR-0016) doesn't mark every model modified.
+flags:
+  state_modified_compare_more_unrendered_values: true
+
 vars:
   market_code: IN
   benchmark_index: NIFTY50
