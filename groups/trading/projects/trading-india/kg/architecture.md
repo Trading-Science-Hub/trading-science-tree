@@ -13,13 +13,13 @@ flowchart LR
         direction TB
         I1["dlt sources<br/>kite, market_data, nse_bse<br/>6"]:::ingress
         I2["pipeline<br/>trading_india"]:::platform
-        I3["raw tables<br/>18"]:::raw
+        I3["raw tables<br/>20"]:::raw
     end
     subgraph LT["transform · dbt"]
         direction TB
-        T1["staging<br/>18"]:::model
+        T1["staging<br/>20"]:::model
         T2["marts<br/>24"]:::model
-        T3["data tests<br/>129"]:::model
+        T3["data tests<br/>133"]:::model
     end
     subgraph LS["semantics"]
         direction TB
@@ -100,13 +100,13 @@ flowchart TB
 | dlt sources | ✓ 6 | `src/trading_india/sources/kite.py` | the only place raw data enters; each declares its ontology concept |
 | dlt config | **gap** | `.dlt/config.toml` | pipeline settings and destination; secrets live beside it, ungitted — `pf new-project` |
 | ontology annotations | ✓ | `contracts/annotations.yaml` | concept and column roles — drives staging, PII policy and monitors |
-| raw tables | ✓ 18 | `data/*.duckdb` | what the pipeline actually landed |
+| raw tables | ✓ 20 | `data/*.duckdb` | what the pipeline actually landed |
 | **transform** | | | |
 | dbt project | ✓ | `transform/dbt_project.yml` | the transform runtime; macro-paths reach the platform's macros |
 | dbt targets | ✓ | `transform/profiles.yml` | dev, base and prod; base is what Recce diffs against |
-| staging models | ✓ 18 | `transform/models/staging/kite/stg_kite__candles.sql` | one per raw table, generated from the annotations |
+| staging models | ✓ 20 | `transform/models/staging/kite/stg_kite__candles.sql` | one per raw table, generated from the annotations |
 | marts | ✓ 24 | `transform/models/marts/core/dim_exchanges.sql` | business entities at a declared grain — what metrics are built on |
-| data tests | ✓ 129 | `transform/models/_exposures.yml` | the assumptions the models are allowed to make |
+| data tests | ✓ 133 | `transform/models/_exposures.yml` | the assumptions the models are allowed to make |
 | project macros | ✓ 4 | `transform/macros/generate_schema_name.sql` | project-local SQL; dialect macros come from the platform toolkits |
 | snapshots | — | `transform/snapshots/**/*.sql` | slowly-changing dimensions captured over time — `/using-dbt` |
 | dbt packages | **gap** | `transform/packages.yml` | the group's shared dbt package, plus any upstream ones — `pf new-project` |
