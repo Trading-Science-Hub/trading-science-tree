@@ -1,4 +1,4 @@
-"""The two-way sync with data-platform settles, and neither direction feeds the other (ADR-0013)."""
+"""The two-way sync with data-platform settles, and neither direction feeds the other (ADR-0014)."""
 
 import json
 import subprocess
