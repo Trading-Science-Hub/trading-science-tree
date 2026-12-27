@@ -5,7 +5,8 @@ sources:
     schema: kite
     description: >
       Read-only snapshots of the user's Zerodha account, saved from Kite MCP read
-      results by an agent and landed by dlt (ADR-0010). Personal financial data:
+      results by an agent (ADR-0010) or pulled through Kite Connect by `tst kite pull`
+      (ADR-0015), and landed by dlt. Personal financial data:
       local warehouse only. Every table is optional; staging is empty without it.
     tables:
       - name: kite_profile
@@ -20,3 +21,7 @@ sources:
         meta: {ontology_class: Holding, grain: one mutual fund holding per account per snapshot date}
       - name: kite_candles
         meta: {ontology_class: PriceBar, grain: one instrument per NSE session}
+      - name: kite_orders
+        meta: {ontology_class: BrokerOrder, grain: one order per account, as last seen}
+      - name: kite_trades
+        meta: {ontology_class: Trade, grain: one fill per account}
