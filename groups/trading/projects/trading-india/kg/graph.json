@@ -6109,6 +6109,17 @@
    }
   },
   {
+   "id": "decision:ADR-0015",
+   "kind": "Decision",
+   "name": "ADR-0015-kite-connect-daily-read-only-pull",
+   "layer": "governance",
+   "label": "ADR-0015: A daily read-only Kite Connect pull, run in GitHub Actions",
+   "props": {
+    "path": "groups/trading/projects/trading-india/decisions/ADR-0015-kite-connect-daily-read-only-pull.md",
+    "status": "accepted"
+   }
+  },
+  {
    "id": "dim:backtest_trials.data_mode",
    "kind": "Dimension",
    "name": "data_mode",
@@ -13935,6 +13946,12 @@
    "props": {}
   },
   {
+   "src": "decision:ADR-0015",
+   "dst": "source:kite",
+   "kind": "decides",
+   "props": {}
+  },
+  {
    "src": "metric:avg_daily_log_return",
    "dst": "metric:realized_volatility_annualized",
    "kind": "feeds",
@@ -18335,6 +18352,12 @@
   {
    "src": "project:trading-india",
    "dst": "decision:ADR-0014",
+   "kind": "contains",
+   "props": {}
+  },
+  {
+   "src": "project:trading-india",
+   "dst": "decision:ADR-0015",
    "kind": "contains",
    "props": {}
   },
