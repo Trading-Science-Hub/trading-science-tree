@@ -12045,7 +12045,7 @@
    "layer": "governance",
    "label": "data-platform",
    "props": {
-    "commit": "89817c79b768caab8020a7ef6f27588362255f10",
+    "commit": "0a6435e7343c2216044e40943bfbd445813ec5f9",
     "license": "Apache-2.0",
     "role": "The platform this group is built for: the pf engine (ontology conformance, knowledge graph, impact analysis, architecture and harness maps, loops, governance, DORA evidence, Dagster) and the checks it runs on every pull request. `tst platform` runs pf at this pin, in an isolated workspace with this group exported into it; nothing imports it (ADR-0012).",
     "url": "https://github.com/Atomz-org/data-platform"
