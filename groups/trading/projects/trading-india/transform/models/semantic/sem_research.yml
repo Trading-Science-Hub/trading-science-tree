@@ -126,72 +126,72 @@ metrics:
   # ratios means nothing on its own. `tst ontology validate` allows a sum over a non-additive
   # role only behind this flag.
   - name: passed_trials
-    label: Passed trials (ratio component)
+    label: Passed trials
     type: simple
     type_params: {measure: passed_trials}
     config: {meta: {ratio_component: true}}
   - name: trial_count
-    label: Trials (ratio component)
+    label: Trials
     type: simple
     type_params: {measure: trial_count}
     config: {meta: {ratio_component: true}}
   - name: sharpe_sum
-    label: Sum of trial Sharpe ratios (ratio component)
+    label: Sum of trial Sharpe ratios
     type: simple
     type_params: {measure: sharpe_sum}
     config: {meta: {ratio_component: true}}
   - name: sharpe_count
-    label: Trials with a Sharpe ratio (ratio component)
+    label: Trials with a Sharpe ratio
     type: simple
     type_params: {measure: sharpe_count}
     config: {meta: {ratio_component: true}}
   - name: deflated_sharpe_sum
-    label: Sum of deflated Sharpe ratios (ratio component)
+    label: Sum of deflated Sharpe ratios
     type: simple
     type_params: {measure: deflated_sharpe_sum}
     config: {meta: {ratio_component: true}}
   - name: deflated_sharpe_count
-    label: Trials with a deflated Sharpe ratio (ratio component)
+    label: Trials with a deflated Sharpe ratio
     type: simple
     type_params: {measure: deflated_sharpe_count}
     config: {meta: {ratio_component: true}}
   - name: gross_weight_sum
-    label: Sum of gross target weights (ratio component)
+    label: Sum of gross target weights
     type: simple
     type_params: {measure: gross_weight_sum}
     config: {meta: {ratio_component: true}}
   - name: signal_sessions
-    label: Sessions with a signal (ratio component)
+    label: Sessions with a signal
     type: simple
     type_params: {measure: signal_sessions}
     config: {meta: {ratio_component: true}}
   - name: prob_up_sum
-    label: Sum of forecast probabilities (ratio component)
+    label: Sum of forecast probabilities
     type: simple
     type_params: {measure: prob_up_sum}
     config: {meta: {ratio_component: true}}
   - name: forecasts
-    label: Forecasts (ratio component)
+    label: Forecasts
     type: simple
     type_params: {measure: forecasts}
     config: {meta: {ratio_component: true}}
   - name: realised_up
-    label: Forecasts followed by a positive 10-day return (ratio component)
+    label: Forecasts followed by a positive 10-day return
     type: simple
     type_params: {measure: realised_up}
     config: {meta: {ratio_component: true}}
   - name: realised_count
-    label: Forecasts with a realised 10-day return (ratio component)
+    label: Forecasts with a realised 10-day return
     type: simple
     type_params: {measure: realised_count}
     config: {meta: {ratio_component: true}}
   - name: confident_hits
-    label: Forecasts above 0.5 followed by a positive 10-day return (ratio component)
+    label: Forecasts above 0.5 followed by a positive 10-day return
     type: simple
     type_params: {measure: confident_hits}
     config: {meta: {ratio_component: true}}
   - name: confident_calls
-    label: Forecasts above 0.5 with a realised 10-day return (ratio component)
+    label: Forecasts above 0.5 with a realised 10-day return
     type: simple
     type_params: {measure: confident_calls}
     config: {meta: {ratio_component: true}}

@@ -6685,7 +6685,7 @@
    "kind": "Metric",
    "name": "confident_calls",
    "layer": "semantic",
-   "label": "Forecasts above 0.5 with a realised 10-day return (ratio component)",
+   "label": "Forecasts above 0.5 with a realised 10-day return",
    "props": {
     "ratio_component": true,
     "type": "simple"
@@ -6696,7 +6696,7 @@
    "kind": "Metric",
    "name": "confident_hits",
    "layer": "semantic",
-   "label": "Forecasts above 0.5 followed by a positive 10-day return (ratio component)",
+   "label": "Forecasts above 0.5 followed by a positive 10-day return",
    "props": {
     "ratio_component": true,
     "type": "simple"
@@ -6707,7 +6707,7 @@
    "kind": "Metric",
    "name": "deflated_sharpe_count",
    "layer": "semantic",
-   "label": "Trials with a deflated Sharpe ratio (ratio component)",
+   "label": "Trials with a deflated Sharpe ratio",
    "props": {
     "ratio_component": true,
     "type": "simple"
@@ -6718,7 +6718,7 @@
    "kind": "Metric",
    "name": "deflated_sharpe_sum",
    "layer": "semantic",
-   "label": "Sum of deflated Sharpe ratios (ratio component)",
+   "label": "Sum of deflated Sharpe ratios",
    "props": {
     "ratio_component": true,
     "type": "simple"
@@ -6740,7 +6740,7 @@
    "kind": "Metric",
    "name": "forecasts",
    "layer": "semantic",
-   "label": "Forecasts (ratio component)",
+   "label": "Forecasts",
    "props": {
     "ratio_component": true,
     "type": "simple"
@@ -6751,7 +6751,7 @@
    "kind": "Metric",
    "name": "gross_weight_sum",
    "layer": "semantic",
-   "label": "Sum of gross target weights (ratio component)",
+   "label": "Sum of gross target weights",
    "props": {
     "ratio_component": true,
     "type": "simple"
@@ -6773,7 +6773,7 @@
    "kind": "Metric",
    "name": "index_log_return_sum",
    "layer": "semantic",
-   "label": "Sum of benchmark daily log returns (ratio component)",
+   "label": "Sum of benchmark daily log returns",
    "props": {
     "ratio_component": true,
     "type": "simple"
@@ -6784,7 +6784,7 @@
    "kind": "Metric",
    "name": "index_sessions",
    "layer": "semantic",
-   "label": "Benchmark sessions (ratio component)",
+   "label": "Benchmark sessions",
    "props": {
     "ratio_component": true,
     "type": "simple"
@@ -6795,7 +6795,7 @@
    "kind": "Metric",
    "name": "log_return_sq_sum",
    "layer": "semantic",
-   "label": "Sum of squared daily log returns (ratio component)",
+   "label": "Sum of squared daily log returns",
    "props": {
     "ratio_component": true,
     "type": "simple"
@@ -6806,7 +6806,7 @@
    "kind": "Metric",
    "name": "log_return_sum",
    "layer": "semantic",
-   "label": "Sum of daily log returns (ratio component)",
+   "label": "Sum of daily log returns",
    "props": {
     "ratio_component": true,
     "type": "simple"
@@ -6885,7 +6885,7 @@
    "kind": "Metric",
    "name": "passed_trials",
    "layer": "semantic",
-   "label": "Passed trials (ratio component)",
+   "label": "Passed trials",
    "props": {
     "ratio_component": true,
     "type": "simple"
@@ -6942,7 +6942,7 @@
    "kind": "Metric",
    "name": "prob_up_sum",
    "layer": "semantic",
-   "label": "Sum of forecast probabilities (ratio component)",
+   "label": "Sum of forecast probabilities",
    "props": {
     "ratio_component": true,
     "type": "simple"
@@ -6953,7 +6953,7 @@
    "kind": "Metric",
    "name": "realised_count",
    "layer": "semantic",
-   "label": "Forecasts with a realised 10-day return (ratio component)",
+   "label": "Forecasts with a realised 10-day return",
    "props": {
     "ratio_component": true,
     "type": "simple"
@@ -6964,7 +6964,7 @@
    "kind": "Metric",
    "name": "realised_up",
    "layer": "semantic",
-   "label": "Forecasts followed by a positive 10-day return (ratio component)",
+   "label": "Forecasts followed by a positive 10-day return",
    "props": {
     "ratio_component": true,
     "type": "simple"
@@ -7009,7 +7009,7 @@
    "kind": "Metric",
    "name": "sharpe_count",
    "layer": "semantic",
-   "label": "Trials with a Sharpe ratio (ratio component)",
+   "label": "Trials with a Sharpe ratio",
    "props": {
     "ratio_component": true,
     "type": "simple"
@@ -7020,7 +7020,7 @@
    "kind": "Metric",
    "name": "sharpe_sum",
    "layer": "semantic",
-   "label": "Sum of trial Sharpe ratios (ratio component)",
+   "label": "Sum of trial Sharpe ratios",
    "props": {
     "ratio_component": true,
     "type": "simple"
@@ -7031,7 +7031,7 @@
    "kind": "Metric",
    "name": "signal_sessions",
    "layer": "semantic",
-   "label": "Sessions with a signal (ratio component)",
+   "label": "Sessions with a signal",
    "props": {
     "ratio_component": true,
     "type": "simple"
@@ -7075,7 +7075,7 @@
    "kind": "Metric",
    "name": "trial_count",
    "layer": "semantic",
-   "label": "Trials (ratio component)",
+   "label": "Trials",
    "props": {
     "ratio_component": true,
     "type": "simple"
@@ -7108,7 +7108,7 @@
    "kind": "Metric",
    "name": "up_sessions",
    "layer": "semantic",
-   "label": "Up sessions (ratio component)",
+   "label": "Up sessions",
    "props": {
     "ratio_component": true,
     "type": "simple"
@@ -7149,7 +7149,7 @@
    "layer": "marts",
    "label": "dim_instruments",
    "props": {
-    "description": "The traded universe (current NIFTY 50 large caps; carries survivorship bias on live data, ADR-0003).",
+    "description": "The traded universe: the current NIFTY 50 large caps.\nIt carries survivorship bias on live data (ADR-0003).\n",
     "materialized": "table",
     "ontology_class": "Instrument",
     "path": "models/marts/core/dim_instruments.sql"
@@ -7174,7 +7174,7 @@
    "layer": "marts",
    "label": "dim_strategies",
    "props": {
-    "description": "Implemented strategies, the published card each implements, and their latest research status.",
+    "description": "Implemented strategies and their latest research status.\nEach names the published card it implements.\n",
     "materialized": "table",
     "ontology_class": "Strategy",
     "path": "models/marts/strategy/dim_strategies.sql",
@@ -7190,7 +7190,7 @@
    "layer": "marts",
    "label": "dim_trading_calendar",
    "props": {
-    "description": "Observed NSE sessions (days the benchmark printed). Holidays are absences, never a hard-coded list.",
+    "description": "Observed NSE sessions.\nA session is a day the benchmark printed. Holidays are absences, never a hard-coded list.\n",
     "materialized": "table",
     "ontology_class": "TradingSession",
     "path": "models/marts/core/dim_trading_calendar.sql"
@@ -7251,7 +7251,7 @@
    "layer": "marts",
    "label": "fct_daily_bars",
    "props": {
-    "description": "One row per instrument per session with adjusted prices and returns. Prices never summed.",
+    "description": "Adjusted prices and returns per instrument per session.\nPrices are never summed.\n",
     "materialized": "table",
     "ontology_class": "PriceBar",
     "path": "models/marts/core/fct_daily_bars.sql"
@@ -7264,7 +7264,7 @@
    "layer": "marts",
    "label": "fct_feature_store_daily",
    "props": {
-    "description": "The ML feature store. One row per instrument per session; every feature uses data up to that session's close only. Strategies and models read it through science/panel.py and declare which columns they use (knowledge-graph edges).\n",
+    "description": "The ML feature store: one row per instrument per session.\nEvery feature uses data up to that session's close only. Strategies and models read it\nthrough science/panel.py and declare which columns they use (knowledge-graph edges).\n",
     "materialized": "table",
     "ontology_class": "MarketFeature",
     "path": "models/marts/science/fct_feature_store_daily.sql"

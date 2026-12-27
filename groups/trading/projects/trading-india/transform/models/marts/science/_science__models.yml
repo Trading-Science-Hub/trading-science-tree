@@ -2,10 +2,10 @@ version: 2
 
 models:
   - name: fct_feature_store_daily
-    description: >
-      The ML feature store. One row per instrument per session; every feature uses
-      data up to that session's close only. Strategies and models read it through
-      science/panel.py and declare which columns they use (knowledge-graph edges).
+    description: |
+      The ML feature store: one row per instrument per session.
+      Every feature uses data up to that session's close only. Strategies and models read it
+      through science/panel.py and declare which columns they use (knowledge-graph edges).
     meta: {ontology_class: MarketFeature}
     columns:
       - {name: feature_id, meta: {role: natural_key}, data_tests: [unique, not_null]}
