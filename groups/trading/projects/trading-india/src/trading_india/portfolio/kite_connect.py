@@ -3,6 +3,7 @@
     uv run tst kite login --push     # sign in to Kite in your browser; today's token, here and in Actions
     uv run tst kite pull             # every read endpoint into data/kite/<IST date>/
     uv run tst kite status --check   # is today's token here, and does Kite accept it?
+    uv run tst kite runs             # the daily job's encrypted results, decrypted into data/
 
 The client sends GET to the paths in `READ_ONLY` and to nothing else. That list equals
 gate.yaml `broker.kite_connect` (toolkit/tests/test_kite_gate.py). The one other request
@@ -23,11 +24,14 @@ from __future__ import annotations
 
 import hashlib
 import http.server
+import io
 import json
 import os
 import re
 import subprocess
 import sys
+import tarfile
+import tempfile
 import tomllib
 import urllib.error
 import urllib.request
@@ -35,7 +39,7 @@ import webbrowser
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from datetime import date, datetime, timedelta, timezone
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 from typing import Any
 from urllib.parse import parse_qs, urlencode, urlparse
 
@@ -385,6 +389,12 @@ def gh_secret(name: str, value: str, repo: str | None = None) -> None:
     subprocess.run(cmd, input=value, text=True, check=True, capture_output=True)
 
 
+def gh_variable(name: str, value: str, repo: str | None = None) -> None:
+    """Set a variable of the `kite` environment: a value that is public by nature, a public key."""
+    cmd = ["gh", "variable", "set", name, "--env", ENVIRONMENT] + (["--repo", repo] if repo else [])
+    subprocess.run(cmd, input=value, text=True, check=True, capture_output=True)
+
+
 def login(path: Path | None = None, *, push: bool = False, paste: bool = False, port: int = 5010,
           browser: bool = True, repo: str | None = None,
           transport: Transport = _urllib, ask: Callable[[str], str] = input) -> int:
@@ -419,6 +429,9 @@ def login(path: Path | None = None, *, push: bool = False, paste: bool = False, 
         for name, value in pushed.items():
             gh_secret(name, value, repo)
         print(f"set {', '.join(pushed)} in the `{ENVIRONMENT}` environment")
+        if s.get("age_recipient", "").strip():
+            gh_variable("KITE_AGE_RECIPIENT", s["age_recipient"].strip(), repo)
+            print("set the variable KITE_AGE_RECIPIENT: the daily job keeps its output, encrypted to it")
     return 0
 
 
@@ -441,4 +454,76 @@ def status(path: Path | None = None, check: bool = False, transport: Transport =
             print(f"Kite: {LOGIN_HINT}")
             return 3
         print("Kite: accepts the token")
+    return 0
+
+
+# ------------------------------------------------------ the daily job's results ----
+WORKFLOW = "kite-daily.yml"
+AGE_IDENTITY = "~/.config/age/kite.txt"
+_DAY = re.compile(r"\d{4}-\d{2}-\d{2}")
+
+
+def unpack(archive: bytes, kite_root: Path | None = None, report_root: Path | None = None) -> list[Path]:
+    """Unpack one decrypted kite-daily archive; return the files written.
+
+    `kite/<date>/...` goes under the snapshot root and `report/<file>` under the report
+    folder, both private. Anything else is refused before a byte is written: a link, an
+    absolute path, a `..`, another top folder. A file already there is kept, so a snapshot
+    the user made through the MCP is never overwritten.
+    """
+    from trading_india.portfolio import review  # noqa: PLC0415  (the science stack, only to unpack)
+
+    roots = {"kite": kite_root or kite.snapshot_root(), "report": report_root or review.REPORT_DIR}
+    with tarfile.open(fileobj=io.BytesIO(archive), mode="r:*") as tar:
+        members = [m for m in tar.getmembers() if not m.isdir()]
+        plan = []
+        for m in members:
+            parts = PurePosixPath(m.name.removeprefix("./")).parts
+            ok = (m.isfile() and not PurePosixPath(m.name).is_absolute() and ".." not in parts
+                  and len(parts) >= 2 and parts[0] in roots
+                  and (parts[0] != "kite" or (len(parts) >= 3 and _DAY.fullmatch(parts[1])))
+                  and (parts[0] != "report" or len(parts) == 2))
+            if not ok:
+                raise ValueError(f"refused archive member {m.name!r}: not a snapshot or report file")
+            plan.append((m, roots[parts[0]].joinpath(*parts[1:])))
+        written = []
+        for m, dest in plan:
+            if dest.exists():
+                continue
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            f = tar.extractfile(m)
+            _write_private(dest, f.read().decode("utf-8") if f else "")
+            written.append(dest)
+    return written
+
+
+def runs(*, limit: int = 5, repo: str | None = None, identity: Path | None = None,
+         kite_root: Path | None = None, report_root: Path | None = None,
+         run: Callable[..., Any] = subprocess.run) -> int:
+    """Download the newest kite-daily artifacts with gh, decrypt each with age, unpack it."""
+    ident = identity or Path(read_secrets().get("age_identity") or AGE_IDENTITY).expanduser()
+    if not ident.exists():
+        print(f"no age identity at {ident}: make one with `age-keygen -o {ident}` and set its public "
+              "key as the kite environment's KITE_AGE_RECIPIENT variable (docs/kite.md)", file=sys.stderr)
+        return 2
+    where = ["--repo", repo] if repo else []
+    listed = run(["gh", "run", "list", "--workflow", WORKFLOW, "--limit", str(limit),
+                  "--json", "databaseId,conclusion", *where], capture_output=True, text=True, check=True)
+    total = 0
+    with tempfile.TemporaryDirectory() as tmp:
+        for r in json.loads(listed.stdout or "[]"):
+            rid = str(r["databaseId"])
+            got = run(["gh", "run", "download", rid, "--pattern", "kite-*", "--dir", f"{tmp}/{rid}", *where],
+                      capture_output=True, text=True)
+            sealed = sorted(Path(tmp, rid).rglob("*.age")) if got.returncode == 0 else []
+            if not sealed:
+                print(f"run {rid} ({r.get('conclusion') or 'running'}): no archive (none kept, or expired)")
+                continue
+            for f in sealed:
+                plain = run(["age", "-d", "-i", str(ident), str(f)], capture_output=True, check=True).stdout
+                files = unpack(plain, kite_root, report_root)
+                total += len(files)
+                print(f"run {rid}: {f.name.removesuffix('.tar.gz.age')}, {len(files)} new file(s)")
+    print(f"kite runs: {total} new file(s) under {kite_root or kite.snapshot_root()} and the report folder",
+          file=sys.stderr)
     return 0

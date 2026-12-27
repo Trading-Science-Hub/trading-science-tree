@@ -47,6 +47,7 @@ repository's own.
 | pr-report · `report` | verdict, blast radius, size (rule 9), ledger delta, loop readiness | `uv run tst pr report --base origin/main` |
 | platform-publish · `publish` (main, daily) | rebuilds data-platform's copy of the group and opens one PR there; waits while the pin is behind (ADR-0014) | `uv run tst platform publish --target ../data-platform` |
 | platform-follow · `follow` (daily, or a dispatch from data-platform) | has data-platform's engine moved past the pin? If so, a PR here proposes the new pin | `uv run tst platform follow` |
+| kite-daily · `pull` (main, weekdays 17:00 IST, environment `kite`) | pulls your own Kite account read-only with the day's token, builds the portfolio marts and the review, prints statuses and counts only and keeps the rest age-encrypted for 30 days (ADR-0015) | `uv run tst kite pull && uv run tst portfolio land && uv run tst portfolio review --warehouse` |
 
 ## Reading a red job
 
