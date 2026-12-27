@@ -231,3 +231,13 @@ def test_an_open_sync_branch_that_holds_the_same_build_is_kept(tmp_path):
     moved = workspace(tmp_path, {**group, OTOP: stamped("3" * 40, "T3", "entity-requires-identity")}, "ws3")
     ps.transplant(dp, moved, "d" * 64, "b" * 40, PROJECTS, relock=False)
     assert not ps.carries(dp, "sync/trading-science-tree/one", PROJECTS), "a real change supersedes it"
+
+
+def test_the_pull_request_says_what_data_platforms_own_checks_found():
+    plan = ps.Plan("changed", "a" * 64, "b" * 40, "c" * 40, files=[["A", "groups/trading/group.yaml"]],
+                   gates=[{"check": "kg-current trading-india", "ok": True, "detail": ""},
+                          {"check": "architecture trading-india", "ok": False,
+                           "detail": "✗ trading/trading-india: 2 unmapped entry(ies): config/, research/"}])
+    text = ps.body(plan)
+    assert "| `kg-current trading-india` | pass |" in text
+    assert "| `architecture trading-india` | **fail**: ✗ trading/trading-india: 2 unmapped" in text

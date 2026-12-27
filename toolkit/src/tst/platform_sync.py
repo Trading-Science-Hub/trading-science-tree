@@ -8,7 +8,8 @@ names the commit it was built from.
 
 **Down: `tst platform publish --target <data-platform checkout>`.**
 1. Rebuilds data-platform's copy of the group with pf at the pin (ADR-0012): the export, then
-   `pf bootstrap` until the tree stops changing.
+   what data-platform itself regenerates (dbt parse, `pf bootstrap`, `pf context refresh`)
+   until the group stops changing. data-platform's own graph and map checks then run on it.
 2. Copies only the paths this sync owns onto the checkout, re-locks `uv.lock` and stages the
    result.
 3. The `platform-publish` workflow commits it and opens one pull request there.
@@ -21,7 +22,8 @@ Why the two cannot chase each other:
 1. **Each direction writes what the other never writes.** Down writes data-platform's copy of
    the group (`owned`). Up writes this repository's pin.
 2. **Down settles.** Its output depends only on this repository's group and the pin. It runs
-   bootstrap until the tree stops changing. Running it again on its own result changes nothing,
+   data-platform's regeneration until the group stops changing. Running it again on its own
+   result changes nothing (pf's per-run stamps aside),
    so after a merge the next run finds nothing to do.
 3. **Down waits while the pin is behind data-platform's engine.** Two pf versions then never
    take turns rewriting the same files.
@@ -121,6 +123,7 @@ class Built:
     workspace: Path
     files: dict[str, tuple[str, str]]
     passes: int = 0
+    gates: list[dict] = field(default_factory=list)   # data-platform's own checks, run on the build
 
 
 def built_from(workspace: Path, tree: str, projects: list[str]) -> Built:
@@ -167,31 +170,63 @@ def tools_for_platform(path: Path, registered: set[str]) -> list[str]:
     return off
 
 
+# What data-platform's agent-context job checks out before `pf context refresh`: without it the
+# OKF bundle is left as the export wrote it, and data-platform's CI rewrites it on the PR.
+CI_SUBMODULES = ("vendor/okf-weaver",)
+
+# The checks data-platform's pull-request CI runs on the group that a build can run too, each
+# against the settled workspace: they say before the PR is open what its checks will say.
+GATES = (("kg-current", ["kg", "check", GROUP, "{p}", "--strict"]),
+         ("architecture", ["arch", GROUP, "{p}", "--check"]))
+
+
+def gates(w) -> list[dict]:
+    out = []
+    for p in w.projects:
+        for name, args in GATES:
+            r = platform.pf(w, [a.format(p=p) for a in args])
+            tail = "\n".join((r.stdout + r.stderr).strip().splitlines()[-4:])
+            out.append({"check": f"{name} {p}", "ok": r.returncode == 0, "detail": tail})
+    return out
+
+
 def build() -> Built:
     """data-platform's copy of the group as pf at the pin makes it: exported, its tools fitted to
-    pf's registry, then bootstrapped until a pass changes nothing. The workspace is `tst
-    platform`'s (ADR-0012)."""
+    pf's registry, then regenerated until a pass changes none of the owned files. A pass is what
+    data-platform itself would regenerate: dbt parses afresh, `pf bootstrap` runs, then `pf
+    context refresh` as its agent-context job does on every pull request. The fresh parse
+    matters: bootstrap writes models (the Evidence pages' exposures) that the graph, the map and
+    the OKF bundle are built from. The workspace is `tst platform`'s (ADR-0012)."""
     w = platform.prepare()
     bad = [s for s in w.steps if not s.ok]
     if bad:
         raise SystemExit("publish: the platform workspace did not build:\n" + "\n".join(
             f"  {s.name}: {s.detail}" for s in bad))
     tools_for_platform(w.path / "groups" / GROUP / "tools.yaml", registered_tools(w.path))
-    platform._git(w.path, "add", "-A")
-    prev = platform._git(w.path, "write-tree")
+    for sub in CI_SUBMODULES:           # at data-platform's own gitlink: no pin moves
+        r = subprocess.run(["git", "submodule", "update", "--init", "--quiet", "--", sub],
+                           cwd=w.path, capture_output=True, text=True)
+        if r.returncode:
+            raise SystemExit(f"publish: {sub} would not check out, so the rebuild can't match data-platform's "
+                             f"CI:\n{r.stderr.strip()[-1500:]}")
+    prev: Built | None = None
     for n in range(1, PASSES + 1):
-        for p in w.projects:
-            r = platform.pf(w, ["bootstrap", GROUP, p])
+        if n > 1:      # prepare() parsed for the first pass
+            bad = [s for s in (platform._parse(w.path, p) for p in w.projects) if not s.ok]
+            if bad:
+                raise SystemExit("publish: dbt parse failed:\n" + "\n".join(f"  {s.name}: {s.detail}" for s in bad))
+        for step in [["bootstrap", GROUP, p] for p in w.projects] + [["context", "refresh"]]:
+            r = platform.pf(w, step)
             if r.returncode:
-                raise SystemExit(f"publish: pf bootstrap {GROUP} {p} failed:\n{(r.stdout + r.stderr)[-3000:]}")
+                raise SystemExit(f"publish: pf {' '.join(step)} failed:\n{(r.stdout + r.stderr)[-3000:]}")
         platform._git(w.path, "add", "-A")
-        tree = platform._git(w.path, "write-tree")
-        if tree == prev:
-            b = built_from(w.path, tree, w.projects)
+        b = built_from(w.path, platform._git(w.path, "write-tree").strip(), w.projects)
+        if prev is not None and b.files == prev.files:
             b.passes = n
+            b.gates = gates(w)
             return b
-        prev = tree
-    raise SystemExit(f"publish: pf bootstrap still changed the tree after {PASSES} passes; "
+        prev = b
+    raise SystemExit(f"publish: the rebuild still changed the group after {PASSES} passes; "
                      "a sync that does not settle would reopen its pull request on every run")
 
 
@@ -205,6 +240,7 @@ class Plan:
     behind: list[dict] = field(default_factory=list)          # engine commits past the pin
     foreign: list[dict] = field(default_factory=list)         # owned-path edits made in data-platform
     passes: int = 0
+    gates: list[dict] = field(default_factory=list)            # data-platform's own checks on the build
     carried: str = ""                # an open sync branch that already holds this build
 
 
@@ -327,6 +363,7 @@ def publish(target: Path, source: str | None = None, carried_by: list[str] | Non
     built = build()
     plan = transplant(target, built, source, u.commit, projects)
     plan.passes = built.passes
+    plan.gates = built.gates
     if plan.status == "changed":
         plan.carried = next((r for r in carried_by or [] if carries(target, r, projects)), "")
     return plan
@@ -339,9 +376,10 @@ def message(plan: Plan) -> str:
         f"sync({GROUP}): groups/{GROUP} from trading-science-tree@{plan.source[:12]}",
         "",
         f"Rebuilt from {SOURCE}@{plan.source}",
-        f"with pf at {plan.engine[:12]}: the export, then pf bootstrap until a pass changed",
-        f"nothing ({plan.passes or '?'} passes). {n} file(s) under groups/{GROUP}, its workflow",
-        "and uv.lock. Generated: edit the group in the source repository (ADR-0013 there).",
+        f"with pf at {plan.engine[:12]}: the export, then dbt parse, pf bootstrap and pf context",
+        f"refresh until a pass changed nothing ({plan.passes or '?'} passes). {n} file(s) under",
+        f"groups/{GROUP}, its workflow and uv.lock. Generated: edit the group in the source",
+        "repository (ADR-0013 there).",
         "",
         f"{TRAILER}: {SOURCE}@{plan.source}",
     ]
@@ -366,7 +404,8 @@ def body(plan: Plan, source_url: str = "") -> str:
         "",
         f"This is the `{GROUP}` group, written in [{SOURCE}](https://github.com/{SOURCE}) and rebuilt "
         f"here by `tst platform publish`. It ran pf at `{plan.engine[:12]}` and the export, then "
-        f"`pf bootstrap` until a pass changed nothing. The change touches only `groups/{GROUP}/`, the "
+        f"regenerated it as data-platform does (dbt parse, `pf bootstrap`, `pf context refresh`) until "
+        f"a pass changed nothing. The change touches only `groups/{GROUP}/`, the "
         "project's generated workflow and `uv.lock`.",
         "",
         "| path | files |", "|---|---:|", rows,
@@ -378,11 +417,17 @@ def body(plan: Plan, source_url: str = "") -> str:
         "- **When the platform moves**, the source repository opens a pull request that moves its "
         "pin. Once a maintainer merges it, the next sync rebuilds the group with the new pf.",
         "- **There is no loop.** This sync writes only this group. The other direction writes only "
-        "the source repository's pin. Each sync's output is a fixed point of `pf bootstrap`, so "
+        "the source repository's pin. Each sync's output is a fixed point of data-platform's own "
+        "regeneration, so "
         "merging this changes nothing that would start another sync.",
         "- **This sync never merges itself.** One open pull request carries it, and a newer sync "
         "supersedes and closes the old one.",
     ]
+    if plan.gates:
+        out += ["", "### data-platform's own checks, run on this build", "",
+                "| check | result |", "|---|---|"]
+        out += [f"| `{g['check']}` | " + ("pass" if g["ok"] else "**fail**: " + " ".join(
+            g["detail"].split())[:300].replace("|", "\\|")) + " |" for g in plan.gates]
     if plan.foreign:
         out += ["", "### Edits made in data-platform that this sync replaces", "",
                 "Make these in the source repository, or they stay lost:", ""]
