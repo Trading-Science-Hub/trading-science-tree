@@ -14,7 +14,7 @@ What every sister project inherits, decided once for the family. A sister may op
 | AI controls | `air.yaml` | baseline 0, accepted 0; a sister's baseline is a union with this one |
 | delivery | `notify.yaml` | `ask` → `${PF_NOTIFY_WEBHOOK_TRADING_ASK}`, `default` → `${PF_NOTIFY_WEBHOOK_TRADING}`, `loops` → `${PF_NOTIFY_WEBHOOK_TRADING_LOOPS}` |
 | budget and data | `group.yaml` | 30,000 tokens a day; residency `local`, retention 3650 d, erasure SLA 30 d |
-| ontology | `ontology/instance.yaml` + `extension.yaml` | classes `Organization`, `Product`, `Event`, `Currency`, `Location`, `Agreement`, `Order`; validated by `pf check` |
+| ontology | `ontology/instance.yaml` + `extension.yaml` | classes `Organization`, `Product`, `Event`, `Currency`, `Location`, `Agreement`, `Order`, `Subscription`; validated by `pf check` |
 | shared dbt | `shared/transform/` | 0 macros, 0 seeds, 0 tests; identical in every sister |
 | shared python | `shared/python/` | none |
 | skills | `.claude/skills/` | none — the `trading-group` plugin, enabled in every sister's settings |
