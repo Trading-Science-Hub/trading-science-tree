@@ -39,7 +39,7 @@ flowchart LR
 | PR report | `tst pr report` (`<!-- tst-pr-report -->`) | `pf pr report` (`<!-- pf-pr-report -->`) | same verdicts (BLOCK / REVIEW / CLEAR), same footer and readiness idea. Different markers, so both can comment on one PR |
 | orchestration | `tst run` (`pipeline.py`) | Dagster via `pf.runtime.dagster_runtime.build_definitions` | `src/trading_india/definitions.py` is loaded only inside the platform |
 
-## Keeping both in step (ADR-0013)
+## Keeping both in step (ADR-0014)
 
 The group lives in both repositories. It is written here. data-platform's
 `groups/trading/` is rebuilt from it, and data-platform's platform changes come back as a

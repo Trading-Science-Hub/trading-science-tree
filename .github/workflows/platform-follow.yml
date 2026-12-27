@@ -1,5 +1,5 @@
 # Up: when data-platform's engine moves past the pin, propose the new pin here as a pull
-# request (ADR-0013).
+# request (ADR-0014).
 #
 # Moving a pin is a maintainer decision (rule 5). This job proposes and never merges. Commits
 # that came from platform-publish don't count, and neither do changes to other groups, so
@@ -67,7 +67,7 @@ jobs:
           vendor: propose data-platform at ${HEAD_SHA::12}
 
           platform-follow found platform commits on data-platform's main past the pin. Merging
-          this pull request is the maintainer's decision to move it (rule 5, ADR-0013).
+          this pull request is the maintainer's decision to move it (rule 5, ADR-0014).
 
           Sync-Origin: Atomz-org/data-platform@${HEAD_SHA}
           Co-Authored-By: whatifnse <333514281+whatifnse@users.noreply.github.com>
