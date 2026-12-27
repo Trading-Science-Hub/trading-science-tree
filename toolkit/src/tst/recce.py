@@ -20,8 +20,11 @@ The base file is named `trading_india_base.duckdb`, so the base manifest's relat
 warehouse with the base's attached under that name. That's how one connection answers both
 sides (transform/profiles.yml).
 
+Before the checks, `recce check-base` confirms the base artefacts are in place, and
+`recce init` precomputes column-level lineage for both sides into the review directory.
+
 The review directory (default `.recce/`, gitignored) keeps the two warehouses, Recce's state
-file and summary, and `review.json`. A check that finds a difference is a finding. A check
+file and summary, the column-level lineage cache and `review.json`. A check that finds a difference is a finding. A check
 that can't run, a failed build or a missing Recce fails the review.
 """
 
@@ -49,6 +52,8 @@ STAGES = ("ingest", "transform", "land", "research")
 STATE_FILE = "recce_state.json"
 SUMMARY_FILE = "recce_summary.md"
 REVIEW_FILE = "review.json"
+#: Column-level lineage of both sides, precomputed by `recce init` for `recce server`.
+CLL_FILE = "cll_cache.db"
 #: Base artefacts Recce compares against. The catalog carries the column types.
 ARTEFACTS = ("manifest.json", "catalog.json")
 DEFAULT_UNIVERSE = "8"
@@ -74,6 +79,10 @@ class Review:
     checks: list[dict] = field(default_factory=list)
     failed: list[str] = field(default_factory=list)
     missing: list[str] = field(default_factory=list)
+    #: `recce check-base` on the copied base artefacts: fresh, stale_time or stale_sha.
+    base_artifacts: str = ""
+    #: Whether `recce init` computed column-level lineage for both sides.
+    cll: bool = False
 
     @property
     def ok(self) -> bool:
@@ -172,6 +181,31 @@ def _changed(kind: str, result) -> bool | None:
     return None
 
 
+def _recce(argv: list[str], cwd: Path, env: dict[str, str], log: Path,
+           run: Runner = subprocess.run) -> subprocess.CompletedProcess:
+    """One recce command, its output appended to the build log."""
+    with log.open("a", encoding="utf-8") as fh:
+        fh.write(f"$ {' '.join(argv)}\n")
+        fh.flush()
+        return run(argv, cwd=cwd, env=env, stdout=fh, stderr=subprocess.STDOUT, text=True)
+
+
+def check_base(recce: str, head_t: Path, env: dict[str, str], log: Path,
+               run: Runner = subprocess.run) -> str:
+    """`recce check-base` on target-base/. Missing artefacts would diff the head against
+    nothing, so they fail the review; stale ones can't happen here and are only reported."""
+    argv = [recce, "check-base", "--project-dir", ".", "--format", "json"]
+    r = run(argv, cwd=head_t, env=env, capture_output=True, text=True)
+    with log.open("a", encoding="utf-8") as fh:
+        fh.write(f"$ {' '.join(argv)}\n{r.stdout}{r.stderr}")
+    if r.returncode == 1:
+        raise ReviewError("the base build left no artefacts in target-base/; see the build log")
+    try:
+        return str(json.loads(r.stdout).get("status") or "fresh")
+    except (json.JSONDecodeError, AttributeError):
+        return "fresh" if r.returncode == 0 else "stale"
+
+
 def review(base: str = "origin/main", head: str = "HEAD", out: Path | None = None, *,
            pr_url: str = "", base_branch: str = "", head_branch: str = "",
            keep: bool = False, repo: Path | None = None, run: Runner = subprocess.run) -> Review:
@@ -208,11 +242,11 @@ def review(base: str = "origin/main", head: str = "HEAD", out: Path | None = Non
                 shutil.copy2(src, base_target / f)
         env = side_env(out / HEAD_DB, empty)
         env.update({"DBT_TARGET": "recce", "RECCE_BASE_DUCKDB_PATH": str(out / BASE_DB)})
-        argv = [recce, "debug", "--target", "recce"]
-        with log.open("a", encoding="utf-8") as fh:
-            fh.write(f"$ {' '.join(argv)}\n")
-            fh.flush()
-            run(argv, cwd=head_t, env=env, stdout=fh, stderr=subprocess.STDOUT, text=True)
+        rv.base_artifacts = check_base(recce, head_t, env, log, run=run)
+        _recce([recce, "debug", "--target", "recce"], head_t, env, log, run=run)
+        (out / CLL_FILE).unlink(missing_ok=True)
+        rv.cll = _recce([recce, "init", "--target", "recce", "--cache-db", str(out / CLL_FILE)],
+                        head_t, env, log, run=run).returncode == 0
         argv = [recce, "run", "--target", "recce",
                 "--output", str(out / STATE_FILE), "--summary", str(out / SUMMARY_FILE)]
         if pr_url:
@@ -221,10 +255,7 @@ def review(base: str = "origin/main", head: str = "HEAD", out: Path | None = Non
             argv += ["--git-base-branch", base_branch]
         if head_branch:
             argv += ["--git-current-branch", head_branch]
-        with log.open("a", encoding="utf-8") as fh:
-            fh.write(f"$ {' '.join(argv)}\n")
-            fh.flush()
-            r = run(argv, cwd=head_t, env=env, stdout=fh, stderr=subprocess.STDOUT, text=True)
+        r = _recce(argv, head_t, env, log, run=run)
         state_path = out / STATE_FILE
         if not state_path.exists():
             raise ReviewError(f"recce run wrote no state file (exit {r.returncode}); see {log}")
@@ -253,6 +284,8 @@ def comment(rv: Review, summary: str, *, run_url: str = "") -> str:
                   + ". A check that names a renamed model needs `transform/recce.yml` updated in this PR."]
     if changed:
         lines += ["", "Moved: " + ", ".join(f"`{n}`" for n in changed) + "."]
+    if not rv.cll:
+        lines += ["", "Column-level lineage wasn't computed (`recce init`); the build log says why."]
     lines += ["", "| check | type | status |", "|---|---|---|"]
     lines += [f"| {c['name']} | `{c['type']}` | {c['status']}"
               + (" · moved" if c.get("changed") else "") + " |" for c in rv.checks]
@@ -286,4 +319,7 @@ def serve(state: Path | None = None, port: int = 8000, *, repo: Path | None = No
     env = side_env(state.parent / HEAD_DB, state.parent, dict(os.environ))
     env.update({"DBT_TARGET": "recce", "RECCE_BASE_DUCKDB_PATH": str(state.parent / BASE_DB)})
     argv = [recce, "server", "--review", str(state), "--host", "127.0.0.1", "--port", str(port)]
+    if (state.parent / CLL_FILE).exists():
+        env["CLL_CACHE_DB"] = str(state.parent / CLL_FILE)    # recce server reads it from here
+        argv += ["--enable-cll-cache"]
     return run(argv, cwd=repo / TRANSFORM, env=env).returncode
