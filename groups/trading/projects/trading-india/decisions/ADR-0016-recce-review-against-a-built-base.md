@@ -40,6 +40,20 @@ Two facts make a bucket unnecessary here:
   posts the summary as one comment that it updates in place, and keeps the state file as an
   artifact for 14 days. A check that finds a difference is a finding for the reviewer. A
   check that can't run fails the job.
+- **The base on main is kept fresh, as Recce's CD step does.** On every push to `main`, nightly
+  and by hand, the workflow builds `main` the same way and keeps it as the `recce-base`
+  artifact. A pull request whose merge-base is that commit reuses it instead of building
+  its base again. Any other base is built on the spot, so a stacked PR is still diffed
+  against the PR below it.
+- **The review says when its base branch has moved.** That is Recce's branch-sync check. The
+  review still compares against the merge-base, and the comment says how many commits the
+  base branch is ahead.
+- **Both sides are laid out alike.** dlt's merge into its final tables doesn't keep row
+  order, so a float average differs in its last digits between two builds of the same rows.
+  `fct_daily_bars`, the mart the profile check reads, is stored in key order, and the
+  `recce` target runs DuckDB on one thread. A profile mismatch is then a real one.
+  `dbt_project.yml` sets `state_modified_compare_more_unrendered_values`, so a side's
+  warehouse file never makes a model look modified.
 - **Open source only.** No Recce Cloud upload, PR agent or LLM insights, and no Recce MCP
   server for now. Telemetry is off in every run (`RECCE_DISABLE_TELEMETRY`, `DO_NOT_TRACK`).
 - **The `recce` job mirrored from data-platform stays as it is.** It is data-platform's
