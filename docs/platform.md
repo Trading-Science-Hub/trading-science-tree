@@ -57,14 +57,14 @@ step fails it too, and the checks after a failed environment sync are skipped.
 | `harness` | `pf harness trading --check` | are the group's and each project's harness maps current | agent-context · `check` |
 | `loops` (reported) | `pf loop audit --group trading` | how well loops manage the group | platform · `gates` |
 
-`architecture` fails at the current pin for one reason. `pf arch --check` refuses a
-project directory that no platform feature claims, and two of this desk's are unclaimed:
-`config/` (the cost schedule, universe and portfolio limits) and `research/` (the ledger,
-hold-out, cards and leads). Neither can move, because rule 2 fixes the ledger's path.
-The fix belongs in data-platform: a feature for each, or a way for a project to declare
-its own. A `pf.tools` entry point in this project would add the two rows to every
-project in a shared platform environment, so this repository does not use one. Until
-the platform changes, the map is still made and synced, and every other row is checked.
+`pf arch --check` refuses a project directory that no platform feature claims. Two of this
+desk's were unclaimed: `config/` (the cost schedule, universe and portfolio limits) and
+`research/` (the ledger, hold-out, cards and leads). Neither can move, because rule 2 fixes
+the ledger's path. The fix is in data-platform: Atomz-org/data-platform#677 adds two optional
+features, `project configuration` and `research record`. The pin is on that PR's commit,
+by a maintainer's decision, until it merges; then it moves to the merge commit. A
+`pf.tools` entry point in this project would have added the two rows to every project in a
+shared platform environment, so this repository doesn't use one.
 
 `tst ontology validate` stays as the fast, offline check, against a copied subset of the
 platform's rules. When it and `pf check` disagree, `pf check` wins, and the local rules

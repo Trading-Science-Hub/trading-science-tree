@@ -59,9 +59,10 @@ repository's own.
   event's top-level base ref is the trunk; the PR's parent is `github.event.pull_request.base.ref`.
   The workflows read it through the `BASE_REF` env key, and `toolkit/tests/test_workflows.py`
   fails on a workflow that doesn't.
-- **architecture.** It fails at the current pin because pf's map claims no feature for
-  `config/` or `research/` (docs/platform.md). Any other line in its output is real drift:
-  run `uv run tst platform sync` and commit what it writes.
+- **architecture.** A line in its output is drift: run `uv run tst platform sync` and commit
+  what it writes. An unmapped directory needs a feature in data-platform's registry
+  (`pf.architecture`), not a move here; `config/` and `research/` got theirs in
+  Atomz-org/data-platform#677 (docs/platform.md).
 - **impact-gate.** A changed model that feeds a metric or an exposure is a breaking radius.
   It passes once a decision record (`decisions/ADR-*.md`) is in the same change; the gate
   then reports the radius instead of blocking. Name the owners in the PR.
