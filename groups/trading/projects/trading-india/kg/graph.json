@@ -1129,6 +1129,149 @@
    }
   },
   {
+   "id": "col:model:fct_mf_holdings_daily.account_ref",
+   "kind": "Column",
+   "name": "account_ref",
+   "layer": "marts",
+   "label": "fct_mf_holdings_daily.account_ref",
+   "props": {
+    "model": "fct_mf_holdings_daily",
+    "role": "foreign_key"
+   }
+  },
+  {
+   "id": "col:model:fct_mf_holdings_daily.average_price",
+   "kind": "Column",
+   "name": "average_price",
+   "layer": "marts",
+   "label": "fct_mf_holdings_daily.average_price",
+   "props": {
+    "model": "fct_mf_holdings_daily",
+    "role": "unit_price"
+   }
+  },
+  {
+   "id": "col:model:fct_mf_holdings_daily.cost_value",
+   "kind": "Column",
+   "name": "cost_value",
+   "layer": "marts",
+   "label": "fct_mf_holdings_daily.cost_value",
+   "props": {
+    "model": "fct_mf_holdings_daily",
+    "role": "money_amount"
+   }
+  },
+  {
+   "id": "col:model:fct_mf_holdings_daily.fund",
+   "kind": "Column",
+   "name": "fund",
+   "layer": "marts",
+   "label": "fct_mf_holdings_daily.fund",
+   "props": {
+    "model": "fct_mf_holdings_daily",
+    "role": "free_text"
+   }
+  },
+  {
+   "id": "col:model:fct_mf_holdings_daily.holding_id",
+   "kind": "Column",
+   "name": "holding_id",
+   "layer": "marts",
+   "label": "fct_mf_holdings_daily.holding_id",
+   "props": {
+    "model": "fct_mf_holdings_daily",
+    "role": "natural_key"
+   }
+  },
+  {
+   "id": "col:model:fct_mf_holdings_daily.isin",
+   "kind": "Column",
+   "name": "isin",
+   "layer": "marts",
+   "label": "fct_mf_holdings_daily.isin",
+   "props": {
+    "model": "fct_mf_holdings_daily",
+    "role": "status_enum"
+   }
+  },
+  {
+   "id": "col:model:fct_mf_holdings_daily.last_price",
+   "kind": "Column",
+   "name": "last_price",
+   "layer": "marts",
+   "label": "fct_mf_holdings_daily.last_price",
+   "props": {
+    "model": "fct_mf_holdings_daily",
+    "role": "unit_price"
+   }
+  },
+  {
+   "id": "col:model:fct_mf_holdings_daily.market_value",
+   "kind": "Column",
+   "name": "market_value",
+   "layer": "marts",
+   "label": "fct_mf_holdings_daily.market_value",
+   "props": {
+    "model": "fct_mf_holdings_daily",
+    "role": "money_amount"
+   }
+  },
+  {
+   "id": "col:model:fct_mf_holdings_daily.reported_pnl",
+   "kind": "Column",
+   "name": "reported_pnl",
+   "layer": "marts",
+   "label": "fct_mf_holdings_daily.reported_pnl",
+   "props": {
+    "model": "fct_mf_holdings_daily",
+    "role": "money_amount"
+   }
+  },
+  {
+   "id": "col:model:fct_mf_holdings_daily.return_on_cost",
+   "kind": "Column",
+   "name": "return_on_cost",
+   "layer": "marts",
+   "label": "fct_mf_holdings_daily.return_on_cost",
+   "props": {
+    "model": "fct_mf_holdings_daily",
+    "role": "return_fraction"
+   }
+  },
+  {
+   "id": "col:model:fct_mf_holdings_daily.snapshot_date",
+   "kind": "Column",
+   "name": "snapshot_date",
+   "layer": "marts",
+   "label": "fct_mf_holdings_daily.snapshot_date",
+   "props": {
+    "model": "fct_mf_holdings_daily",
+    "role": "event_time"
+   }
+  },
+  {
+   "id": "col:model:fct_mf_holdings_daily.units",
+   "kind": "Column",
+   "name": "units",
+   "layer": "marts",
+   "label": "fct_mf_holdings_daily.units",
+   "props": {
+    "model": "fct_mf_holdings_daily",
+    "role": "quantity"
+   }
+  },
+  {
+   "id": "col:model:fct_mf_holdings_daily.unrealised_pnl",
+   "kind": "Column",
+   "name": "unrealised_pnl",
+   "layer": "marts",
+   "label": "fct_mf_holdings_daily.unrealised_pnl",
+   "props": {
+    "model": "fct_mf_holdings_daily",
+    "role": "money_amount"
+   }
+  },
+  {
    "id": "col:model:fct_model_forecasts_daily.forecast_id",
    "kind": "Column",
    "name": "forecast_id",
@@ -6120,6 +6263,26 @@
    }
   },
   {
+   "id": "dim:account_funds.segment",
+   "kind": "Dimension",
+   "name": "segment",
+   "layer": "semantic",
+   "label": "account_funds.segment",
+   "props": {
+    "type": "categorical"
+   }
+  },
+  {
+   "id": "dim:account_funds.snapshot_date",
+   "kind": "Dimension",
+   "name": "snapshot_date",
+   "layer": "semantic",
+   "label": "account_funds.snapshot_date",
+   "props": {
+    "type": "time"
+   }
+  },
+  {
    "id": "dim:backtest_trials.data_mode",
    "kind": "Dimension",
    "name": "data_mode",
@@ -6187,6 +6350,56 @@
    "label": "benchmark_daily.index_trade_date",
    "props": {
     "type": "time"
+   }
+  },
+  {
+   "id": "dim:broker_accounts.as_of_date",
+   "kind": "Dimension",
+   "name": "as_of_date",
+   "layer": "semantic",
+   "label": "broker_accounts.as_of_date",
+   "props": {
+    "type": "time"
+   }
+  },
+  {
+   "id": "dim:broker_accounts.broker",
+   "kind": "Dimension",
+   "name": "broker",
+   "layer": "semantic",
+   "label": "broker_accounts.broker",
+   "props": {
+    "type": "categorical"
+   }
+  },
+  {
+   "id": "dim:broker_accounts.has_fno_product",
+   "kind": "Dimension",
+   "name": "has_fno_product",
+   "layer": "semantic",
+   "label": "broker_accounts.has_fno_product",
+   "props": {
+    "type": "categorical"
+   }
+  },
+  {
+   "id": "dim:broker_prices.trade_date",
+   "kind": "Dimension",
+   "name": "trade_date",
+   "layer": "semantic",
+   "label": "broker_prices.trade_date",
+   "props": {
+    "type": "time"
+   }
+  },
+  {
+   "id": "dim:broker_prices.tradingsymbol",
+   "kind": "Dimension",
+   "name": "tradingsymbol",
+   "layer": "semantic",
+   "label": "broker_prices.tradingsymbol",
+   "props": {
+    "type": "categorical"
    }
   },
   {
@@ -6310,6 +6523,26 @@
    }
   },
   {
+   "id": "dim:mf_holdings.fund",
+   "kind": "Dimension",
+   "name": "fund",
+   "layer": "semantic",
+   "label": "mf_holdings.fund",
+   "props": {
+    "type": "categorical"
+   }
+  },
+  {
+   "id": "dim:mf_holdings.snapshot_date",
+   "kind": "Dimension",
+   "name": "snapshot_date",
+   "layer": "semantic",
+   "label": "mf_holdings.snapshot_date",
+   "props": {
+    "type": "time"
+   }
+  },
+  {
    "id": "dim:model_forecasts.forecast_date",
    "kind": "Dimension",
    "name": "forecast_date",
@@ -6365,6 +6598,36 @@
    "name": "snapshot_date",
    "layer": "semantic",
    "label": "portfolio_holdings.snapshot_date",
+   "props": {
+    "type": "time"
+   }
+  },
+  {
+   "id": "dim:portfolio_positions.in_research_universe",
+   "kind": "Dimension",
+   "name": "in_research_universe",
+   "layer": "semantic",
+   "label": "portfolio_positions.in_research_universe",
+   "props": {
+    "type": "categorical"
+   }
+  },
+  {
+   "id": "dim:portfolio_positions.product",
+   "kind": "Dimension",
+   "name": "product",
+   "layer": "semantic",
+   "label": "portfolio_positions.product",
+   "props": {
+    "type": "categorical"
+   }
+  },
+  {
+   "id": "dim:portfolio_positions.snapshot_date",
+   "kind": "Dimension",
+   "name": "snapshot_date",
+   "layer": "semantic",
+   "label": "portfolio_positions.snapshot_date",
    "props": {
     "type": "time"
    }
@@ -6705,6 +6968,29 @@
    }
   },
   {
+   "id": "metric:account_net_funds",
+   "kind": "Metric",
+   "name": "account_net_funds",
+   "layer": "semantic",
+   "label": "Net funds (INR)",
+   "props": {
+    "ratio_component": false,
+    "type": "simple"
+   }
+  },
+  {
+   "id": "metric:available_cash",
+   "kind": "Metric",
+   "name": "available_cash",
+   "layer": "semantic",
+   "label": "Available cash (INR)",
+   "props": {
+    "description": "Latest snapshot in the window; group by segment.",
+    "ratio_component": false,
+    "type": "simple"
+   }
+  },
+  {
    "id": "metric:avg_daily_log_return",
    "kind": "Metric",
    "name": "avg_daily_log_return",
@@ -6759,6 +7045,51 @@
    "props": {
     "ratio_component": false,
     "type": "ratio"
+   }
+  },
+  {
+   "id": "metric:broker_accounts",
+   "kind": "Metric",
+   "name": "broker_accounts",
+   "layer": "semantic",
+   "label": "Kite accounts",
+   "props": {
+    "ratio_component": false,
+    "type": "simple"
+   }
+  },
+  {
+   "id": "metric:broker_avg_daily_log_return",
+   "kind": "Metric",
+   "name": "broker_avg_daily_log_return",
+   "layer": "semantic",
+   "label": "Mean daily log return (Kite)",
+   "props": {
+    "description": "Group by tradingsymbol. Unadjusted closes, so a split day is in it.",
+    "ratio_component": false,
+    "type": "ratio"
+   }
+  },
+  {
+   "id": "metric:broker_log_return_sum",
+   "kind": "Metric",
+   "name": "broker_log_return_sum",
+   "layer": "semantic",
+   "label": "Kite log return sum",
+   "props": {
+    "ratio_component": true,
+    "type": "simple"
+   }
+  },
+  {
+   "id": "metric:broker_return_sessions",
+   "kind": "Metric",
+   "name": "broker_return_sessions",
+   "layer": "semantic",
+   "label": "Kite sessions with a return",
+   "props": {
+    "ratio_component": true,
+    "type": "simple"
    }
   },
   {
@@ -6973,6 +7304,40 @@
    }
   },
   {
+   "id": "metric:mf_cost_value",
+   "kind": "Metric",
+   "name": "mf_cost_value",
+   "layer": "semantic",
+   "label": "Mutual fund cost (INR)",
+   "props": {
+    "ratio_component": false,
+    "type": "simple"
+   }
+  },
+  {
+   "id": "metric:mf_holdings_count",
+   "kind": "Metric",
+   "name": "mf_holdings_count",
+   "layer": "semantic",
+   "label": "Mutual fund holdings",
+   "props": {
+    "ratio_component": false,
+    "type": "simple"
+   }
+  },
+  {
+   "id": "metric:mf_market_value",
+   "kind": "Metric",
+   "name": "mf_market_value",
+   "layer": "semantic",
+   "label": "Mutual fund value (INR)",
+   "props": {
+    "description": "Latest snapshot in the window; group by fund.",
+    "ratio_component": false,
+    "type": "simple"
+   }
+  },
+  {
    "id": "metric:news_items",
    "kind": "Metric",
    "name": "news_items",
@@ -6980,6 +7345,17 @@
    "label": "News headlines",
    "props": {
     "description": "Headlines at the latest snapshot in the window; group by tradingsymbol.",
+    "ratio_component": false,
+    "type": "simple"
+   }
+  },
+  {
+   "id": "metric:open_positions",
+   "kind": "Metric",
+   "name": "open_positions",
+   "layer": "semantic",
+   "label": "Open positions",
+   "props": {
     "ratio_component": false,
     "type": "simple"
    }
@@ -7036,6 +7412,17 @@
    "name": "portfolio_unrealised_pnl",
    "layer": "semantic",
    "label": "Unrealised P&L (INR)",
+   "props": {
+    "ratio_component": false,
+    "type": "simple"
+   }
+  },
+  {
+   "id": "metric:positions_pnl",
+   "kind": "Metric",
+   "name": "positions_pnl",
+   "layer": "semantic",
+   "label": "Positions P&L (INR)",
    "props": {
     "ratio_component": false,
     "type": "simple"
@@ -7237,7 +7624,7 @@
    "layer": "marts",
    "label": "dim_broker_accounts",
    "props": {
-    "description": "Each Kite account's latest entitlements (no personal identifiers).",
+    "description": "Each Kite account's latest entitlements.\nNo client ID, name or email: the account is a salted reference.\n",
     "materialized": "table",
     "ontology_class": "BrokerAccount",
     "path": "models/marts/portfolio/dim_broker_accounts.sql",
@@ -7351,7 +7738,7 @@
    "layer": "marts",
    "label": "fct_broker_prices_daily",
    "props": {
-    "description": "Kite daily closes and log returns for the holdings and NIFTY50.",
+    "description": "Kite daily closes and log returns.\nFor the holdings and NIFTY50; the review's risk numbers read it.\n",
     "materialized": "table",
     "ontology_class": "PriceBar",
     "path": "models/marts/portfolio/fct_broker_prices_daily.sql",
@@ -7441,6 +7828,22 @@
     "materialized": "table",
     "ontology_class": "MarketState",
     "path": "models/marts/science/fct_market_state_daily.sql"
+   }
+  },
+  {
+   "id": "model:fct_mf_holdings_daily",
+   "kind": "Model",
+   "name": "fct_mf_holdings_daily",
+   "layer": "marts",
+   "label": "fct_mf_holdings_daily",
+   "props": {
+    "description": "Mutual fund holdings per snapshot, valued at the last NAV.\nUnits are fractional, so they stay apart from the demat holdings.\n",
+    "materialized": "table",
+    "ontology_class": "Holding",
+    "path": "models/marts/portfolio/fct_mf_holdings_daily.sql",
+    "tags": [
+     "portfolio"
+    ]
    }
   },
   {
@@ -10973,6 +11376,17 @@
    }
   },
   {
+   "id": "test:not_null_fct_mf_holdings_daily_holding_id",
+   "kind": "Test",
+   "name": "not_null_fct_mf_holdings_daily_holding_id",
+   "layer": "test",
+   "label": "not_null_fct_mf_holdings_daily_holding_id",
+   "props": {
+    "column": "holding_id",
+    "test": "not_null"
+   }
+  },
+  {
    "id": "test:not_null_fct_model_forecasts_daily_forecast_id",
    "kind": "Test",
    "name": "not_null_fct_model_forecasts_daily_forecast_id",
@@ -11633,6 +12047,17 @@
    }
   },
   {
+   "id": "test:unique_fct_mf_holdings_daily_holding_id",
+   "kind": "Test",
+   "name": "unique_fct_mf_holdings_daily_holding_id",
+   "layer": "test",
+   "label": "unique_fct_mf_holdings_daily_holding_id",
+   "props": {
+    "column": "holding_id",
+    "test": "unique"
+   }
+  },
+  {
    "id": "test:unique_fct_model_forecasts_daily_forecast_id",
    "kind": "Test",
    "name": "unique_fct_model_forecasts_daily_forecast_id",
@@ -12136,6 +12561,12 @@
   {
    "src": "col:model:fct_market_state_daily.index_code",
    "dst": "concept:MarketIndex",
+   "kind": "links_to",
+   "props": {}
+  },
+  {
+   "src": "col:model:fct_mf_holdings_daily.account_ref",
+   "dst": "concept:BrokerAccount",
    "kind": "links_to",
    "props": {}
   },
@@ -13952,9 +14383,117 @@
    "props": {}
   },
   {
+   "src": "metric:account_net_funds",
+   "dst": "dim:account_funds.segment",
+   "kind": "grouped_by",
+   "props": {}
+  },
+  {
+   "src": "metric:account_net_funds",
+   "dst": "dim:account_funds.snapshot_date",
+   "kind": "grouped_by",
+   "props": {}
+  },
+  {
+   "src": "metric:account_net_funds",
+   "dst": "model:fct_account_funds_daily",
+   "kind": "measures",
+   "props": {}
+  },
+  {
+   "src": "metric:available_cash",
+   "dst": "dim:account_funds.segment",
+   "kind": "grouped_by",
+   "props": {}
+  },
+  {
+   "src": "metric:available_cash",
+   "dst": "dim:account_funds.snapshot_date",
+   "kind": "grouped_by",
+   "props": {}
+  },
+  {
+   "src": "metric:available_cash",
+   "dst": "model:fct_account_funds_daily",
+   "kind": "measures",
+   "props": {}
+  },
+  {
    "src": "metric:avg_daily_log_return",
    "dst": "metric:realized_volatility_annualized",
    "kind": "feeds",
+   "props": {}
+  },
+  {
+   "src": "metric:broker_accounts",
+   "dst": "dim:broker_accounts.as_of_date",
+   "kind": "grouped_by",
+   "props": {}
+  },
+  {
+   "src": "metric:broker_accounts",
+   "dst": "dim:broker_accounts.broker",
+   "kind": "grouped_by",
+   "props": {}
+  },
+  {
+   "src": "metric:broker_accounts",
+   "dst": "dim:broker_accounts.has_fno_product",
+   "kind": "grouped_by",
+   "props": {}
+  },
+  {
+   "src": "metric:broker_accounts",
+   "dst": "model:dim_broker_accounts",
+   "kind": "measures",
+   "props": {}
+  },
+  {
+   "src": "metric:broker_log_return_sum",
+   "dst": "dim:broker_prices.trade_date",
+   "kind": "grouped_by",
+   "props": {}
+  },
+  {
+   "src": "metric:broker_log_return_sum",
+   "dst": "dim:broker_prices.tradingsymbol",
+   "kind": "grouped_by",
+   "props": {}
+  },
+  {
+   "src": "metric:broker_log_return_sum",
+   "dst": "metric:broker_avg_daily_log_return",
+   "kind": "feeds",
+   "props": {}
+  },
+  {
+   "src": "metric:broker_log_return_sum",
+   "dst": "model:fct_broker_prices_daily",
+   "kind": "measures",
+   "props": {}
+  },
+  {
+   "src": "metric:broker_return_sessions",
+   "dst": "dim:broker_prices.trade_date",
+   "kind": "grouped_by",
+   "props": {}
+  },
+  {
+   "src": "metric:broker_return_sessions",
+   "dst": "dim:broker_prices.tradingsymbol",
+   "kind": "grouped_by",
+   "props": {}
+  },
+  {
+   "src": "metric:broker_return_sessions",
+   "dst": "metric:broker_avg_daily_log_return",
+   "kind": "feeds",
+   "props": {}
+  },
+  {
+   "src": "metric:broker_return_sessions",
+   "dst": "model:fct_broker_prices_daily",
+   "kind": "measures",
    "props": {}
   },
   {
@@ -14420,6 +14959,60 @@
    "props": {}
   },
   {
+   "src": "metric:mf_cost_value",
+   "dst": "dim:mf_holdings.fund",
+   "kind": "grouped_by",
+   "props": {}
+  },
+  {
+   "src": "metric:mf_cost_value",
+   "dst": "dim:mf_holdings.snapshot_date",
+   "kind": "grouped_by",
+   "props": {}
+  },
+  {
+   "src": "metric:mf_cost_value",
+   "dst": "model:fct_mf_holdings_daily",
+   "kind": "measures",
+   "props": {}
+  },
+  {
+   "src": "metric:mf_holdings_count",
+   "dst": "dim:mf_holdings.fund",
+   "kind": "grouped_by",
+   "props": {}
+  },
+  {
+   "src": "metric:mf_holdings_count",
+   "dst": "dim:mf_holdings.snapshot_date",
+   "kind": "grouped_by",
+   "props": {}
+  },
+  {
+   "src": "metric:mf_holdings_count",
+   "dst": "model:fct_mf_holdings_daily",
+   "kind": "measures",
+   "props": {}
+  },
+  {
+   "src": "metric:mf_market_value",
+   "dst": "dim:mf_holdings.fund",
+   "kind": "grouped_by",
+   "props": {}
+  },
+  {
+   "src": "metric:mf_market_value",
+   "dst": "dim:mf_holdings.snapshot_date",
+   "kind": "grouped_by",
+   "props": {}
+  },
+  {
+   "src": "metric:mf_market_value",
+   "dst": "model:fct_mf_holdings_daily",
+   "kind": "measures",
+   "props": {}
+  },
+  {
    "src": "metric:news_items",
    "dst": "dim:stock_news.news_source",
    "kind": "grouped_by",
@@ -14440,6 +15033,30 @@
   {
    "src": "metric:news_items",
    "dst": "model:fct_stock_news",
+   "kind": "measures",
+   "props": {}
+  },
+  {
+   "src": "metric:open_positions",
+   "dst": "dim:portfolio_positions.in_research_universe",
+   "kind": "grouped_by",
+   "props": {}
+  },
+  {
+   "src": "metric:open_positions",
+   "dst": "dim:portfolio_positions.product",
+   "kind": "grouped_by",
+   "props": {}
+  },
+  {
+   "src": "metric:open_positions",
+   "dst": "dim:portfolio_positions.snapshot_date",
+   "kind": "grouped_by",
+   "props": {}
+  },
+  {
+   "src": "metric:open_positions",
+   "dst": "model:fct_portfolio_positions_daily",
    "kind": "measures",
    "props": {}
   },
@@ -14584,6 +15201,30 @@
   {
    "src": "metric:portfolio_unrealised_pnl",
    "dst": "model:fct_portfolio_holdings_daily",
+   "kind": "measures",
+   "props": {}
+  },
+  {
+   "src": "metric:positions_pnl",
+   "dst": "dim:portfolio_positions.in_research_universe",
+   "kind": "grouped_by",
+   "props": {}
+  },
+  {
+   "src": "metric:positions_pnl",
+   "dst": "dim:portfolio_positions.product",
+   "kind": "grouped_by",
+   "props": {}
+  },
+  {
+   "src": "metric:positions_pnl",
+   "dst": "dim:portfolio_positions.snapshot_date",
+   "kind": "grouped_by",
+   "props": {}
+  },
+  {
+   "src": "metric:positions_pnl",
+   "dst": "model:fct_portfolio_positions_daily",
    "kind": "measures",
    "props": {}
   },
@@ -15021,6 +15662,24 @@
   },
   {
    "src": "model:dim_broker_accounts",
+   "dst": "dim:broker_accounts.as_of_date",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "model:dim_broker_accounts",
+   "dst": "dim:broker_accounts.broker",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "model:dim_broker_accounts",
+   "dst": "dim:broker_accounts.has_fno_product",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "model:dim_broker_accounts",
    "dst": "test:not_null_dim_broker_accounts_account_ref",
    "kind": "tested_by",
    "props": {}
@@ -15363,6 +16022,18 @@
   },
   {
    "src": "model:fct_account_funds_daily",
+   "dst": "dim:account_funds.segment",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "model:fct_account_funds_daily",
+   "dst": "dim:account_funds.snapshot_date",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "model:fct_account_funds_daily",
    "dst": "test:not_null_fct_account_funds_daily_funds_id",
    "kind": "tested_by",
    "props": {}
@@ -15521,6 +16192,18 @@
    "src": "model:fct_broker_prices_daily",
    "dst": "concept:PriceBar",
    "kind": "realises",
+   "props": {}
+  },
+  {
+   "src": "model:fct_broker_prices_daily",
+   "dst": "dim:broker_prices.trade_date",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "model:fct_broker_prices_daily",
+   "dst": "dim:broker_prices.tradingsymbol",
+   "kind": "has_column",
    "props": {}
   },
   {
@@ -16130,6 +16813,114 @@
    "props": {}
   },
   {
+   "src": "model:fct_mf_holdings_daily",
+   "dst": "col:model:fct_mf_holdings_daily.account_ref",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "model:fct_mf_holdings_daily",
+   "dst": "col:model:fct_mf_holdings_daily.average_price",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "model:fct_mf_holdings_daily",
+   "dst": "col:model:fct_mf_holdings_daily.cost_value",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "model:fct_mf_holdings_daily",
+   "dst": "col:model:fct_mf_holdings_daily.fund",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "model:fct_mf_holdings_daily",
+   "dst": "col:model:fct_mf_holdings_daily.holding_id",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "model:fct_mf_holdings_daily",
+   "dst": "col:model:fct_mf_holdings_daily.isin",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "model:fct_mf_holdings_daily",
+   "dst": "col:model:fct_mf_holdings_daily.last_price",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "model:fct_mf_holdings_daily",
+   "dst": "col:model:fct_mf_holdings_daily.market_value",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "model:fct_mf_holdings_daily",
+   "dst": "col:model:fct_mf_holdings_daily.reported_pnl",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "model:fct_mf_holdings_daily",
+   "dst": "col:model:fct_mf_holdings_daily.return_on_cost",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "model:fct_mf_holdings_daily",
+   "dst": "col:model:fct_mf_holdings_daily.snapshot_date",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "model:fct_mf_holdings_daily",
+   "dst": "col:model:fct_mf_holdings_daily.units",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "model:fct_mf_holdings_daily",
+   "dst": "col:model:fct_mf_holdings_daily.unrealised_pnl",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "model:fct_mf_holdings_daily",
+   "dst": "concept:Holding",
+   "kind": "realises",
+   "props": {}
+  },
+  {
+   "src": "model:fct_mf_holdings_daily",
+   "dst": "dim:mf_holdings.fund",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "model:fct_mf_holdings_daily",
+   "dst": "dim:mf_holdings.snapshot_date",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "model:fct_mf_holdings_daily",
+   "dst": "test:not_null_fct_mf_holdings_daily_holding_id",
+   "kind": "tested_by",
+   "props": {}
+  },
+  {
+   "src": "model:fct_mf_holdings_daily",
+   "dst": "test:unique_fct_mf_holdings_daily_holding_id",
+   "kind": "tested_by",
+   "props": {}
+  },
+  {
    "src": "model:fct_model_forecasts_daily",
    "dst": "col:model:fct_model_forecasts_daily.forecast_id",
    "kind": "has_column",
@@ -16355,6 +17146,24 @@
    "src": "model:fct_portfolio_positions_daily",
    "dst": "concept:Position",
    "kind": "realises",
+   "props": {}
+  },
+  {
+   "src": "model:fct_portfolio_positions_daily",
+   "dst": "dim:portfolio_positions.in_research_universe",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "model:fct_portfolio_positions_daily",
+   "dst": "dim:portfolio_positions.product",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "model:fct_portfolio_positions_daily",
+   "dst": "dim:portfolio_positions.snapshot_date",
+   "kind": "has_column",
    "props": {}
   },
   {
@@ -17237,6 +18046,12 @@
    "src": "model:stg_kite__mf_holdings",
    "dst": "concept:Holding",
    "kind": "realises",
+   "props": {}
+  },
+  {
+   "src": "model:stg_kite__mf_holdings",
+   "dst": "model:fct_mf_holdings_daily",
+   "kind": "feeds",
    "props": {}
   },
   {
@@ -18448,6 +19263,12 @@
   {
    "src": "project:trading-india",
    "dst": "model:fct_market_state_daily",
+   "kind": "contains",
+   "props": {}
+  },
+  {
+   "src": "project:trading-india",
+   "dst": "model:fct_mf_holdings_daily",
    "kind": "contains",
    "props": {}
   },
