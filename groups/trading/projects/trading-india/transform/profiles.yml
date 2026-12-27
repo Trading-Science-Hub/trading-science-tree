@@ -19,6 +19,10 @@ trading_india:
       type: duckdb
       path: "{{ env_var('PF_DUCKDB_PATH', 'data/trading_india.duckdb') }}"
       threads: 4
+      # One DuckDB thread: a float aggregate then adds rows in storage order on both
+      # sides, whatever the universe size.
+      settings:
+        threads: 1
       attach:
         - path: "{{ env_var('RECCE_BASE_DUCKDB_PATH', 'data/trading_india_base.duckdb') }}"
           alias: trading_india_base

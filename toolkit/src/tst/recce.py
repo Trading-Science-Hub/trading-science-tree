@@ -3,11 +3,16 @@
     uv sync --extra recce
     uv run tst recce review --base origin/main      # build both sides, run the preset checks
     uv run tst recce serve                          # open the last review in Recce's UI
+    uv run tst recce base --ref main --out DIR      # build a base once; reviews reuse it (--base-from)
 
 Recce compares two dbt builds. Here both are built on the spot (ADR-0016):
 
 - **base**: the merge-base of `--base` and `--head`;
 - **head**: `--head`, by default the commit checked out, so commit first.
+
+A base prepared by `tst recce base` (the workflow keeps one for `main`) is reused when it was
+built from the merge-base; any other base is built on the spot. When the base ref has moved
+past the merge-base, the review says by how many commits: Recce's branch-sync check.
 
 Each builds in a throwaway git worktree, into its own DuckDB file. Each runs
 `tst run --stages ingest transform land research --no-ml` and then `dbt docs generate`,
@@ -54,6 +59,8 @@ SUMMARY_FILE = "recce_summary.md"
 REVIEW_FILE = "review.json"
 #: Column-level lineage of both sides, precomputed by `recce init` for `recce server`.
 CLL_FILE = "cll_cache.db"
+#: A prepared base (`tst recce base`) names the commit it was built from here.
+BASE_META = "base.json"
 #: Base artefacts Recce compares against. The catalog carries the column types.
 ARTEFACTS = ("manifest.json", "catalog.json")
 DEFAULT_UNIVERSE = "8"
@@ -83,6 +90,12 @@ class Review:
     base_artifacts: str = ""
     #: Whether `recce init` computed column-level lineage for both sides.
     cll: bool = False
+    #: Commits the base ref has gained since the merge-base (Recce's branch-sync check).
+    base_moved: int = 0
+    #: "built" here, or "prepared": a `tst recce base` build of the same commit, reused.
+    base_source: str = "built"
+    #: False when Recce's summary found no changed dbt node.
+    models_changed: bool | None = None
 
     @property
     def ok(self) -> bool:
@@ -206,9 +219,85 @@ def check_base(recce: str, head_t: Path, env: dict[str, str], log: Path,
         return "fresh" if r.returncode == 0 else "stale"
 
 
+def mismatched(summary: str) -> set[str]:
+    """The checks Recce's own summary lists under "Data Mismatch Detected"."""
+    names: set[str] = set()
+    if "### Checks of Data Mismatch Detected" not in summary:
+        return names
+    table = summary.split("### Checks of Data Mismatch Detected", 1)[1]
+    for line in table.strip().splitlines():
+        if not line.startswith("|"):
+            if names:
+                break
+            continue
+        cell = line.strip("|").split("|")[0].strip()
+        if cell and cell != "Name" and not set(cell) <= set("-: "):
+            names.add(cell)
+    return names
+
+
+def apply_summary(rv: Review, summary: str) -> None:
+    """Mark each check Recce found a mismatch in, and whether any dbt node changed."""
+    moved = mismatched(summary)
+    for c in rv.checks:
+        if c["name"] in moved:
+            c["changed"] = True
+    if "## Lineage Graph" in summary:
+        rv.models_changed = "No changed module was detected." not in summary.split("## Lineage Graph", 1)[1][:200]
+
+
+def _prepared(base_from: Path | None, sha: str) -> Path | None:
+    """A prepared base of exactly `sha`, or None."""
+    if base_from is None:
+        return None
+    meta = Path(base_from) / BASE_META
+    try:
+        built = json.loads(meta.read_text(encoding="utf-8")).get("commit")
+    except (OSError, json.JSONDecodeError, AttributeError):
+        return None
+    need = [Path(base_from) / f for f in (*ARTEFACTS, BASE_DB)]
+    return Path(base_from) if built == sha and all(p.exists() for p in need) else None
+
+
+def prepare_base(ref: str = "HEAD", out: Path | None = None, *, repo: Path | None = None,
+                 run: Runner = subprocess.run) -> dict:
+    """Build `ref` the way a review builds its base, and keep it for later reviews.
+
+    The directory holds the base warehouse, its manifest and catalog, and `base.json` naming
+    the commit. `tst recce review --base-from <dir>` reuses it when that commit is the merge-base.
+    """
+    repo = Path(repo or root())
+    out = Path(out or repo / ".recce" / "base").resolve()
+    out.mkdir(parents=True, exist_ok=True)
+    sha = _git("rev-parse", "--verify", f"{ref}^{{commit}}", cwd=repo, run=run)
+    work = Path(tempfile.mkdtemp(prefix="tst-recce-base-"))
+    empty = work / "no-snapshots"
+    empty.mkdir()
+    log = out / "build.log"
+    log.write_text("", encoding="utf-8")
+    side = work / "base"
+    try:
+        (out / BASE_DB).unlink(missing_ok=True)
+        _git("worktree", "add", "--detach", "--quiet", str(side), sha, cwd=repo, run=run)
+        build(side, side_env(out / BASE_DB, empty), log, run=run)
+        for f in ARTEFACTS:
+            src = side / TRANSFORM / "target" / f
+            if not src.exists():
+                raise ReviewError(f"the build of {sha[:12]} wrote no {f}; see {log}")
+            shutil.copy2(src, out / f)
+    finally:
+        if side.exists():
+            run(["git", "worktree", "remove", "--force", str(side)], cwd=repo, capture_output=True, text=True)
+        shutil.rmtree(work, ignore_errors=True)
+    meta = {"commit": sha, "ref": ref, "warehouse": BASE_DB, "artefacts": list(ARTEFACTS)}
+    (out / BASE_META).write_text(json.dumps(meta, indent=1) + "\n", encoding="utf-8")
+    return meta
+
+
 def review(base: str = "origin/main", head: str = "HEAD", out: Path | None = None, *,
            pr_url: str = "", base_branch: str = "", head_branch: str = "",
-           keep: bool = False, repo: Path | None = None, run: Runner = subprocess.run) -> Review:
+           base_from: Path | None = None, keep: bool = False, repo: Path | None = None,
+           run: Runner = subprocess.run) -> Review:
     """Build the base and the head, run Recce's preset checks, write the review directory."""
     repo = Path(repo or root())
     recce = recce_bin()
@@ -220,6 +309,9 @@ def review(base: str = "origin/main", head: str = "HEAD", out: Path | None = Non
     base_sha = _git("rev-parse", "--verify", f"{base}^{{commit}}", cwd=repo, run=run)
     mb = _git("merge-base", base_sha, head_sha, cwd=repo, run=run)
     rv = Review(base=base_sha, head=head_sha, merge_base=mb, out=str(out))
+    if mb != base_sha:
+        rv.base_moved = int(_git("rev-list", "--count", f"{mb}..{base_sha}", cwd=repo, run=run) or 0)
+    prepared = _prepared(base_from, mb)
     work = Path(tempfile.mkdtemp(prefix="tst-recce-"))
     empty = work / "no-snapshots"
     empty.mkdir()
@@ -228,6 +320,16 @@ def review(base: str = "origin/main", head: str = "HEAD", out: Path | None = Non
     log.write_text("", encoding="utf-8")
     try:
         for name, (sha, db) in sides.items():
+            if name == "base" and prepared is not None:
+                # The same commit, built the same way by `tst recce base`: reuse it.
+                shutil.copy2(prepared / BASE_DB, db)
+                (work / name / TRANSFORM / "target").mkdir(parents=True)
+                for f in ARTEFACTS:
+                    shutil.copy2(prepared / f, work / name / TRANSFORM / "target" / f)
+                rv.base_source = "prepared"
+                with log.open("a", encoding="utf-8") as fh:
+                    fh.write(f"# base {sha[:12]}: reused the prepared build in {prepared}\n")
+                continue
             db.unlink(missing_ok=True)
             _git("worktree", "add", "--detach", "--quiet", str(work / name), sha, cwd=repo, run=run)
             build(work / name, side_env(db, empty), log, run=run)
@@ -260,10 +362,12 @@ def review(base: str = "origin/main", head: str = "HEAD", out: Path | None = Non
         if not state_path.exists():
             raise ReviewError(f"recce run wrote no state file (exit {r.returncode}); see {log}")
         rv.checks, rv.failed, rv.missing = verdict(json.loads(state_path.read_text(encoding="utf-8")))
+        if (out / SUMMARY_FILE).exists():
+            apply_summary(rv, (out / SUMMARY_FILE).read_text(encoding="utf-8"))
     finally:
         if not keep:
             for name in sides:
-                if (work / name).exists():
+                if (work / name / ".git").exists():
                     run(["git", "worktree", "remove", "--force", str(work / name)],
                         cwd=repo, capture_output=True, text=True)
             shutil.rmtree(work, ignore_errors=True)
@@ -286,6 +390,16 @@ def comment(rv: Review, summary: str, *, run_url: str = "") -> str:
         lines += ["", "Moved: " + ", ".join(f"`{n}`" for n in changed) + "."]
     if not rv.cll:
         lines += ["", "Column-level lineage wasn't computed (`recce init`); the build log says why."]
+    if rv.models_changed is False:
+        lines += ["", "No dbt model changed, so the `state:modified` checks have nothing to compare, "
+                  "and Recce calls their schema comparison incomplete."]
+    if rv.base_moved:
+        lines += ["", f"The base branch has gained {rv.base_moved} commit(s) since this branch left it. "
+                  f"The review compares against the merge-base `{rv.merge_base[:12]}`, so it shows "
+                  "this change alone; merge the base branch in to review against where it is now."]
+    if rv.base_source == "prepared":
+        lines += ["", f"Base: the prepared build of `{rv.merge_base[:12]}` from the `recce-base` "
+                  "artifact, reused."]
     lines += ["", "| check | type | status |", "|---|---|---|"]
     lines += [f"| {c['name']} | `{c['type']}` | {c['status']}"
               + (" · moved" if c.get("changed") else "") + " |" for c in rv.checks]

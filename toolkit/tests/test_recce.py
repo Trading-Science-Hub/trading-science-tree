@@ -157,22 +157,28 @@ class FakeRun:
     """Plays git, uv and recce. Worktrees become directories; builds write artefacts."""
 
     def __init__(self, tmp: Path, *, head_has_config: bool = True, recce_fails: bool = False,
-                 base_status: int = 0, init_fails: bool = False):
+                 base_status: int = 0, init_fails: bool = False, moved: int = 0,
+                 summary: str = ""):
         self.tmp, self.calls = tmp, []
         self.head_has_config, self.recce_fails = head_has_config, recce_fails
         self.base_status, self.init_fails = base_status, init_fails
+        self.moved, self.summary = moved, summary
         self.base_manifest = None
 
     def __call__(self, argv, cwd=None, env=None, **kw):
         self.calls.append({"argv": list(argv), "cwd": cwd, "env": dict(env or {})})
         out = ""
         if argv[:2] == ["git", "rev-parse"]:
-            out = {"origin/main^{commit}": "b" * 40, "HEAD^{commit}": "h" * 40}[argv[-1]]
+            out = {"origin/main^{commit}": "b" * 40, "HEAD^{commit}": "h" * 40,
+                   "main^{commit}": "m" * 40}[argv[-1]]
         elif argv[:2] == ["git", "merge-base"]:
             out = "m" * 40
+        elif argv[:2] == ["git", "rev-list"]:
+            out = str(self.moved)
         elif argv[:3] == ["git", "worktree", "add"]:
             wt = Path(argv[-2])
             (wt / recce.TRANSFORM).mkdir(parents=True)
+            (wt / ".git").write_text("gitdir: elsewhere\n")
             if wt.name == "head" and self.head_has_config:
                 (wt / recce.TRANSFORM / "recce.yml").write_text("checks: []\n")
         elif argv[:2] == ["git", "worktree"]:
@@ -191,6 +197,8 @@ class FakeRun:
             base = Path(cwd) / "target-base" / "manifest.json"
             self.base_manifest = json.loads(base.read_text()) if base.exists() else None
             o = Path(argv[argv.index("--output") + 1])
+            if self.summary:
+                Path(argv[argv.index("--summary") + 1]).write_text(self.summary)
             if not self.recce_fails:
                 o.write_text(json.dumps({"checks": [{"check_id": "1", "name": "rows",
                                                      "type": "row_count_diff"}],
@@ -295,3 +303,96 @@ def test_serve_uses_the_reviews_column_level_lineage(fake_recce, tmp_path: Path)
     (c,) = run.calls
     assert "--enable-cll-cache" in c["argv"]
     assert c["env"]["CLL_CACHE_DB"] == str(state.resolve().parent / recce.CLL_FILE)
+
+
+# ------------------------------------------------------- Recce's summary ---
+SUMMARY = """# Recce Summary
+## Lineage Graph
+```mermaid
+graph LR
+```
+
+## Checks Summary
+|Checks Run|Data Mismatch Detected|Incomplete Schema Comparisons|
+|----------|----------------------|-----------------------------|
+|    15    |           2          |              0              |
+
+
+### Checks of Data Mismatch Detected
+|Name                  |Type         |Mismatched Nodes|
+|----------------------|-------------|----------------|
+|Profile of daily bars |Profile Diff |fct_daily_bars  |
+|rows                  |Row Count Diff|fct_x          |
+
+:warning: something else
+"""
+
+
+def test_the_checks_recce_found_a_mismatch_in_are_the_ones_that_moved() -> None:
+    assert recce.mismatched(SUMMARY) == {"Profile of daily bars", "rows"}
+    assert recce.mismatched("# Recce Summary\n## Lineage Graph\nNo changed module was detected.\n") == set()
+
+
+def test_a_review_marks_every_type_recce_found_moving(fake_recce, tmp_path: Path) -> None:
+    rv = recce.review(out=tmp_path / "r", repo=tmp_path, run=FakeRun(tmp_path, summary=SUMMARY))
+    assert rv.checks[0]["changed"] is True and rv.models_changed is True
+
+
+def test_a_change_to_no_model_says_why_its_schema_checks_are_incomplete(fake_recce, tmp_path: Path) -> None:
+    summary = "# Recce Summary\n## Lineage Graph\nNo changed module was detected.\n"
+    rv = recce.review(out=tmp_path / "r", repo=tmp_path, run=FakeRun(tmp_path, summary=summary))
+    assert rv.models_changed is False
+    assert "No dbt model changed" in recce.comment(rv, summary)
+
+
+# ------------------------------------------------------------ branch sync ---
+def test_the_review_says_how_far_the_base_branch_has_moved(fake_recce, tmp_path: Path) -> None:
+    rv = recce.review(out=tmp_path / "r", repo=tmp_path, run=FakeRun(tmp_path, moved=3))
+    assert rv.base_moved == 3
+    assert "gained 3 commit(s)" in recce.comment(rv, "")
+
+
+# ---------------------------------------------------------- prepared base ---
+def test_a_prepared_base_is_built_like_a_review_base(fake_recce, tmp_path: Path) -> None:
+    run = FakeRun(tmp_path)
+    out = tmp_path / "base"
+
+    meta = recce.prepare_base("main", out, repo=tmp_path, run=run)
+
+    assert meta["commit"] == "m" * 40
+    (build,) = [c for c in run.calls if c["argv"][:5] == ["uv", "run", "--frozen", "tst", "run"]]
+    assert Path(build["env"]["PF_DUCKDB_PATH"]) == out / recce.BASE_DB
+    assert build["env"]["TST_DATA_MODE"] == "synthetic"
+    assert all((out / f).exists() for f in recce.ARTEFACTS)
+    assert json.loads((out / recce.BASE_META).read_text())["commit"] == meta["commit"]
+    assert [c["argv"][:3] for c in run.calls].count(["git", "worktree", "remove"]) == 1
+
+
+def _prepared_dir(tmp_path: Path, commit: str) -> Path:
+    d = tmp_path / "prepared"
+    d.mkdir()
+    for f in (*recce.ARTEFACTS, recce.BASE_DB):
+        (d / f).write_text(json.dumps({"side": "prepared"}))
+    (d / recce.BASE_META).write_text(json.dumps({"commit": commit}))
+    return d
+
+
+def test_a_prepared_base_of_the_merge_base_is_reused(fake_recce, tmp_path: Path) -> None:
+    run = FakeRun(tmp_path)
+    rv = recce.review(out=tmp_path / "r", repo=tmp_path, run=run,
+                      base_from=_prepared_dir(tmp_path, "m" * 40))
+    assert rv.base_source == "prepared" and rv.ok
+    adds = [c["argv"] for c in run.calls if c["argv"][:3] == ["git", "worktree", "add"]]
+    assert [a[-1] for a in adds] == ["h" * 40], "only the head is built"
+    assert run.base_manifest == {"side": "prepared"}
+    assert (tmp_path / "r" / recce.BASE_DB).read_text() == json.dumps({"side": "prepared"})
+    assert "prepared build" in recce.comment(rv, "")
+
+
+def test_a_prepared_base_of_another_commit_is_not(fake_recce, tmp_path: Path) -> None:
+    run = FakeRun(tmp_path)
+    rv = recce.review(out=tmp_path / "r", repo=tmp_path, run=run,
+                      base_from=_prepared_dir(tmp_path, "x" * 40))
+    assert rv.base_source == "built"
+    adds = [c["argv"] for c in run.calls if c["argv"][:3] == ["git", "worktree", "add"]]
+    assert [a[-1] for a in adds] == ["m" * 40, "h" * 40]

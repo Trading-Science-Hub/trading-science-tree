@@ -18663,6 +18663,12 @@
    "props": {}
   },
   {
+   "src": "decision:ADR-0016",
+   "dst": "model:fct_daily_bars",
+   "kind": "decides",
+   "props": {}
+  },
+  {
    "src": "metric:account_net_funds",
    "dst": "dim:account_funds.segment",
    "kind": "grouped_by",
