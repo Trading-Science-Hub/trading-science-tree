@@ -2387,6 +2387,138 @@
    }
   },
   {
+   "id": "col:model:stg_kite__orders.account_ref",
+   "kind": "Column",
+   "name": "account_ref",
+   "layer": "staging",
+   "label": "stg_kite__orders.account_ref",
+   "props": {
+    "model": "stg_kite__orders",
+    "role": "foreign_key"
+   }
+  },
+  {
+   "id": "col:model:stg_kite__orders.average_price",
+   "kind": "Column",
+   "name": "average_price",
+   "layer": "staging",
+   "label": "stg_kite__orders.average_price",
+   "props": {
+    "model": "stg_kite__orders",
+    "role": "unit_price"
+   }
+  },
+  {
+   "id": "col:model:stg_kite__orders.exchange_code",
+   "kind": "Column",
+   "name": "exchange_code",
+   "layer": "staging",
+   "label": "stg_kite__orders.exchange_code",
+   "props": {
+    "model": "stg_kite__orders",
+    "role": "foreign_key"
+   }
+  },
+  {
+   "id": "col:model:stg_kite__orders.filled_quantity",
+   "kind": "Column",
+   "name": "filled_quantity",
+   "layer": "staging",
+   "label": "stg_kite__orders.filled_quantity",
+   "props": {
+    "model": "stg_kite__orders",
+    "role": "quantity"
+   }
+  },
+  {
+   "id": "col:model:stg_kite__orders.order_id",
+   "kind": "Column",
+   "name": "order_id",
+   "layer": "staging",
+   "label": "stg_kite__orders.order_id",
+   "props": {
+    "model": "stg_kite__orders",
+    "role": "natural_key"
+   }
+  },
+  {
+   "id": "col:model:stg_kite__orders.order_key",
+   "kind": "Column",
+   "name": "order_key",
+   "layer": "staging",
+   "label": "stg_kite__orders.order_key",
+   "props": {
+    "model": "stg_kite__orders",
+    "role": "surrogate_key"
+   }
+  },
+  {
+   "id": "col:model:stg_kite__orders.order_timestamp",
+   "kind": "Column",
+   "name": "order_timestamp",
+   "layer": "staging",
+   "label": "stg_kite__orders.order_timestamp",
+   "props": {
+    "model": "stg_kite__orders",
+    "role": "event_time"
+   }
+  },
+  {
+   "id": "col:model:stg_kite__orders.price",
+   "kind": "Column",
+   "name": "price",
+   "layer": "staging",
+   "label": "stg_kite__orders.price",
+   "props": {
+    "model": "stg_kite__orders",
+    "role": "unit_price"
+   }
+  },
+  {
+   "id": "col:model:stg_kite__orders.quantity",
+   "kind": "Column",
+   "name": "quantity",
+   "layer": "staging",
+   "label": "stg_kite__orders.quantity",
+   "props": {
+    "model": "stg_kite__orders",
+    "role": "quantity"
+   }
+  },
+  {
+   "id": "col:model:stg_kite__orders.status",
+   "kind": "Column",
+   "name": "status",
+   "layer": "staging",
+   "label": "stg_kite__orders.status",
+   "props": {
+    "model": "stg_kite__orders",
+    "role": "status_enum"
+   }
+  },
+  {
+   "id": "col:model:stg_kite__orders.tradingsymbol",
+   "kind": "Column",
+   "name": "tradingsymbol",
+   "layer": "staging",
+   "label": "stg_kite__orders.tradingsymbol",
+   "props": {
+    "model": "stg_kite__orders",
+    "role": "foreign_key"
+   }
+  },
+  {
+   "id": "col:model:stg_kite__orders.transaction_type",
+   "kind": "Column",
+   "name": "transaction_type",
+   "layer": "staging",
+   "label": "stg_kite__orders.transaction_type",
+   "props": {
+    "model": "stg_kite__orders",
+    "role": "status_enum"
+   }
+  },
+  {
    "id": "col:model:stg_kite__positions.account_ref",
    "kind": "Column",
    "name": "account_ref",
@@ -2505,6 +2637,105 @@
    "props": {
     "model": "stg_kite__profile",
     "role": "event_time"
+   }
+  },
+  {
+   "id": "col:model:stg_kite__trades.account_ref",
+   "kind": "Column",
+   "name": "account_ref",
+   "layer": "staging",
+   "label": "stg_kite__trades.account_ref",
+   "props": {
+    "model": "stg_kite__trades",
+    "role": "foreign_key"
+   }
+  },
+  {
+   "id": "col:model:stg_kite__trades.average_price",
+   "kind": "Column",
+   "name": "average_price",
+   "layer": "staging",
+   "label": "stg_kite__trades.average_price",
+   "props": {
+    "model": "stg_kite__trades",
+    "role": "unit_price"
+   }
+  },
+  {
+   "id": "col:model:stg_kite__trades.fill_timestamp",
+   "kind": "Column",
+   "name": "fill_timestamp",
+   "layer": "staging",
+   "label": "stg_kite__trades.fill_timestamp",
+   "props": {
+    "model": "stg_kite__trades",
+    "role": "event_time"
+   }
+  },
+  {
+   "id": "col:model:stg_kite__trades.order_key",
+   "kind": "Column",
+   "name": "order_key",
+   "layer": "staging",
+   "label": "stg_kite__trades.order_key",
+   "props": {
+    "model": "stg_kite__trades",
+    "role": "foreign_key"
+   }
+  },
+  {
+   "id": "col:model:stg_kite__trades.quantity",
+   "kind": "Column",
+   "name": "quantity",
+   "layer": "staging",
+   "label": "stg_kite__trades.quantity",
+   "props": {
+    "model": "stg_kite__trades",
+    "role": "quantity"
+   }
+  },
+  {
+   "id": "col:model:stg_kite__trades.trade_id",
+   "kind": "Column",
+   "name": "trade_id",
+   "layer": "staging",
+   "label": "stg_kite__trades.trade_id",
+   "props": {
+    "model": "stg_kite__trades",
+    "role": "natural_key"
+   }
+  },
+  {
+   "id": "col:model:stg_kite__trades.trade_key",
+   "kind": "Column",
+   "name": "trade_key",
+   "layer": "staging",
+   "label": "stg_kite__trades.trade_key",
+   "props": {
+    "model": "stg_kite__trades",
+    "role": "surrogate_key"
+   }
+  },
+  {
+   "id": "col:model:stg_kite__trades.tradingsymbol",
+   "kind": "Column",
+   "name": "tradingsymbol",
+   "layer": "staging",
+   "label": "stg_kite__trades.tradingsymbol",
+   "props": {
+    "model": "stg_kite__trades",
+    "role": "foreign_key"
+   }
+  },
+  {
+   "id": "col:model:stg_kite__trades.transaction_type",
+   "kind": "Column",
+   "name": "transaction_type",
+   "layer": "staging",
+   "label": "stg_kite__trades.transaction_type",
+   "props": {
+    "model": "stg_kite__trades",
+    "role": "status_enum"
    }
   },
   {
@@ -4070,6 +4301,281 @@
    }
   },
   {
+   "id": "col:table:kite.kite_orders.account_ref",
+   "kind": "Column",
+   "name": "account_ref",
+   "layer": "ingest",
+   "label": "kite_orders.account_ref",
+   "props": {
+    "role": "foreign_key",
+    "table": "kite.kite_orders"
+   }
+  },
+  {
+   "id": "col:table:kite.kite_orders.average_price",
+   "kind": "Column",
+   "name": "average_price",
+   "layer": "ingest",
+   "label": "kite_orders.average_price",
+   "props": {
+    "role": "unit_price",
+    "table": "kite.kite_orders"
+   }
+  },
+  {
+   "id": "col:table:kite.kite_orders.cancelled_quantity",
+   "kind": "Column",
+   "name": "cancelled_quantity",
+   "layer": "ingest",
+   "label": "kite_orders.cancelled_quantity",
+   "props": {
+    "role": "quantity",
+    "table": "kite.kite_orders"
+   }
+  },
+  {
+   "id": "col:table:kite.kite_orders.disclosed_quantity",
+   "kind": "Column",
+   "name": "disclosed_quantity",
+   "layer": "ingest",
+   "label": "kite_orders.disclosed_quantity",
+   "props": {
+    "role": "quantity",
+    "table": "kite.kite_orders"
+   }
+  },
+  {
+   "id": "col:table:kite.kite_orders.exchange",
+   "kind": "Column",
+   "name": "exchange",
+   "layer": "ingest",
+   "label": "kite_orders.exchange",
+   "props": {
+    "role": "foreign_key",
+    "table": "kite.kite_orders"
+   }
+  },
+  {
+   "id": "col:table:kite.kite_orders.exchange_order_id",
+   "kind": "Column",
+   "name": "exchange_order_id",
+   "layer": "ingest",
+   "label": "kite_orders.exchange_order_id",
+   "props": {
+    "role": "free_text",
+    "table": "kite.kite_orders"
+   }
+  },
+  {
+   "id": "col:table:kite.kite_orders.exchange_timestamp",
+   "kind": "Column",
+   "name": "exchange_timestamp",
+   "layer": "ingest",
+   "label": "kite_orders.exchange_timestamp",
+   "props": {
+    "role": "event_time",
+    "table": "kite.kite_orders"
+   }
+  },
+  {
+   "id": "col:table:kite.kite_orders.filled_quantity",
+   "kind": "Column",
+   "name": "filled_quantity",
+   "layer": "ingest",
+   "label": "kite_orders.filled_quantity",
+   "props": {
+    "role": "quantity",
+    "table": "kite.kite_orders"
+   }
+  },
+  {
+   "id": "col:table:kite.kite_orders.order_id",
+   "kind": "Column",
+   "name": "order_id",
+   "layer": "ingest",
+   "label": "kite_orders.order_id",
+   "props": {
+    "role": "natural_key",
+    "table": "kite.kite_orders"
+   }
+  },
+  {
+   "id": "col:table:kite.kite_orders.order_timestamp",
+   "kind": "Column",
+   "name": "order_timestamp",
+   "layer": "ingest",
+   "label": "kite_orders.order_timestamp",
+   "props": {
+    "role": "event_time",
+    "table": "kite.kite_orders"
+   }
+  },
+  {
+   "id": "col:table:kite.kite_orders.order_type",
+   "kind": "Column",
+   "name": "order_type",
+   "layer": "ingest",
+   "label": "kite_orders.order_type",
+   "props": {
+    "role": "status_enum",
+    "table": "kite.kite_orders"
+   }
+  },
+  {
+   "id": "col:table:kite.kite_orders.parent_order_id",
+   "kind": "Column",
+   "name": "parent_order_id",
+   "layer": "ingest",
+   "label": "kite_orders.parent_order_id",
+   "props": {
+    "role": "free_text",
+    "table": "kite.kite_orders"
+   }
+  },
+  {
+   "id": "col:table:kite.kite_orders.pending_quantity",
+   "kind": "Column",
+   "name": "pending_quantity",
+   "layer": "ingest",
+   "label": "kite_orders.pending_quantity",
+   "props": {
+    "role": "quantity",
+    "table": "kite.kite_orders"
+   }
+  },
+  {
+   "id": "col:table:kite.kite_orders.price",
+   "kind": "Column",
+   "name": "price",
+   "layer": "ingest",
+   "label": "kite_orders.price",
+   "props": {
+    "role": "unit_price",
+    "table": "kite.kite_orders"
+   }
+  },
+  {
+   "id": "col:table:kite.kite_orders.product",
+   "kind": "Column",
+   "name": "product",
+   "layer": "ingest",
+   "label": "kite_orders.product",
+   "props": {
+    "role": "status_enum",
+    "table": "kite.kite_orders"
+   }
+  },
+  {
+   "id": "col:table:kite.kite_orders.quantity",
+   "kind": "Column",
+   "name": "quantity",
+   "layer": "ingest",
+   "label": "kite_orders.quantity",
+   "props": {
+    "role": "quantity",
+    "table": "kite.kite_orders"
+   }
+  },
+  {
+   "id": "col:table:kite.kite_orders.snapshot_date",
+   "kind": "Column",
+   "name": "snapshot_date",
+   "layer": "ingest",
+   "label": "kite_orders.snapshot_date",
+   "props": {
+    "role": "reference_date",
+    "table": "kite.kite_orders"
+   }
+  },
+  {
+   "id": "col:table:kite.kite_orders.status",
+   "kind": "Column",
+   "name": "status",
+   "layer": "ingest",
+   "label": "kite_orders.status",
+   "props": {
+    "role": "status_enum",
+    "table": "kite.kite_orders"
+   }
+  },
+  {
+   "id": "col:table:kite.kite_orders.status_message",
+   "kind": "Column",
+   "name": "status_message",
+   "layer": "ingest",
+   "label": "kite_orders.status_message",
+   "props": {
+    "role": "free_text",
+    "table": "kite.kite_orders"
+   }
+  },
+  {
+   "id": "col:table:kite.kite_orders.tag",
+   "kind": "Column",
+   "name": "tag",
+   "layer": "ingest",
+   "label": "kite_orders.tag",
+   "props": {
+    "role": "free_text",
+    "table": "kite.kite_orders"
+   }
+  },
+  {
+   "id": "col:table:kite.kite_orders.tradingsymbol",
+   "kind": "Column",
+   "name": "tradingsymbol",
+   "layer": "ingest",
+   "label": "kite_orders.tradingsymbol",
+   "props": {
+    "role": "foreign_key",
+    "table": "kite.kite_orders"
+   }
+  },
+  {
+   "id": "col:table:kite.kite_orders.transaction_type",
+   "kind": "Column",
+   "name": "transaction_type",
+   "layer": "ingest",
+   "label": "kite_orders.transaction_type",
+   "props": {
+    "role": "status_enum",
+    "table": "kite.kite_orders"
+   }
+  },
+  {
+   "id": "col:table:kite.kite_orders.trigger_price",
+   "kind": "Column",
+   "name": "trigger_price",
+   "layer": "ingest",
+   "label": "kite_orders.trigger_price",
+   "props": {
+    "role": "unit_price",
+    "table": "kite.kite_orders"
+   }
+  },
+  {
+   "id": "col:table:kite.kite_orders.validity",
+   "kind": "Column",
+   "name": "validity",
+   "layer": "ingest",
+   "label": "kite_orders.validity",
+   "props": {
+    "role": "status_enum",
+    "table": "kite.kite_orders"
+   }
+  },
+  {
+   "id": "col:table:kite.kite_orders.variety",
+   "kind": "Column",
+   "name": "variety",
+   "layer": "ingest",
+   "label": "kite_orders.variety",
+   "props": {
+    "role": "status_enum",
+    "table": "kite.kite_orders"
+   }
+  },
+  {
    "id": "col:table:kite.kite_positions.account_ref",
    "kind": "Column",
    "name": "account_ref",
@@ -4364,6 +4870,127 @@
    "props": {
     "role": "status_enum",
     "table": "kite.kite_profile"
+   }
+  },
+  {
+   "id": "col:table:kite.kite_trades.account_ref",
+   "kind": "Column",
+   "name": "account_ref",
+   "layer": "ingest",
+   "label": "kite_trades.account_ref",
+   "props": {
+    "role": "foreign_key",
+    "table": "kite.kite_trades"
+   }
+  },
+  {
+   "id": "col:table:kite.kite_trades.average_price",
+   "kind": "Column",
+   "name": "average_price",
+   "layer": "ingest",
+   "label": "kite_trades.average_price",
+   "props": {
+    "role": "unit_price",
+    "table": "kite.kite_trades"
+   }
+  },
+  {
+   "id": "col:table:kite.kite_trades.exchange",
+   "kind": "Column",
+   "name": "exchange",
+   "layer": "ingest",
+   "label": "kite_trades.exchange",
+   "props": {
+    "role": "foreign_key",
+    "table": "kite.kite_trades"
+   }
+  },
+  {
+   "id": "col:table:kite.kite_trades.fill_timestamp",
+   "kind": "Column",
+   "name": "fill_timestamp",
+   "layer": "ingest",
+   "label": "kite_trades.fill_timestamp",
+   "props": {
+    "role": "event_time",
+    "table": "kite.kite_trades"
+   }
+  },
+  {
+   "id": "col:table:kite.kite_trades.order_id",
+   "kind": "Column",
+   "name": "order_id",
+   "layer": "ingest",
+   "label": "kite_trades.order_id",
+   "props": {
+    "role": "foreign_key",
+    "table": "kite.kite_trades"
+   }
+  },
+  {
+   "id": "col:table:kite.kite_trades.product",
+   "kind": "Column",
+   "name": "product",
+   "layer": "ingest",
+   "label": "kite_trades.product",
+   "props": {
+    "role": "status_enum",
+    "table": "kite.kite_trades"
+   }
+  },
+  {
+   "id": "col:table:kite.kite_trades.quantity",
+   "kind": "Column",
+   "name": "quantity",
+   "layer": "ingest",
+   "label": "kite_trades.quantity",
+   "props": {
+    "role": "quantity",
+    "table": "kite.kite_trades"
+   }
+  },
+  {
+   "id": "col:table:kite.kite_trades.snapshot_date",
+   "kind": "Column",
+   "name": "snapshot_date",
+   "layer": "ingest",
+   "label": "kite_trades.snapshot_date",
+   "props": {
+    "role": "reference_date",
+    "table": "kite.kite_trades"
+   }
+  },
+  {
+   "id": "col:table:kite.kite_trades.trade_id",
+   "kind": "Column",
+   "name": "trade_id",
+   "layer": "ingest",
+   "label": "kite_trades.trade_id",
+   "props": {
+    "role": "natural_key",
+    "table": "kite.kite_trades"
+   }
+  },
+  {
+   "id": "col:table:kite.kite_trades.tradingsymbol",
+   "kind": "Column",
+   "name": "tradingsymbol",
+   "layer": "ingest",
+   "label": "kite_trades.tradingsymbol",
+   "props": {
+    "role": "foreign_key",
+    "table": "kite.kite_trades"
+   }
+  },
+  {
+   "id": "col:table:kite.kite_trades.transaction_type",
+   "kind": "Column",
+   "name": "transaction_type",
+   "layer": "ingest",
+   "label": "kite_trades.transaction_type",
+   "props": {
+    "role": "status_enum",
+    "table": "kite.kite_trades"
    }
   },
   {
@@ -5746,6 +6373,19 @@
    }
   },
   {
+   "id": "concept:BrokerOrder",
+   "kind": "Concept",
+   "name": "BrokerOrder",
+   "layer": "ontology",
+   "label": "BrokerOrder",
+   "props": {
+    "description": "One equity or F&O order in the account, as last seen after the close (status, type, product, quantities, prices). Placed by the account holder in Kite, never by the desk.",
+    "identity": "order_key",
+    "parent": "Order",
+    "tier": "group"
+   }
+  },
+  {
    "id": "concept:CompanyFundamentals",
    "kind": "Concept",
    "name": "CompanyFundamentals",
@@ -5974,6 +6614,18 @@
    }
   },
   {
+   "id": "concept:Order",
+   "kind": "Concept",
+   "name": "Order",
+   "layer": "ontology",
+   "label": "Order",
+   "props": {
+    "description": "A one-off purchase commitment.",
+    "parent": "Agreement",
+    "tier": "platform"
+   }
+  },
+  {
    "id": "concept:Organization",
    "kind": "Concept",
    "name": "Organization",
@@ -6069,6 +6721,19 @@
    "props": {
     "description": "One revision of a strategy as the research loop judged it: development, selection-bias and hold-out statistics, and its outcome (validated, retired or in progress). A new idea is a new revision; a revision sees its hold-out once.",
     "identity": "strategy_revision_id",
+    "tier": "group"
+   }
+  },
+  {
+   "id": "concept:Trade",
+   "kind": "Concept",
+   "name": "Trade",
+   "layer": "ontology",
+   "label": "Trade",
+   "props": {
+    "description": "One fill of one order, with its quantity and price. A fill's value adds across fills; its price never does.",
+    "identity": "trade_key",
+    "parent": "Event",
     "tier": "group"
    }
   },
@@ -8104,6 +8769,22 @@
    }
   },
   {
+   "id": "model:stg_kite__orders",
+   "kind": "Model",
+   "name": "stg_kite__orders",
+   "layer": "staging",
+   "label": "stg_kite__orders",
+   "props": {
+    "description": "Orders as last seen, one row per account and order.",
+    "materialized": "view",
+    "ontology_class": "BrokerOrder",
+    "path": "models/staging/kite/stg_kite__orders.sql",
+    "tags": [
+     "portfolio"
+    ]
+   }
+  },
+  {
    "id": "model:stg_kite__positions",
    "kind": "Model",
    "name": "stg_kite__positions",
@@ -8130,6 +8811,22 @@
     "materialized": "view",
     "ontology_class": "BrokerAccount",
     "path": "models/staging/kite/stg_kite__profile.sql",
+    "tags": [
+     "portfolio"
+    ]
+   }
+  },
+  {
+   "id": "model:stg_kite__trades",
+   "kind": "Model",
+   "name": "stg_kite__trades",
+   "layer": "staging",
+   "label": "stg_kite__trades",
+   "props": {
+    "description": "Fills, one row per account, exchange and trade.",
+    "materialized": "view",
+    "ontology_class": "Trade",
+    "path": "models/staging/kite/stg_kite__trades.sql",
     "tags": [
      "portfolio"
     ]
@@ -8533,6 +9230,138 @@
    "name": "user_type",
    "layer": "ontology",
    "label": "BrokerAccount.user_type",
+   "props": {
+    "datatype": "string",
+    "required": false,
+    "role": "status_enum"
+   }
+  },
+  {
+   "id": "property:BrokerOrder.account_ref",
+   "kind": "Property",
+   "name": "account_ref",
+   "layer": "ontology",
+   "label": "BrokerOrder.account_ref",
+   "props": {
+    "datatype": "string",
+    "required": true,
+    "role": "foreign_key"
+   }
+  },
+  {
+   "id": "property:BrokerOrder.average_price",
+   "kind": "Property",
+   "name": "average_price",
+   "layer": "ontology",
+   "label": "BrokerOrder.average_price",
+   "props": {
+    "datatype": "decimal",
+    "required": false,
+    "role": "unit_price"
+   }
+  },
+  {
+   "id": "property:BrokerOrder.filled_quantity",
+   "kind": "Property",
+   "name": "filled_quantity",
+   "layer": "ontology",
+   "label": "BrokerOrder.filled_quantity",
+   "props": {
+    "datatype": "integer",
+    "required": false,
+    "role": "quantity"
+   }
+  },
+  {
+   "id": "property:BrokerOrder.order_id",
+   "kind": "Property",
+   "name": "order_id",
+   "layer": "ontology",
+   "label": "BrokerOrder.order_id",
+   "props": {
+    "datatype": "string",
+    "required": true,
+    "role": "natural_key"
+   }
+  },
+  {
+   "id": "property:BrokerOrder.order_key",
+   "kind": "Property",
+   "name": "order_key",
+   "layer": "ontology",
+   "label": "BrokerOrder.order_key",
+   "props": {
+    "datatype": "string",
+    "required": true,
+    "role": "surrogate_key"
+   }
+  },
+  {
+   "id": "property:BrokerOrder.order_timestamp",
+   "kind": "Property",
+   "name": "order_timestamp",
+   "layer": "ontology",
+   "label": "BrokerOrder.order_timestamp",
+   "props": {
+    "datatype": "timestamp",
+    "required": false,
+    "role": "event_time"
+   }
+  },
+  {
+   "id": "property:BrokerOrder.price",
+   "kind": "Property",
+   "name": "price",
+   "layer": "ontology",
+   "label": "BrokerOrder.price",
+   "props": {
+    "datatype": "decimal",
+    "required": false,
+    "role": "unit_price"
+   }
+  },
+  {
+   "id": "property:BrokerOrder.quantity",
+   "kind": "Property",
+   "name": "quantity",
+   "layer": "ontology",
+   "label": "BrokerOrder.quantity",
+   "props": {
+    "datatype": "integer",
+    "required": false,
+    "role": "quantity"
+   }
+  },
+  {
+   "id": "property:BrokerOrder.status",
+   "kind": "Property",
+   "name": "status",
+   "layer": "ontology",
+   "label": "BrokerOrder.status",
+   "props": {
+    "datatype": "string",
+    "required": false,
+    "role": "status_enum"
+   }
+  },
+  {
+   "id": "property:BrokerOrder.tradingsymbol",
+   "kind": "Property",
+   "name": "tradingsymbol",
+   "layer": "ontology",
+   "label": "BrokerOrder.tradingsymbol",
+   "props": {
+    "datatype": "string",
+    "required": true,
+    "role": "foreign_key"
+   }
+  },
+  {
+   "id": "property:BrokerOrder.transaction_type",
+   "kind": "Property",
+   "name": "transaction_type",
+   "layer": "ontology",
+   "label": "BrokerOrder.transaction_type",
    "props": {
     "datatype": "string",
     "required": false,
@@ -9980,6 +10809,114 @@
    }
   },
   {
+   "id": "property:Trade.account_ref",
+   "kind": "Property",
+   "name": "account_ref",
+   "layer": "ontology",
+   "label": "Trade.account_ref",
+   "props": {
+    "datatype": "string",
+    "required": true,
+    "role": "foreign_key"
+   }
+  },
+  {
+   "id": "property:Trade.average_price",
+   "kind": "Property",
+   "name": "average_price",
+   "layer": "ontology",
+   "label": "Trade.average_price",
+   "props": {
+    "datatype": "decimal",
+    "required": false,
+    "role": "unit_price"
+   }
+  },
+  {
+   "id": "property:Trade.fill_timestamp",
+   "kind": "Property",
+   "name": "fill_timestamp",
+   "layer": "ontology",
+   "label": "Trade.fill_timestamp",
+   "props": {
+    "datatype": "timestamp",
+    "required": false,
+    "role": "event_time"
+   }
+  },
+  {
+   "id": "property:Trade.order_id",
+   "kind": "Property",
+   "name": "order_id",
+   "layer": "ontology",
+   "label": "Trade.order_id",
+   "props": {
+    "datatype": "string",
+    "required": true,
+    "role": "foreign_key"
+   }
+  },
+  {
+   "id": "property:Trade.quantity",
+   "kind": "Property",
+   "name": "quantity",
+   "layer": "ontology",
+   "label": "Trade.quantity",
+   "props": {
+    "datatype": "integer",
+    "required": false,
+    "role": "quantity"
+   }
+  },
+  {
+   "id": "property:Trade.trade_id",
+   "kind": "Property",
+   "name": "trade_id",
+   "layer": "ontology",
+   "label": "Trade.trade_id",
+   "props": {
+    "datatype": "string",
+    "required": true,
+    "role": "natural_key"
+   }
+  },
+  {
+   "id": "property:Trade.trade_key",
+   "kind": "Property",
+   "name": "trade_key",
+   "layer": "ontology",
+   "label": "Trade.trade_key",
+   "props": {
+    "datatype": "string",
+    "required": true,
+    "role": "surrogate_key"
+   }
+  },
+  {
+   "id": "property:Trade.tradingsymbol",
+   "kind": "Property",
+   "name": "tradingsymbol",
+   "layer": "ontology",
+   "label": "Trade.tradingsymbol",
+   "props": {
+    "datatype": "string",
+    "required": true,
+    "role": "foreign_key"
+   }
+  },
+  {
+   "id": "property:Trade.transaction_type",
+   "kind": "Property",
+   "name": "transaction_type",
+   "layer": "ontology",
+   "label": "Trade.transaction_type",
+   "props": {
+    "datatype": "string",
+    "required": false,
+    "role": "status_enum"
+   }
+  },
+  {
    "id": "property:TradingSession.days_since_prior_session",
    "kind": "Property",
    "name": "days_since_prior_session",
@@ -10121,6 +11058,42 @@
     "cardinality": "MANY_TO_ONE",
     "description": "Every ledger trial belongs to one revision; the revision's outcome is read from its trials.",
     "inverse": "is tested by"
+   }
+  },
+  {
+   "id": "relation:broker_order_in_broker_account",
+   "kind": "Relation",
+   "name": "broker_order_in_broker_account",
+   "layer": "ontology",
+   "label": "is placed in",
+   "props": {
+    "cardinality": "MANY_TO_ONE",
+    "description": "Every order belongs to one account.",
+    "inverse": "has order"
+   }
+  },
+  {
+   "id": "relation:broker_order_of_instrument",
+   "kind": "Relation",
+   "name": "broker_order_of_instrument",
+   "layer": "ontology",
+   "label": "is an order for",
+   "props": {
+    "cardinality": "MANY_TO_ONE",
+    "description": "Optional, as for Holding - only orders inside the desk's universe resolve to an Instrument.",
+    "inverse": "is ordered as"
+   }
+  },
+  {
+   "id": "relation:broker_order_on_exchange",
+   "kind": "Relation",
+   "name": "broker_order_on_exchange",
+   "layer": "ontology",
+   "label": "is sent to",
+   "props": {
+    "cardinality": "MANY_TO_ONE",
+    "description": "The exchange (or segment, such as NFO) the order goes to.",
+    "inverse": "receives"
    }
   },
   {
@@ -10460,6 +11433,54 @@
    }
   },
   {
+   "id": "relation:trade_fills_broker_order",
+   "kind": "Relation",
+   "name": "trade_fills_broker_order",
+   "layer": "ontology",
+   "label": "fills",
+   "props": {
+    "cardinality": "MANY_TO_ONE",
+    "description": "A fill belongs to one order; an order can have several fills.",
+    "inverse": "is filled by"
+   }
+  },
+  {
+   "id": "relation:trade_in_broker_account",
+   "kind": "Relation",
+   "name": "trade_in_broker_account",
+   "layer": "ontology",
+   "label": "is filled in",
+   "props": {
+    "cardinality": "MANY_TO_ONE",
+    "description": "Every fill belongs to one account.",
+    "inverse": "has fill"
+   }
+  },
+  {
+   "id": "relation:trade_of_instrument",
+   "kind": "Relation",
+   "name": "trade_of_instrument",
+   "layer": "ontology",
+   "label": "is a fill of",
+   "props": {
+    "cardinality": "MANY_TO_ONE",
+    "description": "Optional, as for Holding.",
+    "inverse": "is traded as"
+   }
+  },
+  {
+   "id": "relation:trade_on_exchange",
+   "kind": "Relation",
+   "name": "trade_on_exchange",
+   "layer": "ontology",
+   "label": "is filled on",
+   "props": {
+    "cardinality": "MANY_TO_ONE",
+    "description": "The exchange the fill happened on.",
+    "inverse": "fills"
+   }
+  },
+  {
    "id": "source:kite",
    "kind": "Source",
    "name": "kite",
@@ -10726,6 +11747,20 @@
    }
   },
   {
+   "id": "table:kite.kite_orders",
+   "kind": "Table",
+   "name": "kite_orders",
+   "layer": "ingest",
+   "label": "kite.kite_orders",
+   "props": {
+    "concept": "BrokerOrder",
+    "dbt_unique_id": "source.trading_india.kite.kite_orders",
+    "description": "Equity and F&O orders of the day (GET /orders), as Kite reports them after the close: status, type, product, quantities and prices. placed_by, the client ID, is dropped. Read only: the desk never places, changes or cancels an order.",
+    "dlt_source": "kite",
+    "grain": "one order per account, as last seen"
+   }
+  },
+  {
    "id": "table:kite.kite_positions",
    "kind": "Table",
    "name": "kite_positions",
@@ -10751,6 +11786,20 @@
     "description": "The account's entitlements from Kite (portfolio mode=profile). Client ID, name, email and avatar are dropped before landing (ADR-0010). profile_id (snapshot date and account_ref) is the row's key; account_ref names the account, as in every Kite resource.",
     "dlt_source": "kite",
     "grain": "one account per snapshot date"
+   }
+  },
+  {
+   "id": "table:kite.kite_trades",
+   "kind": "Table",
+   "name": "kite_trades",
+   "layer": "ingest",
+   "label": "kite.kite_trades",
+   "props": {
+    "concept": "Trade",
+    "dbt_unique_id": "source.trading_india.kite.kite_trades",
+    "description": "Fills of the day's orders (GET /trades): quantity and price per fill.",
+    "dlt_source": "kite",
+    "grain": "one fill per account"
    }
   },
   {
@@ -11574,6 +12623,17 @@
    }
   },
   {
+   "id": "test:not_null_stg_kite__orders_order_key",
+   "kind": "Test",
+   "name": "not_null_stg_kite__orders_order_key",
+   "layer": "test",
+   "label": "not_null_stg_kite__orders_order_key",
+   "props": {
+    "column": "order_key",
+    "test": "not_null"
+   }
+  },
+  {
    "id": "test:not_null_stg_kite__positions_position_id",
    "kind": "Test",
    "name": "not_null_stg_kite__positions_position_id",
@@ -11592,6 +12652,17 @@
    "label": "not_null_stg_kite__profile_profile_id",
    "props": {
     "column": "profile_id",
+    "test": "not_null"
+   }
+  },
+  {
+   "id": "test:not_null_stg_kite__trades_trade_key",
+   "kind": "Test",
+   "name": "not_null_stg_kite__trades_trade_key",
+   "layer": "test",
+   "label": "not_null_stg_kite__trades_trade_key",
+   "props": {
+    "column": "trade_key",
     "test": "not_null"
    }
   },
@@ -12245,6 +13316,17 @@
    }
   },
   {
+   "id": "test:unique_stg_kite__orders_order_key",
+   "kind": "Test",
+   "name": "unique_stg_kite__orders_order_key",
+   "layer": "test",
+   "label": "unique_stg_kite__orders_order_key",
+   "props": {
+    "column": "order_key",
+    "test": "unique"
+   }
+  },
+  {
    "id": "test:unique_stg_kite__positions_position_id",
    "kind": "Test",
    "name": "unique_stg_kite__positions_position_id",
@@ -12263,6 +13345,17 @@
    "label": "unique_stg_kite__profile_profile_id",
    "props": {
     "column": "profile_id",
+    "test": "unique"
+   }
+  },
+  {
+   "id": "test:unique_stg_kite__trades_trade_key",
+   "kind": "Test",
+   "name": "unique_stg_kite__trades_trade_key",
+   "layer": "test",
+   "label": "unique_stg_kite__trades_trade_key",
+   "props": {
+    "column": "trade_key",
     "test": "unique"
    }
   },
@@ -12655,6 +13748,24 @@
    "props": {}
   },
   {
+   "src": "col:model:stg_kite__orders.account_ref",
+   "dst": "concept:BrokerAccount",
+   "kind": "links_to",
+   "props": {}
+  },
+  {
+   "src": "col:model:stg_kite__orders.exchange_code",
+   "dst": "concept:Exchange",
+   "kind": "links_to",
+   "props": {}
+  },
+  {
+   "src": "col:model:stg_kite__orders.tradingsymbol",
+   "dst": "concept:Instrument",
+   "kind": "links_to",
+   "props": {}
+  },
+  {
    "src": "col:model:stg_kite__positions.account_ref",
    "dst": "concept:BrokerAccount",
    "kind": "links_to",
@@ -12669,6 +13780,24 @@
   {
    "src": "col:model:stg_kite__profile.account_ref",
    "dst": "concept:BrokerAccount",
+   "kind": "links_to",
+   "props": {}
+  },
+  {
+   "src": "col:model:stg_kite__trades.account_ref",
+   "dst": "concept:BrokerAccount",
+   "kind": "links_to",
+   "props": {}
+  },
+  {
+   "src": "col:model:stg_kite__trades.order_key",
+   "dst": "concept:BrokerOrder",
+   "kind": "links_to",
+   "props": {}
+  },
+  {
+   "src": "col:model:stg_kite__trades.tradingsymbol",
+   "dst": "concept:Instrument",
    "kind": "links_to",
    "props": {}
   },
@@ -12781,6 +13910,24 @@
    "props": {}
   },
   {
+   "src": "col:table:kite.kite_orders.account_ref",
+   "dst": "concept:BrokerAccount",
+   "kind": "links_to",
+   "props": {}
+  },
+  {
+   "src": "col:table:kite.kite_orders.exchange",
+   "dst": "concept:Exchange",
+   "kind": "links_to",
+   "props": {}
+  },
+  {
+   "src": "col:table:kite.kite_orders.tradingsymbol",
+   "dst": "concept:Instrument",
+   "kind": "links_to",
+   "props": {}
+  },
+  {
    "src": "col:table:kite.kite_positions.account_ref",
    "dst": "concept:BrokerAccount",
    "kind": "links_to",
@@ -12794,6 +13941,30 @@
   },
   {
    "src": "col:table:kite.kite_positions.tradingsymbol",
+   "dst": "concept:Instrument",
+   "kind": "links_to",
+   "props": {}
+  },
+  {
+   "src": "col:table:kite.kite_trades.account_ref",
+   "dst": "concept:BrokerAccount",
+   "kind": "links_to",
+   "props": {}
+  },
+  {
+   "src": "col:table:kite.kite_trades.exchange",
+   "dst": "concept:Exchange",
+   "kind": "links_to",
+   "props": {}
+  },
+  {
+   "src": "col:table:kite.kite_trades.order_id",
+   "dst": "concept:BrokerOrder",
+   "kind": "links_to",
+   "props": {}
+  },
+  {
+   "src": "col:table:kite.kite_trades.tradingsymbol",
    "dst": "concept:Instrument",
    "kind": "links_to",
    "props": {}
@@ -12998,6 +14169,12 @@
   },
   {
    "src": "concept:BrokerAccount",
+   "dst": "relation:broker_order_in_broker_account",
+   "kind": "range_of",
+   "props": {}
+  },
+  {
+   "src": "concept:BrokerAccount",
    "dst": "relation:funds_snapshot_of_broker_account",
    "kind": "range_of",
    "props": {}
@@ -13011,6 +14188,108 @@
   {
    "src": "concept:BrokerAccount",
    "dst": "relation:position_in_broker_account",
+   "kind": "range_of",
+   "props": {}
+  },
+  {
+   "src": "concept:BrokerAccount",
+   "dst": "relation:trade_in_broker_account",
+   "kind": "range_of",
+   "props": {}
+  },
+  {
+   "src": "concept:BrokerOrder",
+   "dst": "concept:Order",
+   "kind": "subclass_of",
+   "props": {}
+  },
+  {
+   "src": "concept:BrokerOrder",
+   "dst": "property:BrokerOrder.account_ref",
+   "kind": "has_property",
+   "props": {}
+  },
+  {
+   "src": "concept:BrokerOrder",
+   "dst": "property:BrokerOrder.average_price",
+   "kind": "has_property",
+   "props": {}
+  },
+  {
+   "src": "concept:BrokerOrder",
+   "dst": "property:BrokerOrder.filled_quantity",
+   "kind": "has_property",
+   "props": {}
+  },
+  {
+   "src": "concept:BrokerOrder",
+   "dst": "property:BrokerOrder.order_id",
+   "kind": "has_property",
+   "props": {}
+  },
+  {
+   "src": "concept:BrokerOrder",
+   "dst": "property:BrokerOrder.order_key",
+   "kind": "has_property",
+   "props": {}
+  },
+  {
+   "src": "concept:BrokerOrder",
+   "dst": "property:BrokerOrder.order_timestamp",
+   "kind": "has_property",
+   "props": {}
+  },
+  {
+   "src": "concept:BrokerOrder",
+   "dst": "property:BrokerOrder.price",
+   "kind": "has_property",
+   "props": {}
+  },
+  {
+   "src": "concept:BrokerOrder",
+   "dst": "property:BrokerOrder.quantity",
+   "kind": "has_property",
+   "props": {}
+  },
+  {
+   "src": "concept:BrokerOrder",
+   "dst": "property:BrokerOrder.status",
+   "kind": "has_property",
+   "props": {}
+  },
+  {
+   "src": "concept:BrokerOrder",
+   "dst": "property:BrokerOrder.tradingsymbol",
+   "kind": "has_property",
+   "props": {}
+  },
+  {
+   "src": "concept:BrokerOrder",
+   "dst": "property:BrokerOrder.transaction_type",
+   "kind": "has_property",
+   "props": {}
+  },
+  {
+   "src": "concept:BrokerOrder",
+   "dst": "relation:broker_order_in_broker_account",
+   "kind": "domain_of",
+   "props": {}
+  },
+  {
+   "src": "concept:BrokerOrder",
+   "dst": "relation:broker_order_of_instrument",
+   "kind": "domain_of",
+   "props": {}
+  },
+  {
+   "src": "concept:BrokerOrder",
+   "dst": "relation:broker_order_on_exchange",
+   "kind": "domain_of",
+   "props": {}
+  },
+  {
+   "src": "concept:BrokerOrder",
+   "dst": "relation:trade_fills_broker_order",
    "kind": "range_of",
    "props": {}
   },
@@ -13118,6 +14397,12 @@
   },
   {
    "src": "concept:Exchange",
+   "dst": "relation:broker_order_on_exchange",
+   "kind": "range_of",
+   "props": {}
+  },
+  {
+   "src": "concept:Exchange",
    "dst": "relation:holding_on_exchange",
    "kind": "range_of",
    "props": {}
@@ -13137,6 +14422,12 @@
   {
    "src": "concept:Exchange",
    "dst": "relation:price_bar_on_exchange",
+   "kind": "range_of",
+   "props": {}
+  },
+  {
+   "src": "concept:Exchange",
+   "dst": "relation:trade_on_exchange",
    "kind": "range_of",
    "props": {}
   },
@@ -13400,6 +14691,12 @@
   },
   {
    "src": "concept:Instrument",
+   "dst": "relation:broker_order_of_instrument",
+   "kind": "range_of",
+   "props": {}
+  },
+  {
+   "src": "concept:Instrument",
    "dst": "relation:company_fundamentals_of_instrument",
    "kind": "range_of",
    "props": {}
@@ -13461,6 +14758,12 @@
   {
    "src": "concept:Instrument",
    "dst": "relation:signal_for_instrument",
+   "kind": "range_of",
+   "props": {}
+  },
+  {
+   "src": "concept:Instrument",
+   "dst": "relation:trade_of_instrument",
    "kind": "range_of",
    "props": {}
   },
@@ -13831,6 +15134,12 @@
    "props": {}
   },
   {
+   "src": "concept:Order",
+   "dst": "concept:Agreement",
+   "kind": "subclass_of",
+   "props": {}
+  },
+  {
    "src": "concept:Position",
    "dst": "concept:Event",
    "kind": "subclass_of",
@@ -14163,6 +15472,90 @@
   {
    "src": "concept:StrategyRevision",
    "dst": "relation:strategy_revision_of_strategy",
+   "kind": "domain_of",
+   "props": {}
+  },
+  {
+   "src": "concept:Trade",
+   "dst": "concept:Event",
+   "kind": "subclass_of",
+   "props": {}
+  },
+  {
+   "src": "concept:Trade",
+   "dst": "property:Trade.account_ref",
+   "kind": "has_property",
+   "props": {}
+  },
+  {
+   "src": "concept:Trade",
+   "dst": "property:Trade.average_price",
+   "kind": "has_property",
+   "props": {}
+  },
+  {
+   "src": "concept:Trade",
+   "dst": "property:Trade.fill_timestamp",
+   "kind": "has_property",
+   "props": {}
+  },
+  {
+   "src": "concept:Trade",
+   "dst": "property:Trade.order_id",
+   "kind": "has_property",
+   "props": {}
+  },
+  {
+   "src": "concept:Trade",
+   "dst": "property:Trade.quantity",
+   "kind": "has_property",
+   "props": {}
+  },
+  {
+   "src": "concept:Trade",
+   "dst": "property:Trade.trade_id",
+   "kind": "has_property",
+   "props": {}
+  },
+  {
+   "src": "concept:Trade",
+   "dst": "property:Trade.trade_key",
+   "kind": "has_property",
+   "props": {}
+  },
+  {
+   "src": "concept:Trade",
+   "dst": "property:Trade.tradingsymbol",
+   "kind": "has_property",
+   "props": {}
+  },
+  {
+   "src": "concept:Trade",
+   "dst": "property:Trade.transaction_type",
+   "kind": "has_property",
+   "props": {}
+  },
+  {
+   "src": "concept:Trade",
+   "dst": "relation:trade_fills_broker_order",
+   "kind": "domain_of",
+   "props": {}
+  },
+  {
+   "src": "concept:Trade",
+   "dst": "relation:trade_in_broker_account",
+   "kind": "domain_of",
+   "props": {}
+  },
+  {
+   "src": "concept:Trade",
+   "dst": "relation:trade_of_instrument",
+   "kind": "domain_of",
+   "props": {}
+  },
+  {
+   "src": "concept:Trade",
+   "dst": "relation:trade_on_exchange",
    "kind": "domain_of",
    "props": {}
   },
@@ -18067,6 +19460,96 @@
    "props": {}
   },
   {
+   "src": "model:stg_kite__orders",
+   "dst": "col:model:stg_kite__orders.account_ref",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "model:stg_kite__orders",
+   "dst": "col:model:stg_kite__orders.average_price",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "model:stg_kite__orders",
+   "dst": "col:model:stg_kite__orders.exchange_code",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "model:stg_kite__orders",
+   "dst": "col:model:stg_kite__orders.filled_quantity",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "model:stg_kite__orders",
+   "dst": "col:model:stg_kite__orders.order_id",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "model:stg_kite__orders",
+   "dst": "col:model:stg_kite__orders.order_key",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "model:stg_kite__orders",
+   "dst": "col:model:stg_kite__orders.order_timestamp",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "model:stg_kite__orders",
+   "dst": "col:model:stg_kite__orders.price",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "model:stg_kite__orders",
+   "dst": "col:model:stg_kite__orders.quantity",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "model:stg_kite__orders",
+   "dst": "col:model:stg_kite__orders.status",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "model:stg_kite__orders",
+   "dst": "col:model:stg_kite__orders.tradingsymbol",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "model:stg_kite__orders",
+   "dst": "col:model:stg_kite__orders.transaction_type",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "model:stg_kite__orders",
+   "dst": "concept:BrokerOrder",
+   "kind": "realises",
+   "props": {}
+  },
+  {
+   "src": "model:stg_kite__orders",
+   "dst": "test:not_null_stg_kite__orders_order_key",
+   "kind": "tested_by",
+   "props": {}
+  },
+  {
+   "src": "model:stg_kite__orders",
+   "dst": "test:unique_stg_kite__orders_order_key",
+   "kind": "tested_by",
+   "props": {}
+  },
+  {
    "src": "model:stg_kite__positions",
    "dst": "col:model:stg_kite__positions.account_ref",
    "kind": "has_column",
@@ -18177,6 +19660,78 @@
   {
    "src": "model:stg_kite__profile",
    "dst": "test:unique_stg_kite__profile_profile_id",
+   "kind": "tested_by",
+   "props": {}
+  },
+  {
+   "src": "model:stg_kite__trades",
+   "dst": "col:model:stg_kite__trades.account_ref",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "model:stg_kite__trades",
+   "dst": "col:model:stg_kite__trades.average_price",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "model:stg_kite__trades",
+   "dst": "col:model:stg_kite__trades.fill_timestamp",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "model:stg_kite__trades",
+   "dst": "col:model:stg_kite__trades.order_key",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "model:stg_kite__trades",
+   "dst": "col:model:stg_kite__trades.quantity",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "model:stg_kite__trades",
+   "dst": "col:model:stg_kite__trades.trade_id",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "model:stg_kite__trades",
+   "dst": "col:model:stg_kite__trades.trade_key",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "model:stg_kite__trades",
+   "dst": "col:model:stg_kite__trades.tradingsymbol",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "model:stg_kite__trades",
+   "dst": "col:model:stg_kite__trades.transaction_type",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "model:stg_kite__trades",
+   "dst": "concept:Trade",
+   "kind": "realises",
+   "props": {}
+  },
+  {
+   "src": "model:stg_kite__trades",
+   "dst": "test:not_null_stg_kite__trades_trade_key",
+   "kind": "tested_by",
+   "props": {}
+  },
+  {
+   "src": "model:stg_kite__trades",
+   "dst": "test:unique_stg_kite__trades_trade_key",
    "kind": "tested_by",
    "props": {}
   },
@@ -19376,6 +20931,12 @@
   },
   {
    "src": "project:trading-india",
+   "dst": "model:stg_kite__orders",
+   "kind": "contains",
+   "props": {}
+  },
+  {
+   "src": "project:trading-india",
    "dst": "model:stg_kite__positions",
    "kind": "contains",
    "props": {}
@@ -19383,6 +20944,12 @@
   {
    "src": "project:trading-india",
    "dst": "model:stg_kite__profile",
+   "kind": "contains",
+   "props": {}
+  },
+  {
+   "src": "project:trading-india",
+   "dst": "model:stg_kite__trades",
    "kind": "contains",
    "props": {}
   },
@@ -19604,6 +21171,12 @@
   },
   {
    "src": "source:kite",
+   "dst": "table:kite.kite_orders",
+   "kind": "contains",
+   "props": {}
+  },
+  {
+   "src": "source:kite",
    "dst": "table:kite.kite_positions",
    "kind": "contains",
    "props": {}
@@ -19611,6 +21184,12 @@
   {
    "src": "source:kite",
    "dst": "table:kite.kite_profile",
+   "kind": "contains",
+   "props": {}
+  },
+  {
+   "src": "source:kite",
+   "dst": "table:kite.kite_trades",
    "kind": "contains",
    "props": {}
   },
@@ -20365,6 +21944,168 @@
    "props": {}
   },
   {
+   "src": "table:kite.kite_orders",
+   "dst": "col:table:kite.kite_orders.account_ref",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "table:kite.kite_orders",
+   "dst": "col:table:kite.kite_orders.average_price",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "table:kite.kite_orders",
+   "dst": "col:table:kite.kite_orders.cancelled_quantity",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "table:kite.kite_orders",
+   "dst": "col:table:kite.kite_orders.disclosed_quantity",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "table:kite.kite_orders",
+   "dst": "col:table:kite.kite_orders.exchange",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "table:kite.kite_orders",
+   "dst": "col:table:kite.kite_orders.exchange_order_id",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "table:kite.kite_orders",
+   "dst": "col:table:kite.kite_orders.exchange_timestamp",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "table:kite.kite_orders",
+   "dst": "col:table:kite.kite_orders.filled_quantity",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "table:kite.kite_orders",
+   "dst": "col:table:kite.kite_orders.order_id",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "table:kite.kite_orders",
+   "dst": "col:table:kite.kite_orders.order_timestamp",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "table:kite.kite_orders",
+   "dst": "col:table:kite.kite_orders.order_type",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "table:kite.kite_orders",
+   "dst": "col:table:kite.kite_orders.parent_order_id",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "table:kite.kite_orders",
+   "dst": "col:table:kite.kite_orders.pending_quantity",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "table:kite.kite_orders",
+   "dst": "col:table:kite.kite_orders.price",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "table:kite.kite_orders",
+   "dst": "col:table:kite.kite_orders.product",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "table:kite.kite_orders",
+   "dst": "col:table:kite.kite_orders.quantity",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "table:kite.kite_orders",
+   "dst": "col:table:kite.kite_orders.snapshot_date",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "table:kite.kite_orders",
+   "dst": "col:table:kite.kite_orders.status",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "table:kite.kite_orders",
+   "dst": "col:table:kite.kite_orders.status_message",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "table:kite.kite_orders",
+   "dst": "col:table:kite.kite_orders.tag",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "table:kite.kite_orders",
+   "dst": "col:table:kite.kite_orders.tradingsymbol",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "table:kite.kite_orders",
+   "dst": "col:table:kite.kite_orders.transaction_type",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "table:kite.kite_orders",
+   "dst": "col:table:kite.kite_orders.trigger_price",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "table:kite.kite_orders",
+   "dst": "col:table:kite.kite_orders.validity",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "table:kite.kite_orders",
+   "dst": "col:table:kite.kite_orders.variety",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "table:kite.kite_orders",
+   "dst": "concept:BrokerOrder",
+   "kind": "instantiates",
+   "props": {}
+  },
+  {
+   "src": "table:kite.kite_orders",
+   "dst": "model:stg_kite__orders",
+   "kind": "feeds",
+   "props": {}
+  },
+  {
    "src": "table:kite.kite_positions",
    "dst": "col:table:kite.kite_positions.account_ref",
    "kind": "has_column",
@@ -20547,6 +22288,84 @@
   {
    "src": "table:kite.kite_profile",
    "dst": "model:stg_kite__profile",
+   "kind": "feeds",
+   "props": {}
+  },
+  {
+   "src": "table:kite.kite_trades",
+   "dst": "col:table:kite.kite_trades.account_ref",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "table:kite.kite_trades",
+   "dst": "col:table:kite.kite_trades.average_price",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "table:kite.kite_trades",
+   "dst": "col:table:kite.kite_trades.exchange",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "table:kite.kite_trades",
+   "dst": "col:table:kite.kite_trades.fill_timestamp",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "table:kite.kite_trades",
+   "dst": "col:table:kite.kite_trades.order_id",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "table:kite.kite_trades",
+   "dst": "col:table:kite.kite_trades.product",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "table:kite.kite_trades",
+   "dst": "col:table:kite.kite_trades.quantity",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "table:kite.kite_trades",
+   "dst": "col:table:kite.kite_trades.snapshot_date",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "table:kite.kite_trades",
+   "dst": "col:table:kite.kite_trades.trade_id",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "table:kite.kite_trades",
+   "dst": "col:table:kite.kite_trades.tradingsymbol",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "table:kite.kite_trades",
+   "dst": "col:table:kite.kite_trades.transaction_type",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "table:kite.kite_trades",
+   "dst": "concept:Trade",
+   "kind": "instantiates",
+   "props": {}
+  },
+  {
+   "src": "table:kite.kite_trades",
+   "dst": "model:stg_kite__trades",
    "kind": "feeds",
    "props": {}
   },

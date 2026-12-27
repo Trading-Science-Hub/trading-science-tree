@@ -20,6 +20,7 @@ okf_x_identity: instrument_id
 
 # Relations
 
+* [broker_order_of_instrument](/relations/broker_order_of_instrument.md) — BrokerOrder is an order for Instrument
 * [company_fundamentals_of_instrument](/relations/company_fundamentals_of_instrument.md) — CompanyFundamentals values Instrument
 * [fundamental_metric_of_instrument](/relations/fundamental_metric_of_instrument.md) — FundamentalMetric reports on Instrument
 * [holding_of_instrument](/relations/holding_of_instrument.md) — Holding is a holding of Instrument
@@ -31,6 +32,7 @@ okf_x_identity: instrument_id
 * [position_of_instrument](/relations/position_of_instrument.md) — Position is a position in Instrument
 * [price_bar_of_instrument](/relations/price_bar_of_instrument.md) — PriceBar prices Instrument
 * [signal_for_instrument](/relations/signal_for_instrument.md) — Signal targets Instrument
+* [trade_of_instrument](/relations/trade_of_instrument.md) — Trade is a fill of Instrument
 
 # Lineage
 

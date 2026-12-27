@@ -41,12 +41,28 @@ ACCOUNT = {
                                {"tradingsymbol": "M&M", "exchange": "NSE", "instrument_token": 519937,
                                 "quantity": 2, "average_price": 2800.0, "last_price": 3000.0}]),
     "/portfolio/positions": ok({"net": [{"tradingsymbol": "INFY", "quantity": 1}], "day": []}),
-    "/orders": ok([{"order_id": "1", "status": "COMPLETE"}, {"order_id": "2", "status": "REJECTED"}]),
-    "/trades": ok([{"trade_id": "9", "order_id": "1"}]),
+    "/orders": ok([{"order_id": "1", "status": "COMPLETE", "placed_by": FAKE_ID, "tradingsymbol": "INFY",
+                    "exchange": "NSE", "transaction_type": "BUY", "order_type": "LIMIT", "product": "CNC",
+                    "quantity": 1, "filled_quantity": 1, "price": 1500.0, "average_price": 1499.5,
+                    "order_timestamp": "2026-12-24 10:01:02"},
+                   {"order_id": "2", "status": "REJECTED", "placed_by": FAKE_ID, "tradingsymbol": "M&M",
+                    "exchange": "NSE", "transaction_type": "SELL", "quantity": 2, "filled_quantity": 0}]),
+    "/trades": ok([{"trade_id": "9", "order_id": "1", "tradingsymbol": "INFY", "exchange": "NSE",
+                    "transaction_type": "BUY", "quantity": 1, "average_price": 1499.5,
+                    "fill_timestamp": "2026-12-24 10:01:03"}]),
     "/mf/holdings": ok([]),
-    "/mf/orders": ok([]),
-    "/mf/sips": ok([{"sip_id": "s1", "status": "ACTIVE"}]),
-    "/gtt/triggers": ok([]),
+    "/mf/orders": ok([{"order_id": "m1", "placed_by": FAKE_ID, "tradingsymbol": "INF000000001",
+                       "fund": "Example Index Fund", "status": "COMPLETE", "transaction_type": "BUY",
+                       "amount": 5000.0, "quantity": 50.123, "average_price": 99.75}]),
+    "/mf/sips": ok([{"sip_id": "s1", "status": "ACTIVE", "fund": "Example Index Fund",
+                     "frequency": "monthly", "instalment_amount": 5000.0, "instalments": -1,
+                     "completed_instalments": 7, "next_instalment": "2027-01-05"}]),
+    "/gtt/triggers": ok([{"id": 77, "user_id": FAKE_ID, "type": "single", "status": "active",
+                          "condition": {"exchange": "NSE", "tradingsymbol": "INFY", "trigger_values": [1300.0],
+                                        "last_price": 1500.0},
+                          "orders": [{"transaction_type": "SELL", "product": "CNC", "quantity": 4,
+                                      "price": 1290.0}],
+                          "created_at": "2026-12-01 09:00:00", "expires_at": "2027-12-01 09:00:00"}]),
 }
 CANDLES = ok({"candles": [["2026-12-23T00:00:00+0530", 1, 2, 0.5, 1.5, 100],
                           ["2026-12-24T00:00:00+0530", 1.5, 2, 1, 1.8, 120]]})
@@ -131,6 +147,23 @@ def test_the_kite_source_lands_a_pull_like_an_mcp_snapshot(tmp_path, monkeypatch
     ref = hashlib.sha256(f"fixed-salt:{FAKE_ID}".encode()).hexdigest()[:16]
     assert {h["account_ref"] for h in holdings} == {ref}, "KITE_ACCOUNT_SALT keeps the ref stable"
     assert not (tmp_path / ".account_salt").exists(), "no salt file where the env gives one"
+
+
+def test_orders_and_trades_land_without_the_client_id(tmp_path, monkeypatch):
+    monkeypatch.setenv("KITE_SNAPSHOT_DIR", str(tmp_path))
+    monkeypatch.setenv("KITE_ACCOUNT_SALT", "fixed-salt")
+    kc.pull(client(Fake()), root=tmp_path, day=DAY, history_days=30)
+    landed = {name: list(getattr(kite, name)()) for name in ("kite_orders", "kite_trades")}
+    assert [len(landed[n]) for n in landed] == [2, 1]
+    assert FAKE_ID not in json.dumps(landed, default=str), "placed_by never lands"
+    order = next(o for o in landed["kite_orders"] if o["order_id"] == "1")
+    assert order["status"] == "COMPLETE" and order["filled_quantity"] == 1.0 and order["price"] == 1500.0
+    assert landed["kite_trades"][0]["order_id"] == "1"
+    later = date(2026, 12, 26)
+    fake = Fake({**ACCOUNT, "/orders": ok([{"order_id": "1", "status": "COMPLETE"}]), "/trades": ok([])})
+    kc.pull(client(fake), root=tmp_path, day=later, history_days=30)
+    keys = [(o["account_ref"], o["order_id"]) for o in kite.kite_orders()]
+    assert len(keys) == 3 and len(set(keys)) == 2, "one key per order: the later snapshot replaces it"
 
 
 def test_a_dead_token_stops_the_pull_before_anything_is_saved(tmp_path):

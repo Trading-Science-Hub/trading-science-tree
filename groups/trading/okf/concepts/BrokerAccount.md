@@ -21,9 +21,11 @@ okf_x_identity: account_ref
 
 # Relations
 
+* [broker_order_in_broker_account](/relations/broker_order_in_broker_account.md) — BrokerOrder is placed in BrokerAccount
 * [funds_snapshot_of_broker_account](/relations/funds_snapshot_of_broker_account.md) — FundsSnapshot funds BrokerAccount
 * [holding_in_broker_account](/relations/holding_in_broker_account.md) — Holding is held in BrokerAccount
 * [position_in_broker_account](/relations/position_in_broker_account.md) — Position is open in BrokerAccount
+* [trade_in_broker_account](/relations/trade_in_broker_account.md) — Trade is filled in BrokerAccount
 
 # Lineage
 

@@ -10,6 +10,8 @@ okf_x_review: distribution
 
 # Used by
 
+* `BrokerOrder.average_price`
+* `BrokerOrder.price`
 * `CompanyFundamentals.eps`
 * `Holding.average_price`
 * `Holding.last_price`
@@ -17,3 +19,4 @@ okf_x_review: distribution
 * `MarketMover.last_price`
 * `PriceBar.adj_close`
 * `PriceBar.close`
+* `Trade.average_price`

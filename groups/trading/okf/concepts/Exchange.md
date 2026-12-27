@@ -19,10 +19,12 @@ okf_x_identity: exchange_code
 
 # Relations
 
+* [broker_order_on_exchange](/relations/broker_order_on_exchange.md) — BrokerOrder is sent to Exchange
 * [holding_on_exchange](/relations/holding_on_exchange.md) — Holding is quoted on Exchange
 * [instrument_listed_on_exchange](/relations/instrument_listed_on_exchange.md) — Instrument is listed on Exchange
 * [position_on_exchange](/relations/position_on_exchange.md) — Position is open on Exchange
 * [price_bar_on_exchange](/relations/price_bar_on_exchange.md) — PriceBar is quoted on Exchange
+* [trade_on_exchange](/relations/trade_on_exchange.md) — Trade is filled on Exchange
 
 # Lineage
 

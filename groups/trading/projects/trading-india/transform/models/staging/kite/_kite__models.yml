@@ -61,3 +61,32 @@ models:
       - {name: tradingsymbol, meta: {role: foreign_key, links_to: Instrument}}
       - {name: trade_date, meta: {role: event_time}}
       - {name: close_price, meta: {role: unit_price}}
+  - name: stg_kite__orders
+    description: Orders as last seen, one row per account and order.
+    meta: {ontology_class: BrokerOrder}
+    columns:
+      - {name: order_key, meta: {role: surrogate_key}, data_tests: [unique, not_null]}
+      - {name: order_id, meta: {role: natural_key}}
+      - {name: account_ref, meta: {role: foreign_key, links_to: BrokerAccount}}
+      - {name: order_timestamp, meta: {role: event_time}}
+      - {name: tradingsymbol, meta: {role: foreign_key, links_to: Instrument}}
+      - {name: exchange_code, meta: {role: foreign_key, links_to: Exchange}}
+      - {name: status, meta: {role: status_enum}}
+      - {name: transaction_type, meta: {role: status_enum}}
+      - {name: quantity, meta: {role: quantity}}
+      - {name: filled_quantity, meta: {role: quantity}}
+      - {name: price, meta: {role: unit_price}}
+      - {name: average_price, meta: {role: unit_price}}
+  - name: stg_kite__trades
+    description: Fills, one row per account, exchange and trade.
+    meta: {ontology_class: Trade}
+    columns:
+      - {name: trade_key, meta: {role: surrogate_key}, data_tests: [unique, not_null]}
+      - {name: trade_id, meta: {role: natural_key}}
+      - {name: order_key, meta: {role: foreign_key, links_to: BrokerOrder}}
+      - {name: account_ref, meta: {role: foreign_key, links_to: BrokerAccount}}
+      - {name: fill_timestamp, meta: {role: event_time}}
+      - {name: tradingsymbol, meta: {role: foreign_key, links_to: Instrument}}
+      - {name: transaction_type, meta: {role: status_enum}}
+      - {name: quantity, meta: {role: quantity}}
+      - {name: average_price, meta: {role: unit_price}}

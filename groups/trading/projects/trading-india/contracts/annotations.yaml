@@ -179,6 +179,46 @@ resources:
   description: Coin mutual fund holdings (mutual_funds mode=holdings). Units are fractional.
   grain: one mutual fund holding per account per snapshot date
   currency: INR
+- resource: kite_orders
+  concept: BrokerOrder
+  source: kite
+  roles:
+    order_id: natural_key
+    account_ref: foreign_key
+    snapshot_date: reference_date
+    order_timestamp: event_time
+    exchange_timestamp: event_time
+    exchange_order_id: free_text
+    parent_order_id: free_text
+    status: status_enum
+    status_message: free_text
+    variety: status_enum
+    tradingsymbol: foreign_key
+    exchange: foreign_key
+    transaction_type: status_enum
+    order_type: status_enum
+    product: status_enum
+    validity: status_enum
+    tag: free_text
+    quantity: quantity
+    price: unit_price
+    trigger_price: unit_price
+    average_price: unit_price
+    filled_quantity: quantity
+    pending_quantity: quantity
+    cancelled_quantity: quantity
+    disclosed_quantity: quantity
+  rename: {}
+  links:
+    account_ref: BrokerAccount
+    tradingsymbol: Instrument
+    exchange: Exchange
+  description: 'Equity and F&O orders of the day (GET /orders), as Kite reports them
+    after the close: status, type, product, quantities and prices. placed_by, the
+    client ID, is dropped. Read only: the desk never places, changes or cancels an
+    order.'
+  grain: one order per account, as last seen
+  currency: INR
 - resource: kite_positions
   concept: Position
   source: kite
@@ -230,6 +270,30 @@ resources:
     date and account_ref) is the row's key; account_ref names the account, as in every
     Kite resource.
   grain: one account per snapshot date
+- resource: kite_trades
+  concept: Trade
+  source: kite
+  roles:
+    trade_id: natural_key
+    account_ref: foreign_key
+    order_id: foreign_key
+    snapshot_date: reference_date
+    fill_timestamp: event_time
+    tradingsymbol: foreign_key
+    exchange: foreign_key
+    transaction_type: status_enum
+    product: status_enum
+    quantity: quantity
+    average_price: unit_price
+  rename: {}
+  links:
+    account_ref: BrokerAccount
+    order_id: BrokerOrder
+    tradingsymbol: Instrument
+    exchange: Exchange
+  description: 'Fills of the day''s orders (GET /trades): quantity and price per fill.'
+  grain: one fill per account
+  currency: INR
 - resource: market_regimes
   concept: MarketRegime
   source: research_ledger
