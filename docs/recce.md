@@ -15,6 +15,7 @@ uv sync --extra recce                          # Recce 1.x, in this workspace on
 git commit ...                                 # the review builds commits, not the working tree
 uv run tst recce review --base origin/main     # ~2 minutes at the CI's universe of 8
 uv run tst recce serve                         # the same review in Recce's UI, on 127.0.0.1:8000
+uv run tst recce base --ref main --out .recce/base   # optional: build a base once, for --base-from
 ```
 
 `tst recce review` prints one line per check and exits with:
@@ -30,6 +31,7 @@ A check that finds a difference is a finding, not a failure.
 | `--base` | `origin/main` | the branch the change goes into; the base side is its merge-base with `--head` |
 | `--head` | `HEAD` | the commit to review |
 | `--out` | `.recce/` | the review directory (gitignored) |
+| `--base-from DIR` | off | a prepared base (`tst recce base`), reused when its commit is the merge-base |
 | `--comment FILE` | off | also write the pull-request comment |
 | `--pr-url`, `--base-branch`, `--head-branch`, `--run-url` | empty | metadata Recce and the comment show |
 | `--keep-worktrees` | off | leave the two build worktrees in place, to debug a build |
@@ -41,7 +43,8 @@ queries in the UI run against both sides.
 ## How the two sides are built
 
 1. The base is the merge-base of `--base` and `--head`, so a review shows the change alone,
-   not whatever else landed on the base branch since.
+   not whatever else landed on the base branch since. When the base branch has moved past
+   it, the comment says by how many commits (Recce's branch-sync check).
 2. Each side is checked out into its own throwaway git worktree.
 3. Each side runs `tst run --stages ingest transform land research --no-ml`, then
    `dbt docs generate`, which writes the catalog that carries the column types. The
@@ -62,8 +65,16 @@ queries in the UI run against both sides.
 7. The worktrees are removed. The review directory keeps the two warehouses and the files
    in the next section.
 
+`tst recce base --ref <commit>` runs steps 2–4 for one commit and keeps the base warehouse,
+its manifest and catalog, and `base.json` naming the commit. `tst recce review --base-from
+<dir>` uses it instead of building the base, but only when that commit is the merge-base.
+
 Synthetic data is deterministic, so the same commit always builds the same rows. Any
-difference between the sides is the change's.
+difference between the sides is the change's. The rows are also laid out alike: dlt's merge
+into its final tables doesn't keep row order, so `fct_daily_bars`, the mart the profile
+check reads, is stored in key order, and the `recce` target runs DuckDB on one thread. Without
+both, a float average differs in its last digits and the profile check reports a mismatch
+on every review.
 
 ## What Recce runs
 
@@ -77,8 +88,17 @@ Every step is a Recce OSS command, and every one is in the build log:
 | the preset checks | `recce run --output --summary` | `recce_state.json`, `recce_summary.md` |
 | the review UI | `recce server --review` | `tst recce serve` |
 
-`review.json` is this repository's verdict on the state file: each check's status and,
-for row counts and value diffs, whether it moved.
+`review.json` is this repository's verdict on the state file. It records:
+
+- each check's status;
+- whether the check moved: Recce's summary lists it under "Data Mismatch Detected", or a row
+  count or value diff differs;
+- where the base came from;
+- how far the base branch has moved;
+- whether any dbt model changed.
+
+When none changed, Recce calls the `state:modified` schema checks incomplete, because they
+have nothing to compare. The comment says so.
 
 ## The preset checks
 
@@ -122,10 +142,18 @@ have no snapshots (rule 7).
 
 ## In CI
 
-The `recce-review` workflow runs the same command on a pull request that touches the
-project's code, models, config, research records or dependencies. It reviews the PR's head
-commit against its own parent branch, so in a stack each PR is diffed against the PR below
-it. Then it:
+The `recce-review` workflow has two jobs, the shape of Recce's CI and CD guides.
+
+**`base`** runs on main: on every push that touches the watched paths, nightly at 02:00 UTC,
+and by hand. It runs `tst recce base --ref HEAD`, reports `recce check-base` in the job
+summary, and keeps the result as the `recce-base` artifact for 7 days.
+
+**`review`** runs `tst recce review` on a pull request that touches the project's code,
+models, config, research records or dependencies. It reviews the PR's head commit against
+its own parent branch, so in a stack each PR is diffed against the PR below it.
+
+Before any of the PR's code runs, it looks for main's last `recce-base` built from the PR's
+merge-base. It reuses that base if it finds one, and otherwise builds it. Then it:
 
 - writes the comment into the job summary;
 - uploads the `recce-review` artifact, kept for 14 days: the state file, the summary,
@@ -135,7 +163,35 @@ it. Then it:
   still has the comment.
 
 The workflow reads no secret, and its checkout keeps no token, because the builds run the
-PR's code. `toolkit/tests/test_recce_workflow.py` holds it to that.
+PR's code. The one step that uses the job's token, to find and download main's base, runs
+before anything from the PR does. `toolkit/tests/test_recce_workflow.py` holds it to all
+of that.
+
+## Recce's CI/CD guides, item by item
+
+Recce's guides ([Setup CI](https://docs.reccehq.com/setup-guides/setup-ci/),
+[Setup CD](https://docs.reccehq.com/setup-guides/setup-cd/),
+[environment best practices](https://docs.reccehq.com/setup-guides/environment-best-practices/))
+are written for Recce Cloud. Here is each item and what this repository does in its place,
+in open source:
+
+| the guides | here |
+|---|---|
+| PR workflow: build the PR, `dbt docs generate`, `contents: read` + `pull-requests: write`, `concurrency` with cancel | `review` job: both sides built, docs generated, the same permissions plus `actions: read`, cancel per PR |
+| `recce-cloud upload` of the PR's artifacts | the `recce-review` artifact, and the state file through `tst recce serve --state` |
+| CD on push to main, a daily `0 2 * * *` refresh, `workflow_dispatch` | `base` job, the same three triggers |
+| `recce-cloud upload --type prod` | the `recce-base` artifact, which a review reuses when it is the merge-base |
+| base artefacts in GitHub Actions artifacts | yes, both of them |
+| a schema per PR | a DuckDB file per side, attached under its own catalog name |
+| `state_modified_compare_more_unrendered_values: true` | set in `transform/dbt_project.yml` |
+| branch-sync check (`git rev-list --left-only --count`) | the comment says how many commits the base branch has moved; the diff stays against the merge-base |
+| preset checks in `recce.yml`, `recce run`, `recce summary` | 15 checks of every type; `recce run --output --summary` |
+| `recce server --review <state file>` | `tst recce serve` |
+| `recce debug` | in every review's build log |
+| fresh base artefacts | `recce check-base` before every review, and in the `base` job's summary |
+| column-level lineage | `recce init` into the review directory; `recce server --enable-cll-cache` |
+| Slim CI: `dbt build --select state:modified+ --defer` | not used: a full build takes about a minute here, and deferring would read the base while building the head |
+| drop the PR schema when the PR closes | nothing to drop: no warehouse outlives its run, and the artifacts expire after 7 and 14 days |
 
 `trading-india · recce` is a different job: data-platform's own. It diffs against base
 builds kept in data-platform's artifact store, and it is skipped while
@@ -143,8 +199,9 @@ builds kept in data-platform's artifact store, and it is skipped while
 
 ## Not used
 
-Recce Cloud (`recce share`, `recce cloud`, `connect-to-cloud`, any `--cloud` flag) and the
-Recce MCP server (`recce mcp-server`) are not used. Every review here is local or in this
+Recce Cloud is not used: `recce-cloud`, `recce share`, `recce cloud`, `connect-to-cloud`, any
+`--cloud` flag, the PR agent, `/recce` commands and the LLM summaries. Neither is the Recce
+MCP server (`recce mcp-server`). Every review here is local or in this
 repository's Actions, and its results are files you can read.
 
 ## Reading a red review
