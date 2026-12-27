@@ -1,0 +1,139 @@
+# Daily and read-only: pull the user's own Zerodha account through Kite Connect, land it, build
+# the portfolio marts and the review, and keep the result only encrypted (ADR-0015).
+#
+# This repository is public, so its logs and artifacts are public too. The job prints only
+# endpoint statuses and row counts, never a holding, an order or an amount. The build's output
+# goes to a file, not the log. The snapshot, the review and that file are kept only as one
+# age-encrypted artifact for 30 days; `uv run tst kite runs` downloads and decrypts it on the
+# user's machine. Without the KITE_AGE_RECIPIENT variable the job keeps nothing.
+#
+# The access token is the user's own, from `uv run tst kite login --push` after they sign in
+# to Kite in their browser. Kite ends it at about 06:00 IST the next day. The job never logs
+# in and knows no password or TOTP. The `kite` environment holds the secrets and deploys from
+# main only, so a pull request, a fork or another branch never reads them (docs/kite.md).
+name: kite-daily
+
+on:
+  schedule:
+    - cron: "30 11 * * 1-5"   # 17:00 IST, after the close, Monday to Friday
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: kite-daily
+  cancel-in-progress: false
+
+jobs:
+  pull:
+    if: github.repository == 'Trading-Science-Hub/trading-science-tree' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: kite
+    env:
+      TST_DATA_MODE: synthetic     # the desk's own market data; the review reads Kite's own candles
+      TST_UNIVERSE_LIMIT: "8"
+    steps:
+      - name: Is today's token set?
+        id: ready
+        env:
+          HAVE_TOKEN: ${{ secrets.KITE_API_KEY != '' && secrets.KITE_ACCESS_TOKEN != '' }}
+          HAVE_SALT: ${{ secrets.KITE_ACCOUNT_SALT != '' }}
+        run: |
+          echo "KITE_SNAPSHOT_DIR=$RUNNER_TEMP/kite" >> "$GITHUB_ENV"
+          echo "PF_DUCKDB_PATH=$RUNNER_TEMP/warehouse.duckdb" >> "$GITHUB_ENV"
+          if [ "$HAVE_TOKEN" != true ]; then
+            echo "::notice::the kite environment has no KITE_API_KEY or KITE_ACCESS_TOKEN; run \`uv run tst kite login --push\` (docs/kite.md)"
+            echo "go=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          [ "$HAVE_SALT" = true ] || echo "::warning::no KITE_ACCOUNT_SALT: account_ref will differ from your own warehouse's"
+          echo "go=true" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@v7
+        if: steps.ready.outputs.go == 'true'
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v6
+        if: steps.ready.outputs.go == 'true'
+      - name: Install
+        if: steps.ready.outputs.go == 'true'
+        run: uv sync --python 3.12 --frozen
+      - name: Pull the account (prints statuses and counts only)
+        id: pull
+        if: steps.ready.outputs.go == 'true'
+        env:
+          KITE_API_KEY: ${{ secrets.KITE_API_KEY }}
+          KITE_ACCESS_TOKEN: ${{ secrets.KITE_ACCESS_TOKEN }}
+          KITE_USER_ID: ${{ secrets.KITE_USER_ID }}
+        run: |
+          code=0
+          uv run tst kite pull --out "$KITE_SNAPSHOT_DIR" --json "$RUNNER_TEMP/pull.json" || code=$?
+          if [ -f "$RUNNER_TEMP/pull.json" ]; then
+            echo "day=$(jq -r .folder "$RUNNER_TEMP/pull.json")" >> "$GITHUB_OUTPUT"
+          fi
+          exit "$code"
+      - name: Land, build the marts and review (output kept off this log)
+        id: build
+        if: ${{ !cancelled() && steps.pull.outputs.day != '' }}
+        env:
+          KITE_ACCOUNT_SALT: ${{ secrets.KITE_ACCOUNT_SALT }}
+          DAY: ${{ steps.pull.outputs.day }}
+        run: |
+          report="$RUNNER_TEMP/report"
+          mkdir -p "$report"
+          log="$report/build-$DAY.log"
+          quiet() {
+            echo "## $*" >> "$log"
+            "$@" >> "$log" 2>&1 && return 0
+            echo "::error::\`$*\` failed; its output is in the encrypted artifact, not in this public log"
+            exit 1
+          }
+          quiet uv run tst run --stages ingest transform --no-ml
+          quiet uv run tst portfolio land
+          quiet uv run tst portfolio review --warehouse --out "$report"
+          echo "the review is written; none of it is printed here"
+      - name: Encrypt the snapshot and the review
+        id: seal
+        if: ${{ !cancelled() && steps.pull.outputs.day != '' }}
+        env:
+          RECIPIENTS: ${{ vars.KITE_AGE_RECIPIENT }}
+          DAY: ${{ steps.pull.outputs.day }}
+        run: |
+          if [ -z "$RECIPIENTS" ]; then
+            echo "::notice::no KITE_AGE_RECIPIENT variable in the kite environment, so today's snapshot is not kept (docs/kite.md, 'Daily pull')"
+            exit 0
+          fi
+          sudo apt-get update -qq >/dev/null && sudo apt-get install -y -qq age >/dev/null
+          args=()
+          for r in $RECIPIENTS; do args+=(-r "$r"); done
+          mkdir -p "$RUNNER_TEMP/report"
+          out="$RUNNER_TEMP/kite-$DAY.tar.gz.age"
+          tar -C "$RUNNER_TEMP" -czf - kite report | age "${args[@]}" -o "$out"
+          echo "file=$out" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() && steps.seal.outputs.file != '' }}
+        with:
+          name: kite-${{ steps.pull.outputs.day }}
+          path: ${{ steps.seal.outputs.file }}
+          retention-days: 30
+          compression-level: 0
+          if-no-files-found: error
+      - name: Summary (statuses and counts only)
+        if: ${{ !cancelled() && steps.ready.outputs.go == 'true' }}
+        env:
+          BUILD: ${{ steps.build.outcome }}
+          KEPT: ${{ steps.seal.outputs.file != '' }}
+        run: |
+          {
+            echo "### Kite daily pull"
+            if [ -f "$RUNNER_TEMP/pull.json" ]; then
+              jq -r '"Snapshot `\(.folder)`.", "", "| endpoint | status | rows |", "|---|---|---:|",
+                     (.endpoints[] | "| `\(.endpoint)`\(if .instruments then " (\(.instruments) instruments)" else "" end) | \(.status)\(if .error then " (" + .error + ")" else "" end) | \(.rows) |")' \
+                "$RUNNER_TEMP/pull.json"
+            else
+              echo "No pull: Kite refused the token or none is set. Run \`uv run tst kite login --push\`."
+            fi
+            echo
+            echo "Build and review: ${BUILD:-not run}. Kept, encrypted: $KEPT."
+          } >> "$GITHUB_STEP_SUMMARY"

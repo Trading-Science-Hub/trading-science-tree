@@ -112,18 +112,30 @@ The `kite` dlt source (`src/trading_india/sources/kite.py`) lands the snapshots 
 - `kite_margins`: FundsSnapshot;
 - `kite_holdings` and `kite_mf_holdings`: Holding;
 - `kite_positions`: Position;
-- `kite_candles`: PriceBar.
+- `kite_candles`: PriceBar;
+- `kite_orders` and `kite_trades`: BrokerOrder and Trade, the day's orders and fills;
+- `kite_mf_orders`, `kite_mf_sips` and `kite_gtt_triggers`: MutualFundOrder,
+  MutualFundSip and GttTrigger.
+
+A Kite Connect pull (section 6) saves files for every one of these tables. The MCP's read
+modes cover all of them except fund orders and SIPs.
 
 dbt builds `staging/kite/*` and then `marts/portfolio/`:
 - `dim_broker_accounts`;
 - `fct_portfolio_holdings_daily`, with weight, sector and desk-universe membership;
 - `fct_portfolio_positions_daily` (net view);
 - `fct_account_funds_daily`;
-- `fct_broker_prices_daily`.
+- `fct_broker_prices_daily`;
+- `fct_mf_holdings_daily`, valued at the fund's last NAV;
+- `fct_broker_orders` and `fct_broker_trades`;
+- `fct_mf_orders`, `fct_mf_sips_daily` and `fct_gtt_triggers_daily`.
 
-`semantic/sem_portfolio.yml` defines semi-additive metrics: `portfolio_market_value`,
-`portfolio_unrealised_pnl`, `portfolio_return_on_cost` and `holdings_count`. They add
-across holdings and take the latest snapshot over time. The classes and relations are in
+`semantic/sem_portfolio.yml` defines the metrics. Snapshot values are semi-additive: they
+add across holdings and take the latest snapshot over time. These are
+`portfolio_market_value`, `portfolio_unrealised_pnl`, `portfolio_return_on_cost`,
+`holdings_count`, `mf_market_value`, `available_cash`, `open_positions` and `active_sips`.
+Activity adds up over days: `orders_placed`, `order_completion_rate`, `fills`,
+`traded_value`, `mf_orders_count` and `mf_invested_amount`. The classes and relations are in
 `groups/trading/ontology/extension.yaml`, and the knowledge graph holds the schema,
 never the data.
 
@@ -140,3 +152,93 @@ never the data.
 
 The review describes your own data. It is not investment advice: past prices do not
 predict returns, and a proposal is a starting point for your own decision.
+
+## 6. Daily pull with GitHub Actions (Kite Connect)
+
+The MCP reads the account when you ask an agent. The `kite-daily` workflow reads it every
+trading day by itself, through Kite Connect, with the same rule: GET requests only, to
+the endpoints in `gate.yaml` `broker.kite_connect` (ADR-0015). It pulls the profile,
+funds, holdings, positions, orders, trades, fund holdings, fund orders, SIPs, GTTs and a
+daily-candle history for each holding and NIFTY 50. It lands the pull, builds the
+portfolio marts and writes the review.
+
+```mermaid
+flowchart LR
+  U["you, each trading day<br/>tst kite login --push"]:::agent -- "today's token" --> E[("kite environment<br/>main only")]:::data
+  E --> J["kite-daily · 17:00 IST<br/>tst kite pull → land → review"]:::code
+  J -- "statuses and counts" --> L["public log"]:::ext
+  J -- "age-encrypted, 30 days" --> A[("artifact kite-&lt;date&gt;")]:::data
+  A -- "tst kite runs" --> D[("data/kite/ · data/reports/portfolio/<br/>on your machine")]:::data
+  classDef ext fill:#fef3c7,stroke:#d97706
+  classDef agent fill:#ede9fe,stroke:#7c3aed
+  classDef data fill:#e0f2f1,stroke:#00897b
+  classDef code fill:#dbeafe,stroke:#2563eb
+```
+
+Kite Connect has no password login, and nothing here asks for one. Each morning you sign
+in to Kite in your own browser. The session's token works until about 06:00 IST the next
+day.
+
+### Set it up once
+
+1. Create a Kite Connect app at <https://developers.kite.trade/apps>. Set its redirect
+   URL to `http://127.0.0.1:5010/`. Daily candles need the historical-data add-on;
+   without it the pull records them as skipped and the review computes no volatility or
+   beta.
+2. Copy `secrets.example.toml` to `secrets.toml` at the repository root. It is gitignored,
+   and the gate refuses an edit to it. Fill in `api_key` and `api_secret`, and
+   optionally `user_id`: then a pull of any other account is refused.
+3. Make an age key pair (`brew install age`, or your system's package):
+   `age-keygen -o ~/.config/age/kite.txt`. Put the printed public key (`age1…`) in
+   `secrets.toml` as `age_recipient`. Without one, the job keeps nothing.
+4. Create the `kite` environment and let only `main` deploy to it:
+
+   ```bash
+   R=Trading-Science-Hub/trading-science-tree
+   gh api -X PUT "repos/$R/environments/kite" \
+     -F 'deployment_branch_policy[protected_branches]=false' \
+     -F 'deployment_branch_policy[custom_branch_policies]=true'
+   gh api -X POST "repos/$R/environments/kite/deployment-branch-policies" -f name=main
+   ```
+
+### Each trading day
+
+```bash
+uv run tst kite login --push     # sign in to Kite in the browser that opens
+```
+
+This saves the token in `secrets.toml` and sets the `kite` environment's secrets:
+`KITE_API_KEY`, `KITE_ACCESS_TOKEN`, `KITE_ACCOUNT_SALT` (so `account_ref` matches your
+own warehouse) and, if set, `KITE_USER_ID`. It also sets the variable
+`KITE_AGE_RECIPIENT`, a public key. The API secret never leaves your machine. At 17:00
+IST the job runs; `gh workflow run kite-daily.yml` runs it sooner. On a day you do not
+sign in, Kite refuses yesterday's token and the run fails, naming the login.
+`uv run tst kite pull` does the same pull on your machine, into `data/kite/`.
+
+### Get the results
+
+```bash
+uv run tst kite runs             # the last 5 runs: download, decrypt, unpack
+uv run tst portfolio land && uv run tst portfolio review --warehouse
+```
+
+`tst kite runs` downloads each run's artifact with `gh`. It decrypts the artifact with
+your age identity and unpacks it into `data/kite/<date>/` and `data/reports/portfolio/`,
+with the build's log beside the report. It writes only snapshot and report files and
+never replaces one already there, such as an MCP snapshot.
+
+### What is public, and what is not
+
+The repository is public, and so are its workflow logs and artifacts. The job prints
+endpoint statuses and row counts only. Daily candles show as one line with a count,
+because an instrument token names a holding. The build's output goes to a file inside the
+encrypted artifact, not to the log. The job's own token can only read the repository, and
+the checkout keeps no credentials.
+
+GitHub's runners have no fixed IP address. Kite asks for a registered static IP only to
+place orders, and this job places none. If Kite ever requires one for reads, run
+`tst kite pull` on your own machine instead.
+
+To stop it: `gh workflow disable kite-daily.yml`. To cut access at once, log out of Kite
+everywhere, or regenerate the app's API secret, and run
+`gh secret delete KITE_ACCESS_TOKEN --env kite`.
