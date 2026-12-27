@@ -45,7 +45,7 @@ repository's own.
 | ci · `test` | lint, ontology and concept chain, OKF, agent files, evals, gate, tests, graph, a synthetic dbt build | the steps of `.github/workflows/ci.yml` |
 | attribution · `check` | every commit and the PR text name whatifnse and no generator line (rule 8) | `uv run tst attribution check --base origin/main` |
 | pr-report · `report` | verdict, blast radius, size (rule 9), ledger delta, loop readiness | `uv run tst pr report --base origin/main` |
-| platform-publish · `publish` (main, daily) | rebuilds data-platform's copy of the group and opens one PR there; waits while the pin is behind (ADR-0013) | `uv run tst platform publish --target ../data-platform` |
+| platform-publish · `publish` (main, daily) | rebuilds data-platform's copy of the group and opens one PR there; waits while the pin is behind (ADR-0014) | `uv run tst platform publish --target ../data-platform` |
 | platform-follow · `follow` (daily, or a dispatch from data-platform) | has data-platform's engine moved past the pin? If so, a PR here proposes the new pin | `uv run tst platform follow` |
 
 ## Reading a red job

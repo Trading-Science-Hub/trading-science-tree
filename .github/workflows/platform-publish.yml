@@ -1,5 +1,5 @@
 # Down: this repository's group becomes data-platform's groups/trading, through one pull
-# request there (ADR-0013).
+# request there (ADR-0014).
 #
 # The job rebuilds data-platform's copy with pf at the pin: the export, the group's tools
 # fitted to pf's registry, then pf bootstrap until a pass changes nothing. It copies only the
@@ -45,7 +45,7 @@ jobs:
           DP_TOKEN: ${{ secrets.DATA_PLATFORM_TOKEN }}
         run: |
           if [ -z "$DP_TOKEN" ]; then
-            echo "::notice::DATA_PLATFORM_TOKEN is not set, so nothing is published (ADR-0013; docs/integration.md)"
+            echo "::notice::DATA_PLATFORM_TOKEN is not set, so nothing is published (ADR-0014; docs/integration.md)"
             echo "ok=false" >> "$GITHUB_OUTPUT"
           else
             echo "ok=true" >> "$GITHUB_OUTPUT"
@@ -133,7 +133,7 @@ jobs:
           [ "$(jq '.foreign | length' "$RUNNER_TEMP/publish.json")" -gt 0 ] || exit 0
           {
             echo "These commits edited \`groups/trading\` inside data-platform, and the next sync replaces them."
-            echo "Make each change here instead (ADR-0013):"
+            echo "Make each change here instead (ADR-0014):"
             echo
             jq -r '.foreign[] | "- [`\(.sha[0:12])`](https://github.com/Atomz-org/data-platform/commit/\(.sha)) \(.subject)"' \
               "$RUNNER_TEMP/publish.json"
