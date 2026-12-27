@@ -66,10 +66,25 @@ def owned(path: str, projects: list[str]) -> bool:
     return path.startswith(f"groups/{GROUP}/") or path in workflows(projects)
 
 
-def engine_path(path: str) -> bool:
+def engine_path(path: str, group_files: frozenset[str] = frozenset()) -> bool:
     """A data-platform path outside every group: the platform's own code, policy and tooling.
-    Another group's files and the shared lock move without the engine moving."""
-    return not (path.startswith("groups/") or path == LOCK)
+    Another group's files, the workflows pf writes for a group (`group_files`) and the shared
+    lock move without the engine moving."""
+    return not (path.startswith("groups/") or path == LOCK or path in group_files)
+
+
+def group_workflows(repo: Path, ref: str) -> frozenset[str]:
+    """The workflows `pf bootstrap` writes for every group at `ref`: one per project and a
+    roll-up per group. They live under .github/ but belong to their group, not the engine."""
+    def dirs(path: str) -> list[str]:
+        out = subprocess.run(["git", "ls-tree", "-d", "--name-only", ref, path], cwd=repo,
+                             capture_output=True, text=True).stdout.split()
+        return [d.rsplit("/", 1)[-1] for d in out]
+    names = set()
+    for g in dirs("groups/"):
+        names.add(f".github/workflows/{g}-rollup.yml")
+        names |= {f".github/workflows/{p}.yml" for p in dirs(f"groups/{g}/projects/")}
+    return frozenset(names)
 
 
 def ours(message: str) -> bool:
@@ -112,7 +127,9 @@ def engine_commits(repo: Path, pin: str, head: str = "HEAD") -> list[Commit]:
     if subprocess.run(["git", "merge-base", "--is-ancestor", pin, head], cwd=repo, capture_output=True).returncode:
         raise SystemExit(f"platform sync: the pin {pin[:12]} is not in {head}'s history; "
                          "a checkout with full history is needed")
-    return [c for c in commits(repo, pin, head) if not ours(c.message) and any(engine_path(f) for f in c.files)]
+    exempt = group_workflows(repo, head)
+    return [c for c in commits(repo, pin, head)
+            if not ours(c.message) and any(engine_path(f, exempt) for f in c.files)]
 
 
 # ---------------------------------------------------------------- down: build, then copy onto the target
