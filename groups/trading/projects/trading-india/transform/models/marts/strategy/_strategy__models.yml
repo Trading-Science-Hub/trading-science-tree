@@ -11,7 +11,9 @@ models:
       - name: research_status
         data_tests: [{accepted_values: {arguments: {values: ['validated', 'retired', 'not_run']}}}]
   - name: fct_backtest_trials
-    description: Every validation-stage trial from the append-only ledger.
+    description: |
+      Every validation trial in the ledger.
+      Read from the append-only, hash-chained research ledger.
     meta: {ontology_class: BacktestTrial}
     columns:
       - {name: trial_id, meta: {role: natural_key}, data_tests: [unique, not_null]}

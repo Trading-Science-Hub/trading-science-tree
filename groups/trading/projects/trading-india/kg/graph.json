@@ -6248,6 +6248,46 @@
    }
   },
   {
+   "id": "dim:market_regimes.index_code",
+   "kind": "Dimension",
+   "name": "index_code",
+   "layer": "semantic",
+   "label": "market_regimes.index_code",
+   "props": {
+    "type": "categorical"
+   }
+  },
+  {
+   "id": "dim:market_regimes.regime_date",
+   "kind": "Dimension",
+   "name": "regime_date",
+   "layer": "semantic",
+   "label": "market_regimes.regime_date",
+   "props": {
+    "type": "time"
+   }
+  },
+  {
+   "id": "dim:market_regimes.regime_label",
+   "kind": "Dimension",
+   "name": "regime_label",
+   "layer": "semantic",
+   "label": "market_regimes.regime_label",
+   "props": {
+    "type": "categorical"
+   }
+  },
+  {
+   "id": "dim:market_regimes.rule_based_state",
+   "kind": "Dimension",
+   "name": "rule_based_state",
+   "layer": "semantic",
+   "label": "market_regimes.rule_based_state",
+   "props": {
+    "type": "categorical"
+   }
+  },
+  {
    "id": "dim:model_forecasts.forecast_date",
    "kind": "Dimension",
    "name": "forecast_date",
@@ -6345,6 +6385,36 @@
    "label": "stock_fundamentals.snapshot_date",
    "props": {
     "type": "time"
+   }
+  },
+  {
+   "id": "dim:stock_news.news_source",
+   "kind": "Dimension",
+   "name": "news_source",
+   "layer": "semantic",
+   "label": "stock_news.news_source",
+   "props": {
+    "type": "categorical"
+   }
+  },
+  {
+   "id": "dim:stock_news.snapshot_date",
+   "kind": "Dimension",
+   "name": "snapshot_date",
+   "layer": "semantic",
+   "label": "stock_news.snapshot_date",
+   "props": {
+    "type": "time"
+   }
+  },
+  {
+   "id": "dim:stock_news.tradingsymbol",
+   "kind": "Dimension",
+   "name": "tradingsymbol",
+   "layer": "semantic",
+   "label": "stock_news.tradingsymbol",
+   "props": {
+    "type": "categorical"
    }
   },
   {
@@ -6685,7 +6755,7 @@
    "kind": "Metric",
    "name": "confident_calls",
    "layer": "semantic",
-   "label": "Forecasts above 0.5 with a realised 10-day return",
+   "label": "Calls above 0.5 with a 10-day outcome",
    "props": {
     "ratio_component": true,
     "type": "simple"
@@ -6696,7 +6766,7 @@
    "kind": "Metric",
    "name": "confident_hits",
    "layer": "semantic",
-   "label": "Forecasts above 0.5 followed by a positive 10-day return",
+   "label": "Calls above 0.5 that rose in 10 days",
    "props": {
     "ratio_component": true,
     "type": "simple"
@@ -6707,7 +6777,7 @@
    "kind": "Metric",
    "name": "deflated_sharpe_count",
    "layer": "semantic",
-   "label": "Trials with a deflated Sharpe ratio",
+   "label": "Trials with a deflated Sharpe",
    "props": {
     "ratio_component": true,
     "type": "simple"
@@ -6718,7 +6788,7 @@
    "kind": "Metric",
    "name": "deflated_sharpe_sum",
    "layer": "semantic",
-   "label": "Sum of deflated Sharpe ratios",
+   "label": "Deflated Sharpe sum",
    "props": {
     "ratio_component": true,
     "type": "simple"
@@ -6751,7 +6821,7 @@
    "kind": "Metric",
    "name": "gross_weight_sum",
    "layer": "semantic",
-   "label": "Sum of gross target weights",
+   "label": "Gross target weight sum",
    "props": {
     "ratio_component": true,
     "type": "simple"
@@ -6773,7 +6843,7 @@
    "kind": "Metric",
    "name": "index_log_return_sum",
    "layer": "semantic",
-   "label": "Sum of benchmark daily log returns",
+   "label": "Benchmark log return sum",
    "props": {
     "ratio_component": true,
     "type": "simple"
@@ -6795,7 +6865,7 @@
    "kind": "Metric",
    "name": "log_return_sq_sum",
    "layer": "semantic",
-   "label": "Sum of squared daily log returns",
+   "label": "Squared log return sum",
    "props": {
     "ratio_component": true,
     "type": "simple"
@@ -6806,7 +6876,7 @@
    "kind": "Metric",
    "name": "log_return_sum",
    "layer": "semantic",
-   "label": "Sum of daily log returns",
+   "label": "Log return sum",
    "props": {
     "ratio_component": true,
     "type": "simple"
@@ -6876,6 +6946,18 @@
    "label": "Median P/E",
    "props": {
     "description": "Median trailing P/E of the companies with fundamentals; group by desk_sector.",
+    "ratio_component": false,
+    "type": "simple"
+   }
+  },
+  {
+   "id": "metric:news_items",
+   "kind": "Metric",
+   "name": "news_items",
+   "layer": "semantic",
+   "label": "News headlines",
+   "props": {
+    "description": "Headlines at the latest snapshot in the window; group by tradingsymbol.",
     "ratio_component": false,
     "type": "simple"
    }
@@ -6991,6 +7073,18 @@
     "description": "sqrt(252 x (E[r^2] - E[r]^2)) over the queried sessions, per instrument.",
     "ratio_component": false,
     "type": "derived"
+   }
+  },
+  {
+   "id": "metric:regime_sessions",
+   "kind": "Metric",
+   "name": "regime_sessions",
+   "layer": "semantic",
+   "label": "Regime sessions",
+   "props": {
+    "description": "Group by regime_label for the share of sessions in each regime.",
+    "ratio_component": false,
+    "type": "simple"
    }
   },
   {
@@ -7219,7 +7313,7 @@
    "layer": "marts",
    "label": "fct_backtest_trials",
    "props": {
-    "description": "Every validation-stage trial from the append-only ledger.",
+    "description": "Every validation trial in the ledger.\nRead from the append-only, hash-chained research ledger.\n",
     "materialized": "table",
     "ontology_class": "BacktestTrial",
     "path": "models/marts/strategy/fct_backtest_trials.sql",
@@ -14298,6 +14392,30 @@
    "props": {}
   },
   {
+   "src": "metric:news_items",
+   "dst": "dim:stock_news.news_source",
+   "kind": "grouped_by",
+   "props": {}
+  },
+  {
+   "src": "metric:news_items",
+   "dst": "dim:stock_news.snapshot_date",
+   "kind": "grouped_by",
+   "props": {}
+  },
+  {
+   "src": "metric:news_items",
+   "dst": "dim:stock_news.tradingsymbol",
+   "kind": "grouped_by",
+   "props": {}
+  },
+  {
+   "src": "metric:news_items",
+   "dst": "model:fct_stock_news",
+   "kind": "measures",
+   "props": {}
+  },
+  {
    "src": "metric:passed_trials",
    "dst": "dim:backtest_trials.data_mode",
    "kind": "grouped_by",
@@ -14510,6 +14628,36 @@
   {
    "src": "metric:realised_up",
    "dst": "model:fct_model_forecasts_daily",
+   "kind": "measures",
+   "props": {}
+  },
+  {
+   "src": "metric:regime_sessions",
+   "dst": "dim:market_regimes.index_code",
+   "kind": "grouped_by",
+   "props": {}
+  },
+  {
+   "src": "metric:regime_sessions",
+   "dst": "dim:market_regimes.regime_date",
+   "kind": "grouped_by",
+   "props": {}
+  },
+  {
+   "src": "metric:regime_sessions",
+   "dst": "dim:market_regimes.regime_label",
+   "kind": "grouped_by",
+   "props": {}
+  },
+  {
+   "src": "metric:regime_sessions",
+   "dst": "dim:market_regimes.rule_based_state",
+   "kind": "grouped_by",
+   "props": {}
+  },
+  {
+   "src": "metric:regime_sessions",
+   "dst": "model:fct_market_regimes_daily",
    "kind": "measures",
    "props": {}
   },
@@ -15841,6 +15989,30 @@
   },
   {
    "src": "model:fct_market_regimes_daily",
+   "dst": "dim:market_regimes.index_code",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "model:fct_market_regimes_daily",
+   "dst": "dim:market_regimes.regime_date",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "model:fct_market_regimes_daily",
+   "dst": "dim:market_regimes.regime_label",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "model:fct_market_regimes_daily",
+   "dst": "dim:market_regimes.rule_based_state",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "model:fct_market_regimes_daily",
    "dst": "test:not_null_fct_market_regimes_daily_regime_id",
    "kind": "tested_by",
    "props": {}
@@ -16401,6 +16573,24 @@
    "src": "model:fct_stock_news",
    "dst": "concept:NewsItem",
    "kind": "realises",
+   "props": {}
+  },
+  {
+   "src": "model:fct_stock_news",
+   "dst": "dim:stock_news.news_source",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "model:fct_stock_news",
+   "dst": "dim:stock_news.snapshot_date",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "model:fct_stock_news",
+   "dst": "dim:stock_news.tradingsymbol",
+   "kind": "has_column",
    "props": {}
   },
   {

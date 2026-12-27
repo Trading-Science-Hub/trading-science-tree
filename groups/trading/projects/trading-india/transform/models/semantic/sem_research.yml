@@ -82,6 +82,23 @@ semantic_models:
       - {name: confident_hits, agg: sum, expr: "case when prob_up > 0.5 and realised_ret_10d > 0 then 1 else 0 end"}
       - {name: confident_calls, agg: sum, expr: "case when prob_up > 0.5 and realised_ret_10d is not null then 1 else 0 end"}
 
+  - name: market_regimes
+    description: Learned (GMM) regimes per benchmark session, beside the rule-based state.
+    model: ref('fct_market_regimes_daily')
+    defaults:
+      agg_time_dimension: regime_date
+    entities:
+      - {name: market_regime, type: primary, expr: regime_id}
+    dimensions:
+      - name: regime_date
+        type: time
+        type_params: {time_granularity: day}
+      - {name: index_code, type: categorical}
+      - {name: regime_label, type: categorical}
+      - {name: rule_based_state, type: categorical}
+    measures:
+      - {name: regime_rows, agg: count, expr: regime_id}
+
 metrics:
   - name: trials
     label: Trials run
@@ -120,6 +137,11 @@ metrics:
     label: Precision when P(up) > 0.5
     type: ratio
     type_params: {numerator: confident_hits, denominator: confident_calls}
+  - name: regime_sessions
+    label: Regime sessions
+    description: Group by regime_label for the share of sessions in each regime.
+    type: simple
+    type_params: {measure: regime_rows}
 
   # Simple metrics over the measures the ratio metrics divide (MetricFlow ratios reference
   # metrics). `ratio_component` marks them as building blocks, not answers: a sum of Sharpe
@@ -146,17 +168,17 @@ metrics:
     type_params: {measure: sharpe_count}
     config: {meta: {ratio_component: true}}
   - name: deflated_sharpe_sum
-    label: Sum of deflated Sharpe ratios
+    label: Deflated Sharpe sum
     type: simple
     type_params: {measure: deflated_sharpe_sum}
     config: {meta: {ratio_component: true}}
   - name: deflated_sharpe_count
-    label: Trials with a deflated Sharpe ratio
+    label: Trials with a deflated Sharpe
     type: simple
     type_params: {measure: deflated_sharpe_count}
     config: {meta: {ratio_component: true}}
   - name: gross_weight_sum
-    label: Sum of gross target weights
+    label: Gross target weight sum
     type: simple
     type_params: {measure: gross_weight_sum}
     config: {meta: {ratio_component: true}}
@@ -186,12 +208,12 @@ metrics:
     type_params: {measure: realised_count}
     config: {meta: {ratio_component: true}}
   - name: confident_hits
-    label: Forecasts above 0.5 followed by a positive 10-day return
+    label: Calls above 0.5 that rose in 10 days
     type: simple
     type_params: {measure: confident_hits}
     config: {meta: {ratio_component: true}}
   - name: confident_calls
-    label: Forecasts above 0.5 with a realised 10-day return
+    label: Calls above 0.5 with a 10-day outcome
     type: simple
     type_params: {measure: confident_calls}
     config: {meta: {ratio_component: true}}
