@@ -1,4 +1,4 @@
-# ADR-0013: the group lives in data-platform too, kept in step both ways without a loop
+# ADR-0014: the group lives in data-platform too, kept in step both ways without a loop
 
 **Status:** accepted · 2026-12
 

@@ -1,4 +1,4 @@
-"""Keep this group and data-platform's copy of it in step, both ways, without a loop (ADR-0013).
+"""Keep this group and data-platform's copy of it in step, both ways, without a loop (ADR-0014).
 
 The group lives in two repositories. This one is where it is written. In
 Atomz-org/data-platform, `groups/trading/` runs beside the platform's other groups. The two
@@ -264,7 +264,7 @@ class Plan:
 def _origin(source: str, engine: str) -> str:
     return json.dumps({
         "source": SOURCE, "commit": source, "engine": TARGET, "engine_commit": engine,
-        "written_by": "tst platform publish (ADR-0013)",
+        "written_by": "tst platform publish (ADR-0014)",
         "note": f"Generated. Edit the group in {SOURCE}; a change made here is replaced by the next sync.",
     }, indent=2) + "\n"
 
@@ -396,7 +396,7 @@ def message(plan: Plan) -> str:
         f"with pf at {plan.engine[:12]}: the export, then dbt parse, pf bootstrap and pf context",
         f"refresh until a pass changed nothing ({plan.passes or '?'} passes). {n} file(s) under",
         f"groups/{GROUP}, its workflow and uv.lock. Generated: edit the group in the source",
-        "repository (ADR-0013 there).",
+        "repository (ADR-0014 there).",
         "",
         f"{TRAILER}: {SOURCE}@{plan.source}",
     ]
