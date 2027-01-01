@@ -4,9 +4,9 @@ name: trading ontology
 okf_x_scope: group
 okf_x_group: trading
 okf_x_platform_bundle: ../../../platform/okf/index.md
-okf_x_concepts: 25
+okf_x_concepts: 27
 okf_x_roles: 9
-okf_x_relations: 31
+okf_x_relations: 38
 ---
 
 # trading ontology
@@ -19,6 +19,7 @@ Everything else is the platform's: [Platform ontology](../../../platform/okf/ind
 
 * [BacktestTrial](/concepts/BacktestTrial.md) - One validation-stage run (R, B, V1-V6) of one strategy revision on one data window, as written to the hash-chained research ledger. Every trial counts toward the deflated-Sharpe trial total; none is ever deleted.
 * [BrokerAccount](/concepts/BrokerAccount.md) - One brokerage account's entitlements (exchanges, products, order types). Identified by a one-way reference, never by the client ID, name or email.
+* [BrokerOrder](/concepts/BrokerOrder.md) - One equity or F&O order in the account, as last seen after the close (status, type, product, quantities, prices). Placed by the account holder in Kite, never by the desk.
 * [CompanyFundamentals](/concepts/CompanyFundamentals.md) - One company's headline valuation and income numbers on one snapshot date, picked from its FundamentalMetrics by seeds/fundamental_metric_map.csv.
 * [Exchange](/concepts/Exchange.md) - A regulated venue that lists instruments and publishes the official session prices.
 * [FundamentalMetric](/concepts/FundamentalMetric.md) - One value IndianAPI reports for one company on one snapshot date (a key metric, a statement line, a price field), with its section path and raw text.
@@ -40,6 +41,7 @@ Everything else is the platform's: [Platform ontology](../../../platform/okf/ind
 * [Strategy](/concepts/Strategy.md) - An implemented, versioned trading rule: a hypothesis, its parameters and grid, the features it reads and whether it needs F&O. A new idea is a new revision.
 * [StrategyCard](/concepts/StrategyCard.md) - A published strategy idea with its rationale, rules, data needs, failure modes and original research — the vendored awesome-claude-trading library. A card is a lead, never a result.
 * [StrategyRevision](/concepts/StrategyRevision.md) - One revision of a strategy as the research loop judged it: development, selection-bias and hold-out statistics, and its outcome (validated, retired or in progress). A new idea is a new revision; a revision sees its hold-out once.
+* [Trade](/concepts/Trade.md) - One fill of one order, with its quantity and price. A fill's value adds across fills; its price never does.
 * [TradingSession](/concepts/TradingSession.md) - One NSE session as observed, a day the benchmark printed. Holidays are absent sessions, never a hard-coded list.
 * [ValidationStage](/concepts/ValidationStage.md) - One stage of the pre-registered validation pipeline (R, B, V1-V6) and how the strategy revisions that reached it fared. The pass bars are gate.yaml's, fixed before results.
 
@@ -60,6 +62,9 @@ Everything else is the platform's: [Platform ontology](../../../platform/okf/ind
 * [backtest_trial_at_validation_stage](/relations/backtest_trial_at_validation_stage.md) - BacktestTrial runs at ValidationStage
 * [backtest_trial_of_strategy](/relations/backtest_trial_of_strategy.md) - BacktestTrial tests Strategy
 * [backtest_trial_of_strategy_revision](/relations/backtest_trial_of_strategy_revision.md) - BacktestTrial tests StrategyRevision
+* [broker_order_in_broker_account](/relations/broker_order_in_broker_account.md) - BrokerOrder is placed in BrokerAccount
+* [broker_order_of_instrument](/relations/broker_order_of_instrument.md) - BrokerOrder is an order for Instrument
+* [broker_order_on_exchange](/relations/broker_order_on_exchange.md) - BrokerOrder is sent to Exchange
 * [company_fundamentals_of_instrument](/relations/company_fundamentals_of_instrument.md) - CompanyFundamentals values Instrument
 * [fundamental_metric_of_instrument](/relations/fundamental_metric_of_instrument.md) - FundamentalMetric reports on Instrument
 * [funds_snapshot_of_broker_account](/relations/funds_snapshot_of_broker_account.md) - FundsSnapshot funds BrokerAccount
@@ -88,3 +93,7 @@ Everything else is the platform's: [Platform ontology](../../../platform/okf/ind
 * [signal_of_strategy](/relations/signal_of_strategy.md) - Signal is emitted by Strategy
 * [strategy_implements_card](/relations/strategy_implements_card.md) - Strategy implements StrategyCard
 * [strategy_revision_of_strategy](/relations/strategy_revision_of_strategy.md) - StrategyRevision is a revision of Strategy
+* [trade_fills_broker_order](/relations/trade_fills_broker_order.md) - Trade fills BrokerOrder
+* [trade_in_broker_account](/relations/trade_in_broker_account.md) - Trade is filled in BrokerAccount
+* [trade_of_instrument](/relations/trade_of_instrument.md) - Trade is a fill of Instrument
+* [trade_on_exchange](/relations/trade_on_exchange.md) - Trade is filled on Exchange

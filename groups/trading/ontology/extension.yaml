@@ -291,6 +291,44 @@ classes:
       net: {datatype: decimal, role: money_amount}
       available_cash: {datatype: decimal, role: money_amount}
 
+  # --- account activity (Kite Connect, read-only; ADR-0015) ----------------
+  # Orders and fills as Kite reports them. Read only: the desk never places,
+  # changes or cancels any of them. Personal financial data, as
+  # above.
+  BrokerOrder:
+    label: BrokerOrder
+    parent: Order
+    description: One equity or F&O order in the account, as last seen after the close (status, type, product, quantities, prices). Placed by the account holder in Kite, never by the desk.
+    identity: order_key
+    properties:
+      order_key: {datatype: string, role: surrogate_key, required: true, description: The account reference and Kite's order ID.}
+      order_id: {datatype: string, role: natural_key, required: true}
+      account_ref: {datatype: string, role: foreign_key, required: true}
+      order_timestamp: {datatype: timestamp, role: event_time}
+      tradingsymbol: {datatype: string, role: foreign_key, required: true}
+      status: {datatype: string, role: status_enum}
+      transaction_type: {datatype: string, role: status_enum}
+      quantity: {datatype: integer, role: quantity}
+      filled_quantity: {datatype: integer, role: quantity}
+      price: {datatype: decimal, role: unit_price}
+      average_price: {datatype: decimal, role: unit_price}
+
+  Trade:
+    label: Trade
+    parent: Event
+    description: One fill of one order, with its quantity and price. A fill's value adds across fills; its price never does.
+    identity: trade_key
+    properties:
+      trade_key: {datatype: string, role: surrogate_key, required: true}
+      trade_id: {datatype: string, role: natural_key, required: true}
+      order_id: {datatype: string, role: foreign_key, required: true}
+      account_ref: {datatype: string, role: foreign_key, required: true}
+      fill_timestamp: {datatype: timestamp, role: event_time}
+      tradingsymbol: {datatype: string, role: foreign_key, required: true}
+      transaction_type: {datatype: string, role: status_enum}
+      quantity: {datatype: integer, role: quantity}
+      average_price: {datatype: decimal, role: unit_price}
+
   # --- live market data (Live-NSE-BSE MCP over IndianAPI; ADR-0011) --------
   # Public market data saved from MCP read results. Point-in-time snapshots:
   # never used in a backtest, which would need the history as it was known.
@@ -547,6 +585,56 @@ relations:
     range: BrokerAccount
     cardinality: MANY_TO_ONE
     description: One row per account segment per snapshot date.
+
+  - name: broker_order_in_broker_account
+    label: is placed in
+    inverse: has order
+    domain: BrokerOrder
+    range: BrokerAccount
+    cardinality: MANY_TO_ONE
+    description: Every order belongs to one account.
+  - name: broker_order_of_instrument
+    label: is an order for
+    inverse: is ordered as
+    domain: BrokerOrder
+    range: Instrument
+    cardinality: MANY_TO_ONE
+    description: Optional, as for Holding - only orders inside the desk's universe resolve to an Instrument.
+  - name: broker_order_on_exchange
+    label: is sent to
+    inverse: receives
+    domain: BrokerOrder
+    range: Exchange
+    cardinality: MANY_TO_ONE
+    description: The exchange (or segment, such as NFO) the order goes to.
+  - name: trade_in_broker_account
+    label: is filled in
+    inverse: has fill
+    domain: Trade
+    range: BrokerAccount
+    cardinality: MANY_TO_ONE
+    description: Every fill belongs to one account.
+  - name: trade_fills_broker_order
+    label: fills
+    inverse: is filled by
+    domain: Trade
+    range: BrokerOrder
+    cardinality: MANY_TO_ONE
+    description: A fill belongs to one order; an order can have several fills.
+  - name: trade_of_instrument
+    label: is a fill of
+    inverse: is traded as
+    domain: Trade
+    range: Instrument
+    cardinality: MANY_TO_ONE
+    description: Optional, as for Holding.
+  - name: trade_on_exchange
+    label: is filled on
+    inverse: fills
+    domain: Trade
+    range: Exchange
+    cardinality: MANY_TO_ONE
+    description: The exchange the fill happened on.
 
   - name: fundamental_metric_of_instrument
     label: reports on
