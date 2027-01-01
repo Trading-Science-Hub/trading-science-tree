@@ -57,6 +57,7 @@ uv run tst vendor fetch                        # upstreams at their pins (strate
 uv run tst run                                 # ingest → transform → science → loop → land → research → graph
 uv run tst loop run strategy-research          # one research cycle on the current warehouse
 uv run tst kg query <name>                     # ask the knowledge graph; never read graph.json whole
+uv run tst ledger verify --base origin/main    # the ledger's chain, append-only, the hold-out sealed (rule 2)
 uv run tst pr report --base origin/main        # the PR impact report, locally
 uv run tst pr stack plan --base origin/main    # over 10 files? the split into stacked PRs (rule 9)
 uv run tst coderabbit sync --as whatifnse      # CodeRabbit comments -> issues on org project 1 (rule 8)

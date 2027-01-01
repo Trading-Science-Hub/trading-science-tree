@@ -14,6 +14,11 @@ repository's own.
 | `<project>` · architecture | trading-india · `architecture` | `uv run tst platform check --only architecture` |
 | `<project>` · impact-gate | trading-india · `impact-gate` | `uv run tst platform run -- impact-gate trading trading-india model:<name> --decisions <ADR path>` |
 | `<project>` · kg-current | trading-india · `kg-current` | `uv run tst kg build --check && uv run tst platform check --only graph` |
+| AI governance · Provenance chain | ai-governance · `provenance` | `uv run tst ledger verify --base origin/main` (the research ledger: chain, an independent reading, append-only, the sealed hold-out) |
+| AI governance · Timestamp anchor coverage | ai-governance · `anchor` (not on pull requests, never blocks) | `ls groups/*/projects/*/research/*/anchors/*.tsr` |
+| AI governance · ASQAV compliance scan | ai-governance · `compliance-scan` (reports, never blocks) | not local: data-platform's scanner at its pin, a GitHub Action, configured by `.asqav.json` |
+| AI governance · AI control baseline | ai-governance · `air-baseline` | `uv run tst platform run -- air verify && uv run tst platform check --only "air baseline"` |
+| AI governance · Runtime governance & DORA config | ai-governance · `runtime-governance` | `uv run tst platform run -- govern check trading && uv run tst platform run -- dora check` |
 | DORA compliance · supply chain | dora · `supply-chain` | `uv run tst platform check --only dora` (files only; CI adds a Trivy SBOM and scan with `--vulns` and `--sbom`) |
 | DORA compliance · infrastructure (GitHub posture) | dora · `github-posture` (nightly, needs `DORA_GITHUB_TOKEN`) | `GH_REPO=<owner>/<repo> uv run tst platform run -- dora audit trading trading-india --no-run --no-record --live` |
 | `<project>` · recce | trading-india · `recce` | `uv run tst platform run -- tool recce ci trading trading-india` (needs data-platform's artifact store) |
@@ -48,6 +53,11 @@ repository's own.
 - **impact-gate.** A changed model that feeds a metric or an exposure is a breaking radius.
   It passes once a decision record (`decisions/ADR-*.md`) is in the same change; the gate
   then reports the radius instead of blocking. Name the owners in the PR.
+- **Provenance chain.** `tst ledger verify` names the line. A content or hash mismatch is an
+  edited record; "append-only" means a line at the merge base changed or went missing; a
+  hold-out change means `holdout.yaml` was touched. None of these is fixed by editing the
+  ledger again (rule 2): revert the commit that touched it, and add any new record through
+  `Ledger.append`.
 - **dora.** A breached DORA article. A fixable Critical or High vulnerability in `uv.lock` is
   fixed by moving the dependency; an accepted one is a dated, owned `dora.sbom.exceptions`
   entry in `governance/aidf.yaml`, never a silenced scanner. `unverified` rows (no Prowler

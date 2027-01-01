@@ -1,0 +1,241 @@
+# AI agent governance, job for job as data-platform's ai-governance.yml runs it
+# (ADR-0012). Prove the record holds together, scan for the gaps it cannot see, check
+# both against a published control catalogue, and check the governance config resolves.
+#
+#   Provenance chain        This desk's record is the research ledger. It is committed,
+#                           unlike data-platform's runtime chain, so CI verifies real
+#                           evidence: the attack tests, then `tst ledger verify` against
+#                           the base (chain, an independent reading, append-only, the
+#                           sealed hold-out).
+#   Timestamp anchor        Whether anybody has timestamped a ledger head (RFC 3161
+#   coverage                tokens under research/<mode>/anchors/). It never runs on a
+#                           pull request and never blocks: a stale anchor is a fact
+#                           about the repository, not about the change.
+#   ASQAV compliance scan   data-platform's static scanner, at the commit data-platform
+#                           pins it to, over the agent code a pull request changes, with
+#                           this desk's vocabulary in .asqav.json. It posts its report on
+#                           the pull request, as data-platform's does, and never blocks.
+#                           When the pin cannot be fetched it warns and skips.
+#   AI control baseline     The control catalogue verified, coverage reported, and every
+#                           committed baseline gated by `pf air gate`.
+#   Runtime governance      Every entity's aidf overlay resolves and only tightens; the
+#   & DORA config           statutory matrix is well formed.
+#
+# pf runs at the pin through `tst platform`; nothing here imports it or runs vendor/.
+# docs/CI.md maps every job to the command that reproduces it.
+name: AI governance
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+  # For the anchor report, which asks about the repository rather than a change.
+  schedule:
+    - cron: "23 7 * * *"
+
+permissions:
+  contents: read
+
+# Pull requests supersede their own runs; every merge to main keeps its own record.
+concurrency:
+  group: ai-governance-${{ github.event_name == 'pull_request' && github.ref || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  provenance:
+    name: Provenance chain
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0   # append-only is judged against the merge base
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+      - run: uv sync --python 3.12 --frozen
+
+      # The attacks: edit a record, re-seal the history, drop a failure, touch the
+      # hold-out. A verifier whose tamper detection is broken would report a clean
+      # ledger in the next step.
+      - name: Unit tests for the chain
+        run: >
+          uv run pytest -q toolkit/tests/test_ledger_verify.py
+          groups/trading/projects/trading-india/tests/test_ledger_loop.py
+
+      - name: Verify the ledger
+        env:
+          BASE: ${{ github.event_name == 'pull_request' && format('origin/{0}', github.event.pull_request.base.ref) || github.event.before }}
+        run: |
+          set -o pipefail
+          args=()
+          if [ -n "$BASE" ] && git cat-file -e "$BASE^{commit}" 2>/dev/null; then
+            args=(--base "$BASE")
+          fi
+          { echo "## Research ledger"; echo; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          uv run tst ledger verify "${args[@]}" | tee -a "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+
+  anchor:
+    name: Timestamp anchor coverage
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Report the newest anchor
+        env:
+          MAX_AGE_DAYS: ${{ vars.LEDGER_ANCHOR_MAX_AGE_DAYS || '7' }}
+        run: |
+          shopt -s nullglob
+          tokens=(groups/*/projects/*/research/*/anchors/*.tsr)
+          if [ ${#tokens[@]} -eq 0 ]; then
+            echo "::warning title=Ledger never anchored::No RFC 3161 token is committed under research/<mode>/anchors/. The ledger's chain is intact, but its age rests on this repository's own history."
+            {
+              echo "## Timestamp anchor coverage"
+              echo
+              echo "**Never anchored.** The chain is verified by \`tst ledger verify\` and is"
+              echo "entirely this repository's own word; a timestamp token over the head is"
+              echo "what would take the repository out of the trust set."
+            } >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          newest=$(printf '%s\n' "${tokens[@]}" | sort | tail -1)
+          stamped=$(openssl ts -reply -in "$newest" -text 2>/dev/null | sed -n 's/^ *Time stamp: *//p' | head -1)
+          if [ -z "$stamped" ]; then
+            echo "::warning title=Anchor unreadable::${#tokens[@]} token(s) present, but openssl could not read the newest ($newest)."
+            exit 0
+          fi
+          then_=$(date -u -d "$stamped" +%s 2>/dev/null || echo "")
+          if [ -z "$then_" ]; then
+            echo "::warning title=Anchor time unparsed::The newest anchor reads '$stamped'."
+            exit 0
+          fi
+          age_days=$(( ($(date -u +%s) - then_) / 86400 ))
+          {
+            echo "## Timestamp anchor coverage"
+            echo
+            echo "| | |"
+            echo "|---|--:|"
+            echo "| tokens committed | ${#tokens[@]} |"
+            echo "| newest | \`$(basename "$newest")\` |"
+            echo "| stamped | $stamped |"
+            echo "| age | ${age_days}d |"
+          } >> "$GITHUB_STEP_SUMMARY"
+          if [ "$age_days" -gt "$MAX_AGE_DAYS" ]; then
+            echo "::warning title=Anchor is stale::The newest timestamp is ${age_days} days old (threshold ${MAX_AGE_DAYS})."
+          fi
+
+  compliance-scan:
+    name: ASQAV compliance scan
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      pull-requests: write   # the scanner posts its report as a comment
+    steps:
+      - uses: actions/checkout@v7
+
+      # The scanner is the one data-platform pins as a submodule at the engine's pin.
+      # Reachability is asked first, so a deleted upstream costs seconds, not a
+      # platform workspace.
+      - name: data-platform's pinned scanner
+        id: pin
+        run: |
+          read -r url pin < <(python3 -c "import json; u = next(u for u in json.load(open('vendor.lock.json'))['upstreams'] if u.get('engine')); print(u['url'], u['commit'])")
+          raw="${url/github.com/raw.githubusercontent.com}/$pin/.gitmodules"
+          scanner=""
+          if curl -fsSL "$raw" -o "$RUNNER_TEMP/gitmodules"; then
+            scanner=$(git config -f "$RUNNER_TEMP/gitmodules" --get submodule.vendor/asqav-compliance.url || true)
+          fi
+          if [ -n "$scanner" ] && git ls-remote --exit-code "$scanner" HEAD >/dev/null 2>&1; then
+            echo "present=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "present=false" >> "$GITHUB_OUTPUT"
+            echo "::warning title=ASQAV scan skipped::data-platform's vendor/asqav-compliance (${scanner:-not in its .gitmodules}) cannot be fetched. The static scan did not run; the blocking checks are unaffected."
+          fi
+
+      - uses: astral-sh/setup-uv@v6
+        if: steps.pin.outputs.present == 'true'
+        with:
+          enable-cache: true
+      - name: Platform workspace with the scanner
+        if: steps.pin.outputs.present == 'true'
+        run: |
+          uv sync --python 3.12 --frozen --no-dev --package tst
+          uv run --no-sync tst platform prepare
+          git -C .platform/data-platform submodule update --init vendor/asqav-compliance
+
+      - name: Scan agent code for governance gaps
+        id: scan
+        if: steps.pin.outputs.present == 'true'
+        continue-on-error: true
+        uses: ./.platform/data-platform/vendor/asqav-compliance
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          config: .asqav.json
+          fail-on-gaps: 'false'
+
+      - name: Summary
+        if: always()
+        run: |
+          {
+            echo "### AI agent governance scan"
+            echo
+            if [ "${{ steps.pin.outputs.present }}" != "true" ]; then
+              echo "**Not run.** data-platform's \`vendor/asqav-compliance\` could not be fetched at its pin."
+              echo
+              echo "This scan reports and never blocks. The checks that block are unaffected:"
+              echo "\`tst ledger verify\` (Provenance chain) and \`pf air gate\` (AI control baseline)."
+            else
+              echo "| Metric | Value |"
+              echo "|---|---|"
+              echo "| Compliance score | ${{ steps.scan.outputs.score }} |"
+              echo "| Agent files | ${{ steps.scan.outputs.agent-files }} |"
+              echo "| Gaps | ${{ steps.scan.outputs.gaps }} |"
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  air-baseline:
+    name: AI control baseline
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+      - run: uv sync --python 3.12 --frozen --no-dev --package tst
+      - name: Verify the vendored corpus
+        run: uv run --no-sync tst platform run -- air verify
+      - name: Coverage
+        run: |
+          for p in groups/trading/projects/*/; do
+            uv run --no-sync tst platform run --no-prepare -- air coverage trading "$(basename "$p")" --markdown >> "$GITHUB_STEP_SUMMARY"
+          done
+      - name: Committed baselines
+        run: uv run --no-sync tst platform check --no-prepare --only "air baseline"
+
+  runtime-governance:
+    name: Runtime governance & DORA config
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+      - run: uv sync --python 3.12 --frozen --no-dev --package tst
+      - name: Every entity resolves, and only tightens
+        run: |
+          uv run --no-sync tst platform run -- govern check trading
+          uv run --no-sync tst platform run --no-prepare -- dora check
+      - name: Statutory matrix
+        run: |
+          {
+            echo "## DORA statutory matrix"
+            echo
+            echo '```'
+            uv run --no-sync tst platform run --no-prepare -- dora matrix
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
