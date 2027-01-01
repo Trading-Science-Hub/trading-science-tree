@@ -1,0 +1,45 @@
+{
+  "servers": {
+    "trading-desk": {
+      "type": "stdio",
+      "command": "sh",
+      "args": [
+        "-c",
+        "cd \"$(git rev-parse --show-toplevel)\" && exec uv run --extra mcp tst mcp"
+      ]
+    },
+    "kite": {
+      "type": "http",
+      "url": "https://mcp.kite.trade/mcp"
+    },
+    "live-nse-bse": {
+      "type": "stdio",
+      "command": "sh",
+      "args": [
+        "-c",
+        "cd \"$(git rev-parse --show-toplevel)\" && exec uv run tst vendor serve Live-NSE-BSE-MCP"
+      ]
+    },
+    "algotradinghub": {
+      "type": "http",
+      "url": "https://app.algotradinghub.io/api/mcp"
+    },
+    "vibe-trading": {
+      "type": "stdio",
+      "command": "uvx",
+      "args": [
+        "--from",
+        "vibe-trading-ai",
+        "vibe-trading-mcp"
+      ]
+    },
+    "openbar": {
+      "type": "http",
+      "url": "http://127.0.0.1:19836/mcp",
+      "headers": {
+        "Authorization": "Bearer ${env:OPENBAR_API_KEY}"
+      }
+    }
+  },
+  "inputs": []
+}
