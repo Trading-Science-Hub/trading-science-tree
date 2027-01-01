@@ -76,6 +76,8 @@ uv run tst kite login --push                   # you sign in to Kite; today's to
 uv run tst kite pull                           # read-only Kite Connect pull into data/kite/<IST date>/
 uv run tst kite runs                           # the daily workflow's encrypted results, decrypted into data/
 uv run tst portfolio review                    # read-only review of the latest Kite snapshot
+uv run tst recce review --base origin/main     # Recce data diff against a built base (ADR-0016; uv sync --extra recce)
+uv run tst recce serve                         # that review in Recce's UI, on this machine
 uv run pytest -q && uv run ruff check .        # tests and lint
 ```
 

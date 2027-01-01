@@ -315,6 +315,41 @@ def _cmd_state(a) -> int:
     return 0
 
 
+def _cmd_recce(a) -> int:
+    from tst import recce  # noqa: PLC0415
+
+    if a.action == "serve":
+        return recce.serve(Path(a.state) if a.state else None, port=a.port)
+    if a.action == "base":
+        try:
+            meta = recce.prepare_base(a.ref, Path(a.out) if a.out else None)
+        except recce.ReviewError as e:
+            print(f"recce base: {e}", file=sys.stderr)
+            return 2
+        print(f"recce base: {meta['commit'][:12]} built; reuse it with --base-from")
+        return 0
+    try:
+        rv = recce.review(a.base, a.head, Path(a.out) if a.out else None, pr_url=a.pr_url,
+                          base_branch=a.base_branch, head_branch=a.head_branch,
+                          base_from=Path(a.base_from) if a.base_from else None,
+                          keep=a.keep_worktrees)
+    except recce.ReviewError as e:
+        print(f"recce review: {e}", file=sys.stderr)
+        return 2
+    for c in rv.checks:
+        print(f"{c['status']:<9} {'moved' if c.get('changed') else '':<5} {c['type']:<17} {c['name']}")
+    out = Path(rv.out)
+    if a.comment:
+        summary = (out / recce.SUMMARY_FILE).read_text(encoding="utf-8") \
+            if (out / recce.SUMMARY_FILE).exists() else ""
+        Path(a.comment).write_text(recce.comment(rv, summary, run_url=a.run_url), encoding="utf-8")
+    print(f"recce review: {len(rv.checks)} check(s) on {rv.head[:12]} against "
+          f"{rv.merge_base[:12]}; " + ("ok" if rv.ok else
+                                     f"{len(rv.failed) + len(rv.missing)} couldn't run")
+          + f"; {out / recce.STATE_FILE}", file=sys.stderr)
+    return 0 if rv.ok else 1
+
+
 def _cmd_mcp(a) -> int:
     from tst import mcp_server  # noqa: PLC0415
     mcp_server.main()
@@ -455,6 +490,27 @@ def parser() -> argparse.ArgumentParser:
     k.add_argument("--identity", help="runs: the age identity file (default: secrets.toml "
                                       "age_identity, or ~/.config/age/kite.txt)")
     k.set_defaults(fn=_cmd_kite)
+
+    rc = sub.add_parser("recce", help="Recce data diff against a base built from synthetic data (ADR-0016)")
+    rc.add_argument("action", choices=["review", "base", "serve"])
+    rc.add_argument("--base", default="origin/main",
+                    help="review: the ref to compare against; its merge-base with --head is built")
+    rc.add_argument("--head", default="HEAD", help="review: the commit to review (default HEAD)")
+    rc.add_argument("--ref", default="HEAD", help="base: the commit to build as a base (default HEAD)")
+    rc.add_argument("--out", help="review: the review directory (default .recce/); "
+                    "base: where the prepared base goes (default .recce/base/)")
+    rc.add_argument("--base-from", help="review: a prepared base (`tst recce base`), reused when it "
+                    "was built from the merge-base")
+    rc.add_argument("--pr-url", default="", help="review: the pull request, for Recce's state file")
+    rc.add_argument("--base-branch", default="", help="review: the base branch's name")
+    rc.add_argument("--head-branch", default="", help="review: the head branch's name")
+    rc.add_argument("--comment", help="review: also write the pull request comment here")
+    rc.add_argument("--run-url", default="", help="review: the CI run holding the state file")
+    rc.add_argument("--keep-worktrees", action="store_true",
+                    help="review: keep both builds' worktrees, for debugging")
+    rc.add_argument("--state", help="serve: the state file (default .recce/recce_state.json)")
+    rc.add_argument("--port", type=int, default=8000, help="serve: the local port")
+    rc.set_defaults(fn=_cmd_recce)
 
     at = sub.add_parser("attribution", help="whatifnse as co-author, no Claude Code line (rule 8)")
     at.add_argument("action", choices=["fix", "check", "install"])
