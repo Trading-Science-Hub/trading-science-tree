@@ -7,7 +7,9 @@ schema_version: 1
 group: trading
 display_name: Trading Science Desk
 domain: capital_markets
-lifecycle: building          # incomplete is allowed until the first live-data cycle is reviewed
+# provisioned: the plumbing exists and data-platform's gates warn. `active` makes them
+# strict; it waits for the first reviewed real-data research cycle.
+lifecycle: provisioned
 template_version: 3
 tier: standard
 owner:
@@ -20,9 +22,10 @@ data:
   residency: local
   retention_days: 3650
   erasure_sla_days: 30
-  # No personal data is ingested: prices, index levels, public strategy cards and
-  # the desk's own research records. pii-audit is expected to stay empty.
-  contains_pii: false
+  # Kite snapshots are the user's own account data (ADR-0010): personal, kept under the
+  # gitignored data/, never committed. Client ID, name and email are dropped before
+  # landing; the account is named by a one-way reference.
+  contains_pii: true
 budget:
   # This family's share of the daily agent-token ceiling: one research cycle a
   # day with the Claude proposer (~8k tokens) plus a PR-report narrative.
