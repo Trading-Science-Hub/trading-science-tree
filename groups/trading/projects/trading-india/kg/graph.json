@@ -6098,6 +6098,17 @@
    }
   },
   {
+   "id": "decision:ADR-0014",
+   "kind": "Decision",
+   "name": "ADR-0014-two-way-sync-with-data-platform",
+   "layer": "governance",
+   "label": "ADR-0014: the group lives in data-platform too, kept in step both ways without a loop",
+   "props": {
+    "path": "groups/trading/projects/trading-india/decisions/ADR-0014-two-way-sync-with-data-platform.md",
+    "status": "accepted"
+   }
+  },
+  {
    "id": "dim:backtest_trials.data_mode",
    "kind": "Dimension",
    "name": "data_mode",
@@ -18128,6 +18139,12 @@
   {
    "src": "project:trading-india",
    "dst": "decision:ADR-0013",
+   "kind": "contains",
+   "props": {}
+  },
+  {
+   "src": "project:trading-india",
+   "dst": "decision:ADR-0014",
    "kind": "contains",
    "props": {}
   },

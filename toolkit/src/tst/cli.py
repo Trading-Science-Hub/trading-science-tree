@@ -16,6 +16,8 @@
     tst attribution fix FILE | check --base REF [--body-env NAME] | install   co-author rule
     tst coderabbit sync [--pr N ...] [--as USER] [--dry-run]   CodeRabbit comments -> project issues
     tst platform prepare | run -- PF_ARGS | check [--only NAME] | sync [--check]   data-platform's pf at its pin
+    tst platform publish --target DP [--json F] [--message F] [--body F]   rebuild data-platform's copy (ADR-0014)
+    tst platform follow [--target DP] [--json F] [--write] [--body F]      has its engine passed the pin?
     tst state                                       print STATE.md
     tst mcp                                         serve the desk over MCP (stdio)
 """
@@ -256,6 +258,9 @@ def _cmd_ledger(a) -> int:
 
 
 def _cmd_platform(a) -> int:
+    if a.action in ("publish", "follow"):
+        from tst import platform_sync  # noqa: PLC0415
+        return platform_sync.main(a.action, a.args)
     from tst import platform  # noqa: PLC0415
     return platform.main(a.action, a.args, a.no_prepare, a.only)
 
@@ -410,7 +415,7 @@ def parser() -> argparse.ArgumentParser:
     c.set_defaults(fn=_cmd_coderabbit)
 
     pl = sub.add_parser("platform", help="data-platform's pf, at its pin, on this group (ADR-0012)")
-    pl.add_argument("action", choices=["prepare", "run", "check", "sync"])
+    pl.add_argument("action", choices=["prepare", "run", "check", "sync", "publish", "follow"])
     pl.add_argument("--no-prepare", action="store_true", help="reuse the workspace as it is")
     pl.add_argument("--only", action="append", help="check: only checks whose name starts with this")
     pl.add_argument("args", nargs=argparse.REMAINDER, help="run: the pf command and its arguments")
