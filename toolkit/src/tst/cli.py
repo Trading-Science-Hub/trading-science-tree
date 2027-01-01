@@ -13,6 +13,7 @@
     tst export data-platform --target PATH [--dry-run] [--force] [--platform-kinds-only]
     tst eval check                                  validate group eval cases
     tst data-science init [GROUP/PROJECT ...] | check   every project's data-science module
+    tst rag build | ask "QUESTION" [--as-of D] [--generator G] | eval [--check] | status   the RAG (ADR-0017)
     tst portfolio status | land | review [--warehouse] [--snapshot DIR]   Kite read-only review
     tst kite login [--push] [--paste] | pull [--out DIR] | status [--check]   Kite Connect, read-only (ADR-0015)
     tst attribution fix FILE | check --base REF [--body-env NAME] | install   co-author rule
@@ -59,6 +60,11 @@ def _cmd_data_science(a) -> int:
         print(pr)
     print("data-science modules: " + (f"{len(problems)} problem(s)" if problems else "ok"))
     return 1 if problems else 0
+
+
+def _cmd_rag(a) -> int:
+    from trading_india_ds.rag import cli as rag  # noqa: PLC0415
+    return rag.main(a.args)
 
 
 def _cmd_portfolio(a) -> int:
@@ -489,6 +495,11 @@ def parser() -> argparse.ArgumentParser:
     ds.add_argument("projects", nargs="*", help="GROUP/PROJECT (default: every project)")
     ds.set_defaults(fn=_cmd_data_science)
 
+    rg = sub.add_parser("rag", add_help=False,
+                        help="trading-india's RAG over the desk's record (ADR-0017; tst rag --help)")
+    rg.add_argument("args", nargs=argparse.REMAINDER, help="build | ask | eval | status, and their options")
+    rg.set_defaults(fn=_cmd_rag)
+
     pf = sub.add_parser("portfolio", help="read-only Kite portfolio review (ADR-0010)")
     pf.add_argument("action", choices=["status", "land", "review"])
     pf.add_argument("--warehouse", action="store_true", help="review from the portfolio marts")
@@ -571,6 +582,9 @@ def parser() -> argparse.ArgumentParser:
 
 
 def main(argv: list[str] | None = None) -> int:
+    argv = sys.argv[1:] if argv is None else list(argv)
+    if argv[:1] == ["rag"]:     # the module's own parser, --help included
+        return _cmd_rag(argparse.Namespace(args=argv[1:]))
     a = parser().parse_args(argv)
     if a.cmd == "kg" and a.action == "query" and not a.name:
         parser().error("kg query needs a NAME")

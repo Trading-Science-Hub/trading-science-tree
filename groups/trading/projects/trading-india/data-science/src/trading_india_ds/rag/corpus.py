@@ -3,7 +3,8 @@
 A document is one file, or one part of a file, with the moment it became known:
 
 - a file tracked in this repository is dated by the last commit that changed it. A file
-  changed in the working tree but not yet committed is dated now;
+  changed in the working tree but not yet committed is dated by that change (its
+  modification time), which is after every commit;
 - a file from a pinned upstream is dated by the later of two times: the pinned commit,
   and the first commit of this repository that pinned it. The desk could not have read
   it before both.
@@ -156,8 +157,15 @@ def tracked(repo: Path) -> list[str]:
     return [p for p in _git("ls-files", "-z", cwd=repo).split("\0") if p]
 
 
+def _mtime(path: Path) -> str:
+    return datetime.fromtimestamp(path.stat().st_mtime, UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
 def last_changed(repo: Path, rel_paths: list[str]) -> dict[str, str]:
-    """Each path's last commit time (UTC); a path changed in the working tree is dated now."""
+    """Each path's last commit time (UTC). A path changed in the working tree is dated by its
+    modification time, or its last commit if that is later: after every commit, so no past
+    question sees the change, and the same from one call to the next, so the corpus's
+    fingerprint holds still while nothing is edited."""
     out: dict[str, str] = {}
     if not rel_paths:
         return out
@@ -168,11 +176,12 @@ def last_changed(repo: Path, rel_paths: list[str]) -> dict[str, str]:
             stamp = _utc(line[2:])
         elif line and line not in out and stamp:
             out[line] = stamp
-    now = _now()
     for line in _git("status", "--porcelain", "--", *rel_paths, cwd=repo).splitlines():
-        out[line[3:].strip().strip('"')] = now
+        p = line[3:].strip().strip('"')
+        if (repo / p).exists():
+            out[p] = max(out.get(p, ""), _mtime(repo / p))
     for p in rel_paths:
-        out.setdefault(p, now)
+        out.setdefault(p, _mtime(repo / p) if (repo / p).exists() else _now())
     return out
 
 

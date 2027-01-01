@@ -123,7 +123,7 @@ Loop memory: `decisions/loop-memory.yaml`, 0 entries. Delivery: `groups/trading/
 - **Policy.** `governance/policy.yaml` layers over the group's and the platform floor and may only tighten; the capabilities present add `agent-settings-schema-valid`, `entity-isolation-enforced`, `vendor-is-read-only`.
 - **Evals.** 0 hand-written cases in `evals/cases/`, generated ones gitignored; `pf evals trading trading-india` runs them, `pf evals-gate` on an agent-surface change.
 - **The onboarding ladder.** `pf align trading trading-india`: `import` → `ontology` → `dialect` → `layers` → `metrics` → `review`; each stage may write only its own globs.
-- **Decisions.** 16 ADRs in `decisions/`; 0 capability pages in `docs/`.
+- **Decisions.** 17 ADRs in `decisions/`; 0 capability pages in `docs/`.
 
 ## 7. The subprojects, and their harness
 
