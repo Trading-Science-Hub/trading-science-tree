@@ -2,7 +2,9 @@ version: 2
 
 models:
   - name: dim_broker_accounts
-    description: Each Kite account's latest entitlements (no personal identifiers).
+    description: |
+      Each Kite account's latest entitlements.
+      No client ID, name or email: the account is a salted reference.
     meta: {ontology_class: BrokerAccount}
     columns:
       - {name: account_ref, meta: {role: natural_key}, data_tests: [unique, not_null]}
@@ -32,6 +34,25 @@ models:
         data_tests: [{between: {arguments: {min_value: 0, max_value: 1.000001}}}]
       - {name: sector, meta: {role: status_enum}}
       - {name: in_research_universe, meta: {role: flag}}
+  - name: fct_mf_holdings_daily
+    description: |
+      Mutual fund holdings per snapshot, valued at the last NAV.
+      Units are fractional, so they stay apart from the demat holdings.
+    meta: {ontology_class: Holding}
+    columns:
+      - {name: holding_id, meta: {role: natural_key}, data_tests: [unique, not_null]}
+      - {name: account_ref, meta: {role: foreign_key, links_to: BrokerAccount}}
+      - {name: snapshot_date, meta: {role: event_time}}
+      - {name: isin, meta: {role: status_enum}}
+      - {name: fund, meta: {role: free_text}}
+      - {name: units, meta: {role: quantity}}
+      - {name: average_price, meta: {role: unit_price}}
+      - {name: last_price, meta: {role: unit_price}}
+      - {name: market_value, meta: {role: money_amount}}
+      - {name: cost_value, meta: {role: money_amount}}
+      - {name: unrealised_pnl, meta: {role: money_amount}}
+      - {name: reported_pnl, meta: {role: money_amount}}
+      - {name: return_on_cost, meta: {role: return_fraction}}
   - name: fct_portfolio_positions_daily
     description: Open positions (net view) per snapshot.
     meta: {ontology_class: Position}
@@ -53,7 +74,9 @@ models:
       - {name: net, meta: {role: money_amount}}
       - {name: available_cash, meta: {role: money_amount}}
   - name: fct_broker_prices_daily
-    description: Kite daily closes and log returns for the holdings and NIFTY50.
+    description: |
+      Kite daily closes and log returns.
+      For the holdings and NIFTY50; the review's risk numbers read it.
     meta: {ontology_class: PriceBar}
     columns:
       - {name: candle_id, meta: {role: natural_key}, data_tests: [unique, not_null]}

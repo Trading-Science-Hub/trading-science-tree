@@ -41,6 +41,112 @@ semantic_models:
         expr: holding_id
         non_additive_dimension: {name: snapshot_date, window_choice: max}
 
+  - name: mf_holdings
+    description: Mutual fund holdings per account per snapshot date.
+    model: ref('fct_mf_holdings_daily')
+    defaults:
+      agg_time_dimension: snapshot_date
+    entities:
+      - {name: mf_holding, type: primary, expr: holding_id}
+      - {name: account, type: foreign, expr: account_ref}
+    dimensions:
+      - name: snapshot_date
+        type: time
+        type_params: {time_granularity: day}
+      - {name: fund, type: categorical}
+    measures:
+      - name: mf_market_value_sum
+        agg: sum
+        expr: market_value
+        non_additive_dimension: {name: snapshot_date, window_choice: max}
+      - name: mf_cost_value_sum
+        agg: sum
+        expr: cost_value
+        non_additive_dimension: {name: snapshot_date, window_choice: max}
+      - name: mf_rows
+        agg: count
+        expr: holding_id
+        non_additive_dimension: {name: snapshot_date, window_choice: max}
+
+  - name: account_funds
+    description: Funds per account segment per snapshot date.
+    model: ref('fct_account_funds_daily')
+    defaults:
+      agg_time_dimension: snapshot_date
+    entities:
+      - {name: funds_row, type: primary, expr: funds_id}
+      - {name: account, type: foreign, expr: account_ref}
+    dimensions:
+      - name: snapshot_date
+        type: time
+        type_params: {time_granularity: day}
+      - {name: segment, type: categorical}
+    measures:
+      - name: available_cash_sum
+        agg: sum
+        expr: available_cash
+        non_additive_dimension: {name: snapshot_date, window_choice: max}
+      - name: net_funds_sum
+        agg: sum
+        expr: net
+        non_additive_dimension: {name: snapshot_date, window_choice: max}
+
+  - name: portfolio_positions
+    description: Open positions (net view) per account per snapshot date.
+    model: ref('fct_portfolio_positions_daily')
+    defaults:
+      agg_time_dimension: snapshot_date
+    entities:
+      - {name: position, type: primary, expr: position_id}
+      - {name: account, type: foreign, expr: account_ref}
+    dimensions:
+      - name: snapshot_date
+        type: time
+        type_params: {time_granularity: day}
+      - {name: product, type: categorical}
+      - {name: in_research_universe, type: categorical}
+    measures:
+      - name: position_rows
+        agg: count
+        expr: position_id
+        non_additive_dimension: {name: snapshot_date, window_choice: max}
+      - name: positions_pnl_sum
+        agg: sum
+        expr: pnl
+        non_additive_dimension: {name: snapshot_date, window_choice: max}
+
+  - name: broker_accounts
+    description: Kite accounts and their latest entitlements.
+    model: ref('dim_broker_accounts')
+    defaults:
+      agg_time_dimension: as_of_date
+    entities:
+      - {name: account, type: primary, expr: account_ref}
+    dimensions:
+      - name: as_of_date
+        type: time
+        type_params: {time_granularity: day}
+      - {name: broker, type: categorical}
+      - {name: has_fno_product, type: categorical}
+    measures:
+      - {name: account_rows, agg: count_distinct, expr: account_ref}
+
+  - name: broker_prices
+    description: Kite daily closes and log returns per symbol.
+    model: ref('fct_broker_prices_daily')
+    defaults:
+      agg_time_dimension: trade_date
+    entities:
+      - {name: broker_candle, type: primary, expr: candle_id}
+    dimensions:
+      - name: trade_date
+        type: time
+        type_params: {time_granularity: day}
+      - {name: tradingsymbol, type: categorical}
+    measures:
+      - {name: broker_log_return_sum, agg: sum, expr: log_ret_1d}
+      - {name: broker_return_sessions, agg: sum, expr: "case when log_ret_1d is not null then 1 else 0 end"}
+
 metrics:
   - name: portfolio_market_value
     label: Portfolio market value (INR)
@@ -64,3 +170,52 @@ metrics:
     label: Holdings
     type: simple
     type_params: {measure: holdings_rows}
+  - name: mf_market_value
+    label: Mutual fund value (INR)
+    description: Latest snapshot in the window; group by fund.
+    type: simple
+    type_params: {measure: mf_market_value_sum}
+  - name: mf_cost_value
+    label: Mutual fund cost (INR)
+    type: simple
+    type_params: {measure: mf_cost_value_sum}
+  - name: mf_holdings_count
+    label: Mutual fund holdings
+    type: simple
+    type_params: {measure: mf_rows}
+  - name: available_cash
+    label: Available cash (INR)
+    description: Latest snapshot in the window; group by segment.
+    type: simple
+    type_params: {measure: available_cash_sum}
+  - name: account_net_funds
+    label: Net funds (INR)
+    type: simple
+    type_params: {measure: net_funds_sum}
+  - name: open_positions
+    label: Open positions
+    type: simple
+    type_params: {measure: position_rows}
+  - name: positions_pnl
+    label: Positions P&L (INR)
+    type: simple
+    type_params: {measure: positions_pnl_sum}
+  - name: broker_accounts
+    label: Kite accounts
+    type: simple
+    type_params: {measure: account_rows}
+  - name: broker_avg_daily_log_return
+    label: Mean daily log return (Kite)
+    description: Group by tradingsymbol. Unadjusted closes, so a split day is in it.
+    type: ratio
+    type_params: {numerator: broker_log_return_sum, denominator: broker_return_sessions}
+  - name: broker_log_return_sum
+    label: Kite log return sum
+    type: simple
+    type_params: {measure: broker_log_return_sum}
+    config: {meta: {ratio_component: true}}
+  - name: broker_return_sessions
+    label: Kite sessions with a return
+    type: simple
+    type_params: {measure: broker_return_sessions}
+    config: {meta: {ratio_component: true}}
