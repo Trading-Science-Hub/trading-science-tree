@@ -1,0 +1,29 @@
+trading-science-tree
+Copyright (c) 2026 Trading-Science-Hub contributors. MIT License (LICENSE).
+
+This repository pins and reads, but does not redistribute or execute, the following
+upstreams (vendor.lock.json). Their content is fetched at a pinned commit by
+`tst vendor fetch` and keeps its own licence:
+
+- ath-quant-desk — MIT, Copyright (c) 2026 Giacomo Ghinelli.
+  The research pipeline (R/B/V1-V6) and the desk roles in .claude/agents are adapted from it.
+- india-day-trader-skill — MIT, Copyright (c) 2026 Jake Schincariol.
+- awesome-claude-trading — code MIT, written content CC BY 4.0,
+  Copyright (c) 2026 RitOnchain (https://github.com/RitOnchain/awesome-claude-trading),
+  via the whatifnse fork. The strategy cards are parsed into the warehouse unchanged;
+  every row carries its source path and commit. Changes made: parsed into structured
+  fields (title, tagline, level table, sections); no text is altered.
+- Vibe-Trading — MIT, Copyright (c) 2026 Vibe-Trading Contributors.
+- OpenBar — MIT, Copyright (c) 2026 margbug01.
+- kite-mcp-server — MIT, Copyright (c) 2025 Zerodha Tech (via the whatifnse fork).
+  Its tool reference defines the read-only Kite modes in gate.yaml `broker:`; the
+  hosted server at mcp.kite.trade is Zerodha's and is used under its own terms.
+- Live-NSE-BSE-MCP — MIT, Copyright (c) 2025 GKDEV (https://github.com/GirishKumarDV/Live-NSE-BSE-MCP),
+  via the whatifnse fork. Served to agents at its pin by `tst vendor serve`; never
+  copied or imported. The data it returns is IndianAPI's (https://indianapi.in/), under
+  IndianAPI's terms, and is not redistributed by this repository.
+- The hedge-fund-manager skill adapts the idea of "AI Hedge Fund Manager Using
+  Zerodha's MCP & OpenAI" by Kushal Banda (2025); no code is copied.
+
+Market data fetched in `yahoo` mode is subject to its provider's terms; it is not
+redistributed by this repository.

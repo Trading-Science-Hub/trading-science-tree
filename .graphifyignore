@@ -1,0 +1,18 @@
+# What graphify (the code knowledge graph) skips. The data knowledge graph is
+# groups/*/projects/*/kg/graph.json, built by `tst kg build`.
+.venv/
+vendor/
+groups/*/projects/*/data/
+groups/*/projects/*/transform/target/
+groups/*/projects/*/research/*/ledger.jsonl
+groups/*/projects/*/kg/graph.json
+uv.lock
+AGENTS.md
+GEMINI.md
+QWEN.md
+GROK.md
+KIWI.md
+OLLAMA.md
+.ollama/
+.agents/
+.github/copilot-instructions.md

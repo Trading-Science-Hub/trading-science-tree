@@ -1,0 +1,108 @@
+# Machine-readable policy. Read by `tst gate` (CI and the PR report), by the
+# Claude Code PreToolUse hook (`tst gate hook`), and by the research loop.
+# Modelled on Atomz-org/data-platform's gate.yaml, which is modelled on
+# loop-engineering's. Hand-maintained; changing it is a reviewed PR.
+version: 1
+
+# ----------------------------------------------------------------- paths ----
+# What no agent may write, in any session. `tst gate hook` denies the tool call;
+# `tst gate --base <ref>` fails CI for a PR that does it anyway.
+paths:
+  read_only:
+    - pattern: "vendor/**"
+      reason: "Pinned upstreams are read-only. A pin moves only in a human-reviewed `tst vendor bump` PR."
+    - pattern: "groups/*/projects/*/research/*/holdout.yaml"
+      reason: "The hold-out boundary is sealed once. Moving it turns the hold-out into development data."
+  append_only:
+    - pattern: "groups/*/projects/*/research/*/ledger.jsonl"
+      reason: "Every trial stays counted (the deflated Sharpe depends on it). Append; never edit or delete."
+  generated:
+    # Written only by `tst agents sync` from CLAUDE.md; edit CLAUDE.md, or add
+    # under 'Proposed shared rules' in any of them and the sync hoists it.
+    - pattern: "AGENTS.md"
+    - pattern: "GEMINI.md"
+    - pattern: "QWEN.md"
+    - pattern: "GROK.md"
+    - pattern: "KIWI.md"
+    - pattern: "OLLAMA.md"
+    - pattern: ".github/copilot-instructions.md"
+    - pattern: ".ollama/Modelfile"
+    - pattern: ".gemini/settings.json"
+    - pattern: ".qwen/settings.json"
+    - pattern: ".cursor/mcp.json"
+    - pattern: ".vscode/mcp.json"
+    - pattern: ".agents/skills/**"
+    - pattern: "groups/*/projects/*/kg/graph.json"
+    - pattern: "groups/*/projects/*/kg/context_card.md"
+    - pattern: "groups/*/okf/**"
+    - pattern: "groups/*/kg/group_card.md"
+    - pattern: "STATE.md"
+  maintainer:
+    # Allowed, but only as a human decision in a reviewed PR — never an agent's.
+    - pattern: "vendor.lock.json"
+      reason: "Moving an upstream pin is a maintainer decision (docs/upstreams.md)."
+    - pattern: "gate.yaml"
+      reason: "The gate grades every PR; changing it changes what passes."
+    - pattern: "LOOP.md"
+      reason: "Autonomy levels are granted here, from the ledger's record."
+    - pattern: "groups/*/projects/*/config/costs_*.yaml"
+      reason: "Cost schedules move every result; a change needs the source circular in the PR."
+    - pattern: "groups/*/projects/*/config/portfolio_policy.yaml"
+      reason: "The portfolio review's risk limits; loosening one is a human decision, never an agent's."
+  secrets:
+    - pattern: "**/.env"
+    - pattern: "**/secrets.toml"
+    - pattern: "**/*.pem"
+
+# ------------------------------------------------------------- research -----
+# Pre-registered pass criteria for every strategy revision. The loop copies this
+# block into each card and hashes it into the ledger before any stage runs, so a
+# criterion changed after a result is visible as a new hash, never a quiet edit.
+research:
+  holdout_fraction: 0.2          # most recent 20% of sessions, sealed (ath-quant-desk charter §4)
+  rf_annual: 0.065               # India 91-day T-bill, approximate; Sharpe is excess of this
+  min_trades: 12                 # rebalances in the development window
+  pass_bar:                      # V1 baseline and V6 hold-out
+    min_sharpe: 0.40
+    max_drawdown: 0.35           # fraction; -35% is the worst tolerated
+    max_annual_turnover: 30.0    # one-way, x equity per year
+  optimization:                  # V2
+    min_improvement: 0.10        # Sharpe gain needed to move off the defaults
+    min_neighbourhood_stability: 0.50
+  robustness:                    # V3
+    cost_multiplier: 2.0
+    min_stressed_sharpe: 0.10
+    min_bootstrap_p05_sharpe: -0.50
+    blocks: 4
+    min_block_consistency: 0.50
+  walk_forward:                  # V4 (warnings only)
+    warn_below_efficiency: 0.30
+  selection_bias:                # V5
+    min_deflated_sharpe: 0.50    # the luck line
+    warn_deflated_sharpe: 0.90   # the confidence line
+    max_pbo: 0.50
+    pbo_blocks: 10
+
+# --------------------------------------------------------------- autonomy ---
+# The research loop's rung on the ladder (LOOP.md). Promotion is computed from
+# the ledger and confirmed by a human; demotion is automatic on a revert.
+autonomy:
+  strategy-research: L1
+
+# ----------------------------------------------------------------- broker ---
+# The one broker connection: Zerodha Kite through its MCP server (`kite` in
+# .mcp.json), read-only (ADR-0010). `tst gate hook` refuses every mcp__kite__*
+# call whose tool and mode are not listed here. It is an allow-list, so a write
+# mode added upstream stays refused. The modes come from the pinned
+# vendor/kite-mcp-server/docs/03-reference/01-tools.md.
+broker:
+  mcp_server: kite
+  read_only:
+    portfolio: [profile, margins, holdings, positions]
+    orders: [list, history, trades, all_trades, approval_status, permissions]
+    gtt: [list]
+    market: [quote, ltp, ohlc, historical, search, option_chain]
+    alerts: [get]
+    mutual_funds: [holdings]
+    session: [status]
+    help: any            # no Kite call: bundled workflows only

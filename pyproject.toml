@@ -1,0 +1,46 @@
+[project]
+name = "trading-science-tree"
+version = "0.1.0"
+description = "End-to-end quant trading data science: dlt ingestion, dbt semantic layer, ontology + knowledge graph, ML models and a self-improving strategy research loop. Shaped as a data-platform group."
+license = "MIT"
+requires-python = ">=3.11,<3.13"
+dependencies = ["tst", "trading_india"]
+
+[project.optional-dependencies]
+# The research loop's LLM proposer. Without it the deterministic proposer runs.
+llm = ["anthropic>=0.40"]
+# `tst mcp`: the knowledge graph and research ledger over MCP.
+mcp = ["mcp>=1.2"]
+# Extra learners the model zoo picks up when installed. Never required.
+ml-extra = ["lightgbm>=4.3", "xgboost>=2.0"]
+# MetricFlow: `mf validate-configs` / `mf query` over the semantic layer.
+semantic = ["dbt-metricflow[duckdb]>=0.13.0"]
+
+# Same shape as Atomz-org/data-platform: every project under groups/*/projects/*
+# is a workspace member, so a project copied from here into the platform joins
+# its workspace without an edit (integration/data-platform/README.md).
+[tool.uv.workspace]
+members = ["toolkit", "groups/*/projects/*"]
+
+[tool.uv.sources]
+tst = { workspace = true }
+trading_india = { workspace = true }
+
+[tool.uv]
+package = false
+
+[dependency-groups]
+dev = ["pytest>=8", "ruff>=0.6"]
+
+[tool.pytest.ini_options]
+testpaths = ["toolkit/tests", "groups/trading/projects/trading-india/tests"]
+addopts = "-q"
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+extend-exclude = ["vendor"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+ignore = ["E501"]

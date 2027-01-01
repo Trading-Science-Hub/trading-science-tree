@@ -1,0 +1,38 @@
+# Python / tooling
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+*.egg-info/
+build/
+dist/
+
+# Warehouses, pipeline state and science outputs: rebuilt by `tst run`
+groups/*/projects/*/data/
+*.duckdb
+*.duckdb.wal
+.ci/
+
+# dbt
+groups/*/projects/*/transform/target/
+groups/*/projects/*/transform/logs/
+groups/*/projects/*/transform/dbt_packages/
+groups/*/projects/*/transform/.user.yml
+
+# Pinned upstream clones (`tst vendor fetch`). vendor.lock.json is the record of truth.
+# If the repository moves to SHA-1 and the upstreams become submodules, delete this line.
+vendor/
+
+# Secrets — also blocked by gate.yaml
+.env
+.env.*
+!.env.example
+**/.dlt/secrets.toml
+*.pem
+
+# Local caches of agent tools
+graphify-out/cache/
+.claude/settings.local.json
+.DS_Store
