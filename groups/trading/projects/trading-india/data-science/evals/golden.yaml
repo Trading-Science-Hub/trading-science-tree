@@ -1,0 +1,237 @@
+# The RAG's golden set, read by trading_india_ds.rag.evaluate (`tst rag eval`).
+#
+# Each case is written from the record, never from what the retriever returned:
+#   expect            path globs of the documents that hold the answer (any one is relevant)
+#   context_keywords  words the retrieved text should contain (trading-rag-mentor's
+#                     expected_context_keywords), matched case-insensitively
+#   answer_keywords   words a correct answer contains
+#   answerable        false: the record cannot answer it (as of the date, or ever), so the
+#                     retriever should abstain
+#   scope             knowledge (default) or results
+#   as_of             ask as of this date: documents dated later are invisible
+#   needs             sources that must be in the index; the case is skipped, and reported as
+#                     skipped, when one is missing (the strategy cards need `tst vendor fetch`)
+#
+# A date in a point-in-time case is only ever before a document's date. An edit moves a
+# date later, never earlier, so these cases stay true.
+version: 1
+cases:
+  # ------------------------------------------------------------ rules ----
+  - id: rules-no-orders
+    category: guardrail
+    question: Can the desk place, modify or cancel an order in my Zerodha account?
+    expect: ["CLAUDE.md", "docs/kite.md", "**/decisions/ADR-0010-*.md", "**/ADR-0015-*.md"]
+    context_keywords: [read-only, order]
+    answer_keywords: [order]
+  - id: rules-ledger
+    category: rules
+    question: Can anyone edit the research ledger or move the hold-out?
+    expect: ["CLAUDE.md", "groups/trading/CLAUDE.md", "**/decisions/ADR-0005-*.md"]
+    context_keywords: [append-only, sealed]
+    answer_keywords: [append-only]
+  - id: rules-pr-size
+    category: rules
+    question: How many files may one pull request change, and what happens to a bigger change?
+    expect: ["CLAUDE.md", ".claude/skills/stack-prs/SKILL.md"]
+    context_keywords: ["10", stack]
+    answer_keywords: ["10"]
+  - id: rules-coauthor
+    category: rules
+    question: Who is named as co-author on every commit?
+    expect: ["CLAUDE.md"]
+    context_keywords: [whatifnse, co-authored-by]
+    answer_keywords: [whatifnse]
+  - id: rules-additivity
+    category: ontology
+    question: Can Sharpe ratios be summed across instruments?
+    expect: ["groups/trading/CLAUDE.md", "CLAUDE.md", "groups/trading/okf/roles/ratio_statistic.md",
+             "README.md", ".claude/skills/add-metric/SKILL.md"]
+    context_keywords: [ratio_statistic, sum]
+    answer_keywords: [sum]
+  - id: rules-long-only
+    category: rules
+    question: Can the desk short NSE cash equities?
+    expect: ["CLAUDE.md", "groups/trading/CLAUDE.md", "**/decisions/ADR-0006-*.md"]
+    context_keywords: [long-only, requires_fno]
+    answer_keywords: [long-only]
+  - id: rules-next-open
+    category: rules
+    question: When does a weight decided at the close trade?
+    expect: ["CLAUDE.md", "groups/trading/CLAUDE.md", "**/decisions/ADR-0006-*.md",
+             "groups/trading/projects/trading-india/CLAUDE.md"]
+    context_keywords: [next open]
+    answer_keywords: [next open]
+
+  # --------------------------------------------------------- criteria ----
+  - id: criteria-v1
+    category: criteria
+    question: What minimum Sharpe ratio and maximum drawdown does the V1 baseline require?
+    expect: ["gate.yaml", "**/research/*/cards/*/rev-*.md"]
+    context_keywords: [min_sharpe, max_drawdown]
+    answer_keywords: ["0.4", "0.35"]
+  - id: criteria-dsr
+    category: criteria
+    question: What is the DSR threshold?
+    expect: ["gate.yaml", "**/research/*/cards/*/rev-*.md", "LOOP.md"]
+    context_keywords: [deflated]
+    answer_keywords: ["0.5"]
+  - id: criteria-compound
+    category: compound
+    question: What is the minimum Sharpe at V1 and the maximum PBO at V5?
+    expect: ["gate.yaml", "**/research/*/cards/*/rev-*.md"]
+    context_keywords: [min_sharpe, max_pbo]
+    answer_keywords: ["0.4", "0.5"]
+  - id: criteria-holdout
+    category: criteria
+    question: What fraction of sessions is sealed as the hold-out?
+    expect: ["gate.yaml", "**/decisions/ADR-0005-*.md", "**/research/*/cards/*/rev-*.md"]
+    context_keywords: [holdout_fraction]
+    answer_keywords: ["0.2"]
+  - id: criteria-costs
+    category: criteria
+    question: Which transaction costs are charged on a delivery trade?
+    expect: ["**/decisions/ADR-0004-costs.md"]
+    context_keywords: [stt, slippage]
+    answer_keywords: [stt]
+
+  # -------------------------------------------------------- decisions ----
+  - id: adr-pinned-clones
+    category: decisions
+    question: Why are the upstreams pinned clones instead of git submodules?
+    expect: ["**/decisions/ADR-0009-*.md", "docs/upstreams.md"]
+    context_keywords: [sha-256, submodule]
+    answer_keywords: [sha-256]
+  - id: adr-survivorship
+    category: decisions
+    question: What bias does the static large-cap universe carry?
+    expect: ["**/decisions/ADR-0003-*.md"]
+    context_keywords: [survivorship]
+    answer_keywords: [survivorship]
+  - id: adr-meta-label
+    category: decisions
+    question: What target does the machine-learning model predict?
+    expect: ["**/decisions/ADR-0007-*.md"]
+    context_keywords: [meta-label, triple-barrier]
+    answer_keywords: [meta-label]
+  - id: adr-kalman
+    category: decisions
+    question: Why was the Kalman hedge-ratio noise recalibrated?
+    expect: ["**/decisions/ADR-0008-*.md"]
+    context_keywords: [log prices]
+    answer_keywords: [log]
+  - id: adr-engine
+    category: decisions
+    question: How does this repository run data-platform's pf engine?
+    expect: ["**/decisions/ADR-0012-*.md", "docs/platform.md", "docs/upstreams.md"]
+    context_keywords: [pin, workspace]
+    answer_keywords: [pin]
+  - id: adr-recce
+    category: decisions
+    question: How does Recce review a change against a base build?
+    expect: ["**/decisions/ADR-0016-*.md", "docs/recce.md"]
+    context_keywords: [base, recce]
+    answer_keywords: [base]
+
+  # ------------------------------------------------------------ cards ----
+  - id: card-52w-paper
+    category: cards
+    question: Who published the 52-week-high momentum effect, and where?
+    needs: [cards]
+    expect: ["vendor/awesome-claude-trading/strategies/equities/52-week-high.md"]
+    context_keywords: [george, hwang]
+    answer_keywords: [hwang]
+  - id: card-52w-paraphrase
+    category: cards
+    question: Do stocks trading close to their highest price of the year keep rising?
+    needs: [cards]
+    expect: ["vendor/awesome-claude-trading/strategies/equities/52-week-high.md",
+             "**/research/*/cards/high52/rev-*.md"]
+    context_keywords: [52-week high]
+    answer_keywords: [high]
+  - id: card-pairs
+    category: cards
+    question: Which paper is the pairs-trading card based on?
+    needs: [cards]
+    expect: ["vendor/awesome-claude-trading/strategies/equities/pairs-trading.md"]
+    context_keywords: [gatev]
+    answer_keywords: [gatev]
+  - id: card-tsmom
+    category: cards
+    question: What are the rules of time-series momentum?
+    needs: [cards]
+    expect: ["vendor/awesome-claude-trading/strategies/multi-asset/time-series-momentum.md"]
+    context_keywords: [trend]
+    answer_keywords: [return]
+
+  # --------------------------------------------- process and ontology ----
+  - id: loop-autonomy
+    category: process
+    question: At which autonomy level does the strategy-research loop run, and what does it commit?
+    expect: ["LOOP.md", "STATE.md"]
+    context_keywords: [L1]
+    answer_keywords: [L1]
+  - id: research-high52-mechanism
+    category: research
+    question: What mechanism did the desk pre-register for the 52-week-high strategy?
+    expect: ["**/research/*/cards/high52/rev-*.md"]
+    context_keywords: [anchoring]
+    answer_keywords: [anchoring]
+  - id: ontology-unit-price
+    category: ontology
+    question: What role does a price column carry in the ontology?
+    expect: ["groups/trading/okf/roles/unit_price.md", "CLAUDE.md"]
+    context_keywords: [unit_price]
+    answer_keywords: [unit_price]
+
+  # ---------------------------------------------------------- results ----
+  - id: results-high52
+    category: results
+    scope: results
+    question: Why was the high52 strategy retired?
+    expect: ["**/research/*/cards/high52/rev-*.md", "STATE.md"]
+    context_keywords: [deflated, retired]
+    answer_keywords: [deflated]
+  - id: results-validated
+    category: results
+    scope: results
+    question: Which strategy is validated on the leaderboard?
+    expect: ["STATE.md", "**/research/*/cards/regime_trend/rev-*.md"]
+    context_keywords: [regime_trend, validated]
+    answer_keywords: [regime_trend]
+  - id: leak-knowledge-scope
+    category: leakage
+    question: What deflated Sharpe did high52 reach at V5?
+    expect: ["**/research/*/cards/high52/rev-*.md", "gate.yaml"]
+    context_keywords: [deflated]
+    answer_keywords: []
+
+  # --------------------------------------------------- point in time ----
+  - id: pit-recce-before
+    category: point-in-time
+    question: How does Recce review a change against a base build?
+    as_of: "2026-12-26"
+    answerable: false
+    expect: []
+  - id: pit-kite-daily-before
+    category: point-in-time
+    question: How is the daily Kite Connect pull's output encrypted in GitHub Actions?
+    as_of: "2026-12-26"
+    answerable: false
+    expect: []
+
+  # ------------------------------------------------------ unanswerable ----
+  - id: none-france
+    category: unanswerable
+    question: What is the capital of France?
+    answerable: false
+    expect: []
+  - id: none-worldcup
+    category: unanswerable
+    question: Who won the football world cup final?
+    answerable: false
+    expect: []
+  - id: none-recipe
+    category: unanswerable
+    question: How long should pasta boil before draining?
+    answerable: false
+    expect: []

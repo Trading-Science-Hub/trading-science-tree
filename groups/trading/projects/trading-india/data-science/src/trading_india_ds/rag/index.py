@@ -1,8 +1,8 @@
 """The index: BM25 for exact terms and dense vectors for meaning, over the same chunks.
 
-- **Tokens.** Lower case, with a light plural stemmer. A compound identifier
-  (`xsmom_12_1`, `ADR-0016`, `0.5`) is kept whole and also split into its parts, so a
-  question naming a strategy id or a threshold matches it exactly.
+- **Tokens.** Lower case, with a light stemmer (plurals, then -ed, -ing and a final e). A
+  compound identifier (`xsmom_12_1`, `ADR-0016`, `0.5`) is kept whole and also split into its
+  parts, so a question naming a strategy id or a threshold matches it exactly.
 - **BM25** (Okapi, k1 = 1.5, b = 0.75, as in Rag-Equity-Research-Agent) is precomputed
   as one sparse weight matrix, so a query costs one column slice and one sum.
 - **Dense vectors.** The default is latent semantic analysis: TF-IDF (sublinear, smoothed)
@@ -43,14 +43,14 @@ most my no nor not now of off on once only or other our ours out over own same s
 some such than that the their theirs them then there these they this those through to too
 under until up very was we were what when where which while who whom why will with would you
 your yours one also may might must shall us via per e g ie eg etc
+happen happens happened many much
 """.split())
+# The last line holds words a question asks with that say nothing of its topic ("how many",
+# "what happens"): rare in the record, they would weigh most in the evidence measure.
 
 
-def _stem(word: str) -> str:
-    """Harman's S-stemmer: plural endings only ('rules' and 'rule' meet; 'loss' stays). It is
-    applied to questions and chunks alike, so a stem need not be a word."""
-    if len(word) <= 3 or not word.isalpha():
-        return word
+def _plural(word: str) -> str:
+    """Harman's S-stemmer: 'rules' and 'rule' meet; 'loss' and 'analysis' stay."""
     if word.endswith("ies") and not word.endswith(("eies", "aies")):
         return word[:-3] + "y"
     if word.endswith("es") and not word.endswith(("aes", "ees", "oes", "ses", "xes")):
@@ -58,6 +58,24 @@ def _stem(word: str) -> str:
     if word.endswith("s") and not word.endswith(("us", "ss", "is")):
         return word[:-1]
     return word
+
+
+def _stem(word: str) -> str:
+    """Plurals, then -ed and -ing, then a final e, wherever four letters remain: 'charges',
+    'charged' and 'charge' meet, as do 'trade', 'traded' and 'trading'. Applied to questions
+    and chunks alike, so a stem need not be a word."""
+    if len(word) <= 3 or not word.isalpha():
+        return word
+    w = _plural(word)
+    for suffix in ("ing", "ed"):
+        if w.endswith(suffix) and len(w) - len(suffix) >= 4:
+            w = w[:-len(suffix)]
+            if len(w) >= 5 and w[-1] == w[-2] and w[-1] not in "lsz":
+                w = w[:-1]                                  # stopped -> stop
+            break
+    if w.endswith("e") and len(w) >= 5:
+        w = w[:-1]
+    return w
 
 
 def tokenize(text: str) -> list[str]:
