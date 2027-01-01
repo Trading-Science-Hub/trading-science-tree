@@ -58,7 +58,10 @@ def test_vendor_lock_lists_the_pinned_upstreams():
     ups = vendor.load()
     assert {u.name for u in ups} == {"ath-quant-desk", "india-day-trader-skill",
                                      "awesome-claude-trading", "Vibe-Trading", "OpenBar",
-                                     "kite-mcp-server", "Live-NSE-BSE-MCP", "data-platform"}
+                                     "kite-mcp-server", "Live-NSE-BSE-MCP", "data-platform",
+                                     # trading-india's data-science RAG reads these three
+                                     "Rag-Equity-Research-Agent", "Agentic-RAG-System",
+                                     "trading-rag-mentor"}
     assert all(len(u.commit) == 40 and u.license for u in ups)
     raw = {u["name"]: u for u in json.loads((paths.root() / vendor.LOCK).read_text())["upstreams"]}
     assert raw["data-platform"]["engine"]["cli"] == "pf"                          # ADR-0012
@@ -82,6 +85,12 @@ def test_export_into_a_fake_platform(tmp_path):
     g = json.loads((proj / "kg" / "graph.json").read_text())
     assert "Strategy" not in {n["kind"] for n in g["nodes"]}
     assert not (tmp_path / "vendor").exists() and not (tmp_path / "provenance").exists()
+
+
+def test_export_leaves_a_data_science_modules_upstream_clones_behind():
+    names = ["vendor", "src", "evals", "module.yaml"]
+    assert export._ignore("groups/trading/projects/trading-india/data-science", names) == {"vendor"}
+    assert export._ignore("groups/trading/projects/trading-india/data-science/src", ["vendor"]) == set()
 
 
 def test_export_refuses_a_non_platform_target(tmp_path):

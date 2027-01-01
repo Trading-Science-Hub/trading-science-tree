@@ -1,8 +1,11 @@
 # Upstreams
 
-Eight repositories are pinned in `vendor.lock.json` and fetched read-only into `vendor/`
-by `uv run tst vendor fetch`. They are **data to this repository**: read, parsed or
-referenced, never imported or executed by the pipeline. Two of them run, each only
+Eleven repositories are pinned in `vendor.lock.json` and fetched read-only by
+`uv run tst vendor fetch`. Eight land in `vendor/`. The three that trading-india's
+data-science RAG reads land in that module, at
+`groups/trading/projects/trading-india/data-science/vendor/` (see
+[A module's upstreams](#a-modules-upstreams)). They are **data to this repository**: read,
+parsed or referenced, never imported or executed by the pipeline. Two of them run, each only
 through its launcher and at its pin, never from `vendor/`:
 
 - **Live-NSE-BSE-MCP** is an MCP server. `tst vendor serve` runs it for an agent, built
@@ -20,7 +23,10 @@ through its launcher and at its pin, never from `vendor/`:
 | [whatifnse/OpenBar](https://github.com/whatifnse/OpenBar) | `29fa77b5` | MIT | local market terminal with an HTTP MCP endpoint | optional `openbar` server in `.mcp.json` (`http://127.0.0.1:19836/mcp`, `OPENBAR_API_KEY`) |
 | [whatifnse/kite-mcp-server](https://github.com/whatifnse/kite-mcp-server) | `a9a2957a` | MIT | Zerodha's Kite MCP: tool modes, response shapes, client setup | its tool reference defines the read-only modes in `gate.yaml` `broker:`; agents connect to the hosted `kite` server at `mcp.kite.trade` (docs/kite.md, ADR-0010) |
 | [whatifnse/Live-NSE-BSE-MCP](https://github.com/whatifnse/Live-NSE-BSE-MCP) | `75cedc20` | MIT | MCP server over IndianAPI: fundamentals, analyst targets, news, market lists, mutual funds, commodities | `live-nse-bse` server in `.mcp.json`, run by `tst vendor serve`; its saved results land through the `nse_bse` dlt source (docs/live-nse-bse.md, ADR-0011) |
-| [Atomz-org/data-platform](https://github.com/Atomz-org/data-platform) | `89817c79` | Apache-2.0 | the platform this group is built for: the `pf` engine (ontology conformance, knowledge graph, impact analysis, architecture and harness maps, loops, governance, DORA evidence, Dagster) and the checks it runs on every pull request | `tst platform` runs `pf` at the pin with this group exported into an isolated workspace; CI runs the platform's pull-request checks through it (docs/platform.md, ADR-0012) |
+| [Atomz-org/data-platform](https://github.com/Atomz-org/data-platform) | `68495af7` | Apache-2.0 | the platform this group is built for: the `pf` engine (ontology conformance, knowledge graph, impact analysis, architecture and harness maps, loops, governance, DORA evidence, Dagster) and the checks it runs on every pull request | `tst platform` runs `pf` at the pin with this group exported into an isolated workspace; CI runs the platform's pull-request checks through it (docs/platform.md, ADR-0012) |
+| [whatifnse/Rag-Equity-Research-Agent](https://github.com/whatifnse/Rag-Equity-Research-Agent) | `8db4c797` | MIT | `src/rag/`: hybrid search (BM25 beside dense vectors, merged by reciprocal-rank fusion), structure-aware chunking that merges small pieces, keyword and cross-encoder reranking | adapted, not imported, in `trading_india_ds.rag`; sparse checkout of `src/rag/`, two docs and `tests/test_rag.py`, so its 31 MB of demo media stays on GitHub |
+| [whatifnse/Agentic-RAG-System](https://github.com/whatifnse/Agentic-RAG-System) | `f050e871` | MIT | a tool-calling agent that retrieves before it answers and cites what it used; contextual chunking | reimplemented offline and deterministic in `trading_india_ds.rag`; its LangChain, Groq and Supabase stack is not used |
+| [whatifnse/trading-rag-mentor](https://github.com/whatifnse/trading-rag-mentor) | `e29cfbe9` | MIT | chunking, retrieval and evaluation notes; the shape of a golden question set; momentum and price-action transcripts | the evaluation follows its golden-set shape; the transcripts can be indexed on this machine as a separately labelled corpus and never enter a commit |
 
 The documentation sites [vibetrading.wiki](https://vibetrading.wiki/home/) and
 AlgoTradingHub's [connect-your-ai](https://algotradinghub.io/docs/connect-your-ai) guide
@@ -45,6 +51,29 @@ Options, for a maintainer to choose:
    `vendor-drift` workflow reports movement.
 3. **Mirror the upstreams as SHA-256 repositories** in the organization and submodule
    the mirrors. This works, but it means maintaining mirrors.
+
+## A module's upstreams
+
+An upstream that only one project's data-science module reads lives in that module, at
+`groups/<group>/projects/<project>/data-science/vendor/<name>`, beside the code that
+reads it. Everything else about it is the same as `vendor/`:
+
+- **gitignored**: `.gitignore`'s `vendor/` has no leading slash, so it matches there too;
+- **read-only**: `gate.yaml` names `groups/*/projects/*/data-science/vendor/**`;
+- **left behind by the export**: `tst platform publish` and `tst export` copy a module's code,
+  never its clones, so data-platform's copy of the group carries no third-party tree;
+- **recorded in `vendor.lock.json`** like any other pin, with the same drift check.
+
+These three are what the request "add them as submodules inside the module" comes to in
+this repository: git cannot record them as submodules until the repository is SHA-1 (see
+[above](#why-pinned-clones-and-not-submodules-yet)), so they are pinned clones at the path a submodule would have.
+
+### Sparse checkouts
+
+An entry with `sparse` lists git's non-cone patterns (`/src/rag/`, `/LICENSE`). `tst vendor
+fetch` checks out only those paths, and because the clone is blobless, git never downloads
+the rest. Rag-Equity-Research-Agent takes about 0.4 MB on disk this way instead of about 32 MB. Drop the
+list from the lock and the next fetch widens the clone to the whole tree, at the same pin.
 
 ## Moving a pin
 

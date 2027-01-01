@@ -124,7 +124,7 @@ Requirements: [uv](https://docs.astral.sh/uv/) and git. uv installs Python 3.12.
 ```bash
 git clone https://github.com/Trading-Science-Hub/trading-science-tree && cd trading-science-tree
 uv sync                                   # toolkit + project + dbt-duckdb, Python 3.12
-uv run tst vendor fetch                   # the eight upstreams at their pins (read-only)
+uv run tst vendor fetch                   # the eleven upstreams at their pins (read-only)
 uv run tst run                            # all seven stages on synthetic data
 uv run tst state                          # the desk's state and leaderboard
 ```
@@ -157,7 +157,7 @@ Optional extras: `uv sync --extra llm` adds the Claude proposer and PR narration
 ├── gate.yaml                     # path policy + pre-registered research criteria + autonomy
 ├── LOOP.md                       # loops, autonomy ladder, promotion rules
 ├── STATE.md                      # desk state, regenerated every research cycle
-├── vendor.lock.json              # eight pinned upstreams (fetched into vendor/, gitignored)
+├── vendor.lock.json              # eleven pinned upstreams (vendor/ and a module's data-science/vendor/, gitignored)
 ├── .claude/                      # settings + hooks, 9 subagents, 7 skills
 ├── .agents/skills/               # skill mirror for agents that read that path
 ├── .mcp.json                     # trading-desk (this repo), kite (read-only), live-nse-bse, algotradinghub, vibe-trading, openbar
