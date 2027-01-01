@@ -2,7 +2,9 @@ version: 2
 
 models:
   - name: dim_instruments
-    description: The traded universe (current NIFTY 50 large caps; carries survivorship bias on live data, ADR-0003).
+    description: |
+      The traded universe: the current NIFTY 50 large caps.
+      It carries survivorship bias on live data (ADR-0003).
     meta: {ontology_class: Instrument}
     columns:
       - {name: instrument_id, meta: {role: natural_key}, data_tests: [unique, not_null]}
@@ -18,7 +20,9 @@ models:
     columns:
       - {name: index_code, meta: {role: natural_key}, data_tests: [unique, not_null]}
   - name: dim_trading_calendar
-    description: Observed NSE sessions (days the benchmark printed). Holidays are absences, never a hard-coded list.
+    description: |
+      Observed NSE sessions.
+      A session is a day the benchmark printed. Holidays are absences, never a hard-coded list.
     meta: {ontology_class: TradingSession}
     columns:
       - {name: trade_date, meta: {role: event_time}, data_tests: [unique, not_null]}
@@ -27,7 +31,9 @@ models:
       - {name: is_week_end_session, meta: {role: flag}}
       - {name: days_since_prior_session, meta: {role: quantity}}
   - name: fct_daily_bars
-    description: One row per instrument per session with adjusted prices and returns. Prices never summed.
+    description: |
+      Adjusted prices and returns per instrument per session.
+      Prices are never summed.
     meta: {ontology_class: PriceBar}
     columns:
       - {name: bar_id, meta: {role: natural_key}, data_tests: [unique, not_null]}

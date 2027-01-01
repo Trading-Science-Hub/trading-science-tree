@@ -6259,6 +6259,46 @@
    }
   },
   {
+   "id": "dim:market_regimes.index_code",
+   "kind": "Dimension",
+   "name": "index_code",
+   "layer": "semantic",
+   "label": "market_regimes.index_code",
+   "props": {
+    "type": "categorical"
+   }
+  },
+  {
+   "id": "dim:market_regimes.regime_date",
+   "kind": "Dimension",
+   "name": "regime_date",
+   "layer": "semantic",
+   "label": "market_regimes.regime_date",
+   "props": {
+    "type": "time"
+   }
+  },
+  {
+   "id": "dim:market_regimes.regime_label",
+   "kind": "Dimension",
+   "name": "regime_label",
+   "layer": "semantic",
+   "label": "market_regimes.regime_label",
+   "props": {
+    "type": "categorical"
+   }
+  },
+  {
+   "id": "dim:market_regimes.rule_based_state",
+   "kind": "Dimension",
+   "name": "rule_based_state",
+   "layer": "semantic",
+   "label": "market_regimes.rule_based_state",
+   "props": {
+    "type": "categorical"
+   }
+  },
+  {
    "id": "dim:model_forecasts.forecast_date",
    "kind": "Dimension",
    "name": "forecast_date",
@@ -6356,6 +6396,36 @@
    "label": "stock_fundamentals.snapshot_date",
    "props": {
     "type": "time"
+   }
+  },
+  {
+   "id": "dim:stock_news.news_source",
+   "kind": "Dimension",
+   "name": "news_source",
+   "layer": "semantic",
+   "label": "stock_news.news_source",
+   "props": {
+    "type": "categorical"
+   }
+  },
+  {
+   "id": "dim:stock_news.snapshot_date",
+   "kind": "Dimension",
+   "name": "snapshot_date",
+   "layer": "semantic",
+   "label": "stock_news.snapshot_date",
+   "props": {
+    "type": "time"
+   }
+  },
+  {
+   "id": "dim:stock_news.tradingsymbol",
+   "kind": "Dimension",
+   "name": "tradingsymbol",
+   "layer": "semantic",
+   "label": "stock_news.tradingsymbol",
+   "props": {
+    "type": "categorical"
    }
   },
   {
@@ -6696,7 +6766,7 @@
    "kind": "Metric",
    "name": "confident_calls",
    "layer": "semantic",
-   "label": "Forecasts above 0.5 with a realised 10-day return (ratio component)",
+   "label": "Calls above 0.5 with a 10-day outcome",
    "props": {
     "ratio_component": true,
     "type": "simple"
@@ -6707,7 +6777,7 @@
    "kind": "Metric",
    "name": "confident_hits",
    "layer": "semantic",
-   "label": "Forecasts above 0.5 followed by a positive 10-day return (ratio component)",
+   "label": "Calls above 0.5 that rose in 10 days",
    "props": {
     "ratio_component": true,
     "type": "simple"
@@ -6718,7 +6788,7 @@
    "kind": "Metric",
    "name": "deflated_sharpe_count",
    "layer": "semantic",
-   "label": "Trials with a deflated Sharpe ratio (ratio component)",
+   "label": "Trials with a deflated Sharpe",
    "props": {
     "ratio_component": true,
     "type": "simple"
@@ -6729,7 +6799,7 @@
    "kind": "Metric",
    "name": "deflated_sharpe_sum",
    "layer": "semantic",
-   "label": "Sum of deflated Sharpe ratios (ratio component)",
+   "label": "Deflated Sharpe sum",
    "props": {
     "ratio_component": true,
     "type": "simple"
@@ -6751,7 +6821,7 @@
    "kind": "Metric",
    "name": "forecasts",
    "layer": "semantic",
-   "label": "Forecasts (ratio component)",
+   "label": "Forecasts",
    "props": {
     "ratio_component": true,
     "type": "simple"
@@ -6762,7 +6832,7 @@
    "kind": "Metric",
    "name": "gross_weight_sum",
    "layer": "semantic",
-   "label": "Sum of gross target weights (ratio component)",
+   "label": "Gross target weight sum",
    "props": {
     "ratio_component": true,
     "type": "simple"
@@ -6784,7 +6854,7 @@
    "kind": "Metric",
    "name": "index_log_return_sum",
    "layer": "semantic",
-   "label": "Sum of benchmark daily log returns (ratio component)",
+   "label": "Benchmark log return sum",
    "props": {
     "ratio_component": true,
     "type": "simple"
@@ -6795,7 +6865,7 @@
    "kind": "Metric",
    "name": "index_sessions",
    "layer": "semantic",
-   "label": "Benchmark sessions (ratio component)",
+   "label": "Benchmark sessions",
    "props": {
     "ratio_component": true,
     "type": "simple"
@@ -6806,7 +6876,7 @@
    "kind": "Metric",
    "name": "log_return_sq_sum",
    "layer": "semantic",
-   "label": "Sum of squared daily log returns (ratio component)",
+   "label": "Squared log return sum",
    "props": {
     "ratio_component": true,
     "type": "simple"
@@ -6817,7 +6887,7 @@
    "kind": "Metric",
    "name": "log_return_sum",
    "layer": "semantic",
-   "label": "Sum of daily log returns (ratio component)",
+   "label": "Log return sum",
    "props": {
     "ratio_component": true,
     "type": "simple"
@@ -6892,11 +6962,23 @@
    }
   },
   {
+   "id": "metric:news_items",
+   "kind": "Metric",
+   "name": "news_items",
+   "layer": "semantic",
+   "label": "News headlines",
+   "props": {
+    "description": "Headlines at the latest snapshot in the window; group by tradingsymbol.",
+    "ratio_component": false,
+    "type": "simple"
+   }
+  },
+  {
    "id": "metric:passed_trials",
    "kind": "Metric",
    "name": "passed_trials",
    "layer": "semantic",
-   "label": "Passed trials (ratio component)",
+   "label": "Passed trials",
    "props": {
     "ratio_component": true,
     "type": "simple"
@@ -6953,7 +7035,7 @@
    "kind": "Metric",
    "name": "prob_up_sum",
    "layer": "semantic",
-   "label": "Sum of forecast probabilities (ratio component)",
+   "label": "Sum of forecast probabilities",
    "props": {
     "ratio_component": true,
     "type": "simple"
@@ -6964,7 +7046,7 @@
    "kind": "Metric",
    "name": "realised_count",
    "layer": "semantic",
-   "label": "Forecasts with a realised 10-day return (ratio component)",
+   "label": "Forecasts with a realised 10-day return",
    "props": {
     "ratio_component": true,
     "type": "simple"
@@ -6975,7 +7057,7 @@
    "kind": "Metric",
    "name": "realised_up",
    "layer": "semantic",
-   "label": "Forecasts followed by a positive 10-day return (ratio component)",
+   "label": "Forecasts followed by a positive 10-day return",
    "props": {
     "ratio_component": true,
     "type": "simple"
@@ -7005,6 +7087,18 @@
    }
   },
   {
+   "id": "metric:regime_sessions",
+   "kind": "Metric",
+   "name": "regime_sessions",
+   "layer": "semantic",
+   "label": "Regime sessions",
+   "props": {
+    "description": "Group by regime_label for the share of sessions in each regime.",
+    "ratio_component": false,
+    "type": "simple"
+   }
+  },
+  {
    "id": "metric:sessions",
    "kind": "Metric",
    "name": "sessions",
@@ -7020,7 +7114,7 @@
    "kind": "Metric",
    "name": "sharpe_count",
    "layer": "semantic",
-   "label": "Trials with a Sharpe ratio (ratio component)",
+   "label": "Trials with a Sharpe ratio",
    "props": {
     "ratio_component": true,
     "type": "simple"
@@ -7031,7 +7125,7 @@
    "kind": "Metric",
    "name": "sharpe_sum",
    "layer": "semantic",
-   "label": "Sum of trial Sharpe ratios (ratio component)",
+   "label": "Sum of trial Sharpe ratios",
    "props": {
     "ratio_component": true,
     "type": "simple"
@@ -7042,7 +7136,7 @@
    "kind": "Metric",
    "name": "signal_sessions",
    "layer": "semantic",
-   "label": "Sessions with a signal (ratio component)",
+   "label": "Sessions with a signal",
    "props": {
     "ratio_component": true,
     "type": "simple"
@@ -7086,7 +7180,7 @@
    "kind": "Metric",
    "name": "trial_count",
    "layer": "semantic",
-   "label": "Trials (ratio component)",
+   "label": "Trials",
    "props": {
     "ratio_component": true,
     "type": "simple"
@@ -7119,7 +7213,7 @@
    "kind": "Metric",
    "name": "up_sessions",
    "layer": "semantic",
-   "label": "Up sessions (ratio component)",
+   "label": "Up sessions",
    "props": {
     "ratio_component": true,
     "type": "simple"
@@ -7160,7 +7254,7 @@
    "layer": "marts",
    "label": "dim_instruments",
    "props": {
-    "description": "The traded universe (current NIFTY 50 large caps; carries survivorship bias on live data, ADR-0003).",
+    "description": "The traded universe: the current NIFTY 50 large caps.\nIt carries survivorship bias on live data (ADR-0003).\n",
     "materialized": "table",
     "ontology_class": "Instrument",
     "path": "models/marts/core/dim_instruments.sql"
@@ -7185,7 +7279,7 @@
    "layer": "marts",
    "label": "dim_strategies",
    "props": {
-    "description": "Implemented strategies, the published card each implements, and their latest research status.",
+    "description": "Implemented strategies and their latest research status.\nEach names the published card it implements.\n",
     "materialized": "table",
     "ontology_class": "Strategy",
     "path": "models/marts/strategy/dim_strategies.sql",
@@ -7201,7 +7295,7 @@
    "layer": "marts",
    "label": "dim_trading_calendar",
    "props": {
-    "description": "Observed NSE sessions (days the benchmark printed). Holidays are absences, never a hard-coded list.",
+    "description": "Observed NSE sessions.\nA session is a day the benchmark printed. Holidays are absences, never a hard-coded list.\n",
     "materialized": "table",
     "ontology_class": "TradingSession",
     "path": "models/marts/core/dim_trading_calendar.sql"
@@ -7230,7 +7324,7 @@
    "layer": "marts",
    "label": "fct_backtest_trials",
    "props": {
-    "description": "Every validation-stage trial from the append-only ledger.",
+    "description": "Every validation trial in the ledger.\nRead from the append-only, hash-chained research ledger.\n",
     "materialized": "table",
     "ontology_class": "BacktestTrial",
     "path": "models/marts/strategy/fct_backtest_trials.sql",
@@ -7262,7 +7356,7 @@
    "layer": "marts",
    "label": "fct_daily_bars",
    "props": {
-    "description": "One row per instrument per session with adjusted prices and returns. Prices never summed.",
+    "description": "Adjusted prices and returns per instrument per session.\nPrices are never summed.\n",
     "materialized": "table",
     "ontology_class": "PriceBar",
     "path": "models/marts/core/fct_daily_bars.sql"
@@ -7275,7 +7369,7 @@
    "layer": "marts",
    "label": "fct_feature_store_daily",
    "props": {
-    "description": "The ML feature store. One row per instrument per session; every feature uses data up to that session's close only. Strategies and models read it through science/panel.py and declare which columns they use (knowledge-graph edges).\n",
+    "description": "The ML feature store: one row per instrument per session.\nEvery feature uses data up to that session's close only. Strategies and models read it\nthrough science/panel.py and declare which columns they use (knowledge-graph edges).\n",
     "materialized": "table",
     "ontology_class": "MarketFeature",
     "path": "models/marts/science/fct_feature_store_daily.sql"
@@ -14309,6 +14403,30 @@
    "props": {}
   },
   {
+   "src": "metric:news_items",
+   "dst": "dim:stock_news.news_source",
+   "kind": "grouped_by",
+   "props": {}
+  },
+  {
+   "src": "metric:news_items",
+   "dst": "dim:stock_news.snapshot_date",
+   "kind": "grouped_by",
+   "props": {}
+  },
+  {
+   "src": "metric:news_items",
+   "dst": "dim:stock_news.tradingsymbol",
+   "kind": "grouped_by",
+   "props": {}
+  },
+  {
+   "src": "metric:news_items",
+   "dst": "model:fct_stock_news",
+   "kind": "measures",
+   "props": {}
+  },
+  {
    "src": "metric:passed_trials",
    "dst": "dim:backtest_trials.data_mode",
    "kind": "grouped_by",
@@ -14521,6 +14639,36 @@
   {
    "src": "metric:realised_up",
    "dst": "model:fct_model_forecasts_daily",
+   "kind": "measures",
+   "props": {}
+  },
+  {
+   "src": "metric:regime_sessions",
+   "dst": "dim:market_regimes.index_code",
+   "kind": "grouped_by",
+   "props": {}
+  },
+  {
+   "src": "metric:regime_sessions",
+   "dst": "dim:market_regimes.regime_date",
+   "kind": "grouped_by",
+   "props": {}
+  },
+  {
+   "src": "metric:regime_sessions",
+   "dst": "dim:market_regimes.regime_label",
+   "kind": "grouped_by",
+   "props": {}
+  },
+  {
+   "src": "metric:regime_sessions",
+   "dst": "dim:market_regimes.rule_based_state",
+   "kind": "grouped_by",
+   "props": {}
+  },
+  {
+   "src": "metric:regime_sessions",
+   "dst": "model:fct_market_regimes_daily",
    "kind": "measures",
    "props": {}
   },
@@ -15852,6 +16000,30 @@
   },
   {
    "src": "model:fct_market_regimes_daily",
+   "dst": "dim:market_regimes.index_code",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "model:fct_market_regimes_daily",
+   "dst": "dim:market_regimes.regime_date",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "model:fct_market_regimes_daily",
+   "dst": "dim:market_regimes.regime_label",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "model:fct_market_regimes_daily",
+   "dst": "dim:market_regimes.rule_based_state",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "model:fct_market_regimes_daily",
    "dst": "test:not_null_fct_market_regimes_daily_regime_id",
    "kind": "tested_by",
    "props": {}
@@ -16412,6 +16584,24 @@
    "src": "model:fct_stock_news",
    "dst": "concept:NewsItem",
    "kind": "realises",
+   "props": {}
+  },
+  {
+   "src": "model:fct_stock_news",
+   "dst": "dim:stock_news.news_source",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "model:fct_stock_news",
+   "dst": "dim:stock_news.snapshot_date",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "model:fct_stock_news",
+   "dst": "dim:stock_news.tradingsymbol",
+   "kind": "has_column",
    "props": {}
   },
   {

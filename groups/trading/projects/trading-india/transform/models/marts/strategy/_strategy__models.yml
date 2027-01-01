@@ -2,14 +2,18 @@ version: 2
 
 models:
   - name: dim_strategies
-    description: Implemented strategies, the published card each implements, and their latest research status.
+    description: |
+      Implemented strategies and their latest research status.
+      Each names the published card it implements.
     meta: {ontology_class: Strategy}
     columns:
       - {name: strategy_id, meta: {role: natural_key}, data_tests: [unique, not_null]}
       - name: research_status
         data_tests: [{accepted_values: {arguments: {values: ['validated', 'retired', 'not_run']}}}]
   - name: fct_backtest_trials
-    description: Every validation-stage trial from the append-only ledger.
+    description: |
+      Every validation trial in the ledger.
+      Read from the append-only, hash-chained research ledger.
     meta: {ontology_class: BacktestTrial}
     columns:
       - {name: trial_id, meta: {role: natural_key}, data_tests: [unique, not_null]}
