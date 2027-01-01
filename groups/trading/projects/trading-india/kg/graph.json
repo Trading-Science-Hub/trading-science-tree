@@ -3256,6 +3256,182 @@
    }
   },
   {
+   "id": "col:seed:exchanges.country_code",
+   "kind": "Column",
+   "name": "country_code",
+   "layer": "seed",
+   "label": "exchanges.country_code",
+   "props": {
+    "role": "geo_country",
+    "seed": "exchanges"
+   }
+  },
+  {
+   "id": "col:seed:exchanges.exchange_code",
+   "kind": "Column",
+   "name": "exchange_code",
+   "layer": "seed",
+   "label": "exchanges.exchange_code",
+   "props": {
+    "role": "natural_key",
+    "seed": "exchanges"
+   }
+  },
+  {
+   "id": "col:seed:exchanges.exchange_name",
+   "kind": "Column",
+   "name": "exchange_name",
+   "layer": "seed",
+   "label": "exchanges.exchange_name",
+   "props": {
+    "role": "free_text",
+    "seed": "exchanges"
+   }
+  },
+  {
+   "id": "col:seed:exchanges.mic",
+   "kind": "Column",
+   "name": "mic",
+   "layer": "seed",
+   "label": "exchanges.mic",
+   "props": {
+    "role": "status_enum",
+    "seed": "exchanges"
+   }
+  },
+  {
+   "id": "col:seed:exchanges.timezone",
+   "kind": "Column",
+   "name": "timezone",
+   "layer": "seed",
+   "label": "exchanges.timezone",
+   "props": {
+    "role": "status_enum",
+    "seed": "exchanges"
+   }
+  },
+  {
+   "id": "col:seed:instruments.currency_code",
+   "kind": "Column",
+   "name": "currency_code",
+   "layer": "seed",
+   "label": "instruments.currency_code",
+   "props": {
+    "role": "currency_code",
+    "seed": "instruments"
+   }
+  },
+  {
+   "id": "col:seed:instruments.exchange_code",
+   "kind": "Column",
+   "name": "exchange_code",
+   "layer": "seed",
+   "label": "instruments.exchange_code",
+   "props": {
+    "role": "foreign_key",
+    "seed": "instruments"
+   }
+  },
+  {
+   "id": "col:seed:instruments.instrument_id",
+   "kind": "Column",
+   "name": "instrument_id",
+   "layer": "seed",
+   "label": "instruments.instrument_id",
+   "props": {
+    "role": "natural_key",
+    "seed": "instruments"
+   }
+  },
+  {
+   "id": "col:seed:instruments.instrument_name",
+   "kind": "Column",
+   "name": "instrument_name",
+   "layer": "seed",
+   "label": "instruments.instrument_name",
+   "props": {
+    "role": "free_text",
+    "seed": "instruments"
+   }
+  },
+  {
+   "id": "col:seed:instruments.sector",
+   "kind": "Column",
+   "name": "sector",
+   "layer": "seed",
+   "label": "instruments.sector",
+   "props": {
+    "role": "status_enum",
+    "seed": "instruments"
+   }
+  },
+  {
+   "id": "col:seed:instruments.yahoo_symbol",
+   "kind": "Column",
+   "name": "yahoo_symbol",
+   "layer": "seed",
+   "label": "instruments.yahoo_symbol",
+   "props": {
+    "role": "status_enum",
+    "seed": "instruments"
+   }
+  },
+  {
+   "id": "col:seed:market_indices.exchange_code",
+   "kind": "Column",
+   "name": "exchange_code",
+   "layer": "seed",
+   "label": "market_indices.exchange_code",
+   "props": {
+    "role": "foreign_key",
+    "seed": "market_indices"
+   }
+  },
+  {
+   "id": "col:seed:market_indices.index_code",
+   "kind": "Column",
+   "name": "index_code",
+   "layer": "seed",
+   "label": "market_indices.index_code",
+   "props": {
+    "role": "natural_key",
+    "seed": "market_indices"
+   }
+  },
+  {
+   "id": "col:seed:market_indices.index_name",
+   "kind": "Column",
+   "name": "index_name",
+   "layer": "seed",
+   "label": "market_indices.index_name",
+   "props": {
+    "role": "free_text",
+    "seed": "market_indices"
+   }
+  },
+  {
+   "id": "col:seed:market_indices.is_volatility_index",
+   "kind": "Column",
+   "name": "is_volatility_index",
+   "layer": "seed",
+   "label": "market_indices.is_volatility_index",
+   "props": {
+    "role": "flag",
+    "seed": "market_indices"
+   }
+  },
+  {
+   "id": "col:seed:market_indices.yahoo_symbol",
+   "kind": "Column",
+   "name": "yahoo_symbol",
+   "layer": "seed",
+   "label": "market_indices.yahoo_symbol",
+   "props": {
+    "role": "status_enum",
+    "seed": "market_indices"
+   }
+  },
+  {
    "id": "col:table:kite.kite_candles.candle_id",
    "kind": "Column",
    "name": "candle_id",
@@ -7324,6 +7500,7 @@
    "props": {
     "description": "Daily time spine for the semantic layer.",
     "materialized": "table",
+    "ontology_exempt": "MetricFlow's calendar of days; it describes no entity and reads no source",
     "path": "models/utils/metricflow_time_spine.sql"
    }
   },
@@ -10204,6 +10381,7 @@
    "layer": "seed",
    "label": "exchanges",
    "props": {
+    "concept": "Exchange",
     "path": "seeds/exchanges.csv"
    }
   },
@@ -10214,6 +10392,7 @@
    "layer": "seed",
    "label": "fundamental_metric_map",
    "props": {
+    "ontology_exempt": "a mapping rule that picks FundamentalMetric rows; it describes no entity",
     "path": "seeds/fundamental_metric_map.csv"
    }
   },
@@ -10224,6 +10403,7 @@
    "layer": "seed",
    "label": "industry_sector_map",
    "props": {
+    "ontology_exempt": "a mapping rule that names sectors; it describes no entity",
     "path": "seeds/industry_sector_map.csv"
    }
   },
@@ -10234,6 +10414,7 @@
    "layer": "seed",
    "label": "instruments",
    "props": {
+    "concept": "Instrument",
     "path": "seeds/instruments.csv"
    }
   },
@@ -10244,6 +10425,7 @@
    "layer": "seed",
    "label": "market_indices",
    "props": {
+    "concept": "MarketIndex",
     "path": "seeds/market_indices.csv"
    }
   },
@@ -12000,6 +12182,18 @@
   {
    "src": "col:model:stg_strategy_library__strategy_registry.card_id",
    "dst": "concept:StrategyCard",
+   "kind": "links_to",
+   "props": {}
+  },
+  {
+   "src": "col:seed:instruments.exchange_code",
+   "dst": "concept:Exchange",
+   "kind": "links_to",
+   "props": {}
+  },
+  {
+   "src": "col:seed:market_indices.exchange_code",
+   "dst": "concept:Exchange",
    "kind": "links_to",
    "props": {}
   },
@@ -19997,6 +20191,42 @@
   },
   {
    "src": "table:seed.exchanges",
+   "dst": "col:seed:exchanges.country_code",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "table:seed.exchanges",
+   "dst": "col:seed:exchanges.exchange_code",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "table:seed.exchanges",
+   "dst": "col:seed:exchanges.exchange_name",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "table:seed.exchanges",
+   "dst": "col:seed:exchanges.mic",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "table:seed.exchanges",
+   "dst": "col:seed:exchanges.timezone",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "table:seed.exchanges",
+   "dst": "concept:Exchange",
+   "kind": "instantiates",
+   "props": {}
+  },
+  {
+   "src": "table:seed.exchanges",
    "dst": "model:dim_exchanges",
    "kind": "feeds",
    "props": {}
@@ -20011,6 +20241,48 @@
    "src": "table:seed.industry_sector_map",
    "dst": "model:fct_stock_fundamentals_daily",
    "kind": "feeds",
+   "props": {}
+  },
+  {
+   "src": "table:seed.instruments",
+   "dst": "col:seed:instruments.currency_code",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "table:seed.instruments",
+   "dst": "col:seed:instruments.exchange_code",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "table:seed.instruments",
+   "dst": "col:seed:instruments.instrument_id",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "table:seed.instruments",
+   "dst": "col:seed:instruments.instrument_name",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "table:seed.instruments",
+   "dst": "col:seed:instruments.sector",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "table:seed.instruments",
+   "dst": "col:seed:instruments.yahoo_symbol",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "table:seed.instruments",
+   "dst": "concept:Instrument",
+   "kind": "instantiates",
    "props": {}
   },
   {
@@ -20035,6 +20307,42 @@
    "src": "table:seed.instruments",
    "dst": "test:relationships_stg_market_data__daily_bars_instrument_id__instrument_id__ref_instruments_",
    "kind": "tested_by",
+   "props": {}
+  },
+  {
+   "src": "table:seed.market_indices",
+   "dst": "col:seed:market_indices.exchange_code",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "table:seed.market_indices",
+   "dst": "col:seed:market_indices.index_code",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "table:seed.market_indices",
+   "dst": "col:seed:market_indices.index_name",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "table:seed.market_indices",
+   "dst": "col:seed:market_indices.is_volatility_index",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "table:seed.market_indices",
+   "dst": "col:seed:market_indices.yahoo_symbol",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "table:seed.market_indices",
+   "dst": "concept:MarketIndex",
+   "kind": "instantiates",
    "props": {}
   },
   {

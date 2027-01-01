@@ -15,6 +15,11 @@ Checked, per group:
                    probability, rate_fraction) is allowed only behind a simple metric
                    flagged `ratio_component` — the building block of a mean, never an answer
 
+6. lineage         the chain over each project's committed knowledge graph: every dlt
+                   table and every model and seed carries a concept, the class changes
+                   between parent and child only along a relation, and the metrics,
+                   exposures and strategies read classed models (tst.kg.lineage)
+
 Rules 3 and 4 copy data-platform's `pf check` (pf.ontology.validate) so they fail here,
 offline, before `tst platform check` runs them at the pin. When the two disagree,
 `pf check` is right and this module is brought into line (docs/platform.md).
@@ -190,6 +195,16 @@ def check_dbt(o: Ontology, project_dir: Path) -> list[Issue]:
     return out
 
 
+def check_lineage(o: Ontology, project_dir: Path) -> list[Issue]:
+    from tst.kg import lineage  # noqa: PLC0415
+
+    graph = project_dir / "kg" / "graph.json"
+    if not graph.exists():
+        return [Issue("warning", paths.rel(graph), "missing — run `tst kg build`")]
+    return [Issue("error", f"{paths.rel(graph)}#{b.node}", f"lineage ({b.rule}): {b.message}")
+            for b in lineage.check_file(graph, o)]
+
+
 def validate(group: str) -> list[Issue]:
     o = load(group)
     issues = check_ontology(o)
@@ -197,6 +212,7 @@ def validate(group: str) -> list[Issue]:
         d = paths.project_dir(group, p)
         issues += check_annotations(o, d)
         issues += check_dbt(o, d)
+        issues += check_lineage(o, d)
     return issues
 
 
