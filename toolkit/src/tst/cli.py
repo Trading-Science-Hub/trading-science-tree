@@ -12,6 +12,7 @@
     tst vendor status [--offline] | fetch [--submodules] | lock | serve NAME [--dry-run|--warm]
     tst export data-platform --target PATH [--dry-run] [--force] [--platform-kinds-only]
     tst eval check                                  validate group eval cases
+    tst data-science init [GROUP/PROJECT ...] | check   every project's data-science module
     tst portfolio status | land | review [--warehouse] [--snapshot DIR]   Kite read-only review
     tst kite login [--push] [--paste] | pull [--out DIR] | status [--check]   Kite Connect, read-only (ADR-0015)
     tst attribution fix FILE | check --base REF [--body-env NAME] | install   co-author rule
@@ -38,6 +39,26 @@ def _cmd_run(a) -> int:
     done = pipeline.run(a.stages or pipeline.STAGES, budget=a.budget, with_ml=not a.no_ml)
     print("stages:", ", ".join(done))
     return 0
+
+
+def _cmd_data_science(a) -> int:
+    from tst import data_science  # noqa: PLC0415
+    targets = []
+    for t in a.projects:
+        group, _, project = t.partition("/")
+        if project not in paths.projects(group):
+            print(f"data-science: no project {t!r} (GROUP/PROJECT)", file=sys.stderr)
+            return 2
+        targets.append((group, project))
+    if a.action == "init":
+        for group, project in targets or [(g, p) for g in paths.groups() for p in paths.projects(g)]:
+            wrote = data_science.init(group, project)
+            print(f"{group}/{project}: " + (", ".join(wrote) if wrote else "module already there"))
+    problems = data_science.check(targets or None)
+    for pr in problems:
+        print(pr)
+    print("data-science modules: " + (f"{len(problems)} problem(s)" if problems else "ok"))
+    return 1 if problems else 0
 
 
 def _cmd_portfolio(a) -> int:
@@ -462,6 +483,11 @@ def parser() -> argparse.ArgumentParser:
     e = sub.add_parser("eval", help="group eval cases")
     e.add_argument("action", choices=["check"])
     e.set_defaults(fn=_cmd_eval)
+
+    ds = sub.add_parser("data-science", help="every project's data-science module (docs/data-science.md)")
+    ds.add_argument("action", choices=["init", "check"])
+    ds.add_argument("projects", nargs="*", help="GROUP/PROJECT (default: every project)")
+    ds.set_defaults(fn=_cmd_data_science)
 
     pf = sub.add_parser("portfolio", help="read-only Kite portfolio review (ADR-0010)")
     pf.add_argument("action", choices=["status", "land", "review"])
