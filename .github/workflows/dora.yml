@@ -1,0 +1,224 @@
+# DORA (Regulation (EU) 2022/2554) evidence for trading/trading-india, job for job as
+# data-platform's own dora.yml produces it for its entities (ADR-0012).
+#
+#   supply-chain    RTS (EU) 2024/1774 Art. 10. A CycloneDX SBOM of this checkout,
+#                   scanned by Trivy and judged by trading-india's patch policy (the
+#                   floor's: no fixable Critical or High, exceptions dated and owned
+#                   in governance/aidf.yaml). On every pull request that can move it,
+#                   so a vulnerable pin cannot merge, and nightly, so a CVE published
+#                   against a pin already on main turns the run red next morning.
+#
+#   github-posture  RTS Art. 16 and Art. 9. Prowler over the GitHub organisation and
+#                   the default branch's protection, read live. Nightly and on demand
+#                   only, because it needs DORA_GITHUB_TOKEN (Administration: read),
+#                   which a pull request must never see. Without that secret the scan
+#                   is skipped with a warning and its checks stay `unverified`:
+#                   "no scan ran" never reads as "no findings".
+#
+# Both end in `pf dora audit` at the pin, through `tst platform`, writing the evidence
+# matrix to .tmp/dora/ and archiving it with the scans it was judged from. The audit
+# runs with --no-record: data-platform's provenance chain belongs to data-platform's
+# checkout, and this repository's hash-chained record is the research ledger.
+# Trivy and Prowler are commands, installed isolated, never workspace dependencies.
+# docs/CI.md maps each job to the command that reproduces it.
+name: DORA compliance
+
+on:
+  schedule:
+    - cron: "30 2 * * *"   # 02:30 UTC, daily
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - "uv.lock"
+      - "pyproject.toml"
+      - "toolkit/pyproject.toml"
+      - "groups/*/projects/*/pyproject.toml"
+      - "groups/*/projects/*/governance/**"
+      - "groups/*/projects/*/air.yaml"
+      - "groups/*/air.yaml"
+      - "groups/*/notify.yaml"
+      - "vendor.lock.json"
+      - ".github/workflows/dora.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dora-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  TRIVY_VERSION: ${{ vars.DORA_TRIVY_VERSION || 'v0.74.0' }}
+  # The PyPI fallback only; the job installs Prowler from data-platform's pin when it can.
+  PROWLER_VERSION: ${{ vars.DORA_PROWLER_VERSION || '5.43.0' }}
+
+jobs:
+  supply-chain:
+    name: Supply chain (RTS Art. 10)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+      - run: uv sync --python 3.12 --frozen --no-dev --package tst
+
+      - name: Trivy
+        # By sha, as data-platform pins it: a tag is a moving reference.
+        uses: aquasecurity/setup-trivy@81e514348e19b6112ce2a7e3ecbafe19c1e1f567 # v0.3.1
+        with:
+          version: ${{ env.TRIVY_VERSION }}
+          cache: true
+
+      # The bill of materials first, then the scan of the bill, so what was judged is
+      # exactly what is archived. Every severity is collected; which ones block is
+      # trading-india's policy, applied by the audit, not a scanner flag.
+      - name: SBOM and vulnerability scan
+        run: |
+          mkdir -p .tmp/dora
+          trivy fs --format cyclonedx --output .tmp/dora/sbom.cdx.json --quiet --skip-dirs .platform .
+          trivy sbom --format json --severity CRITICAL,HIGH,MEDIUM,LOW \
+                --output .tmp/dora/vulnerabilities.json --quiet .tmp/dora/sbom.cdx.json
+          python3 - <<'PY'
+          import json
+          doc = json.load(open(".tmp/dora/vulnerabilities.json"))
+          n = sum(len(r.get("Vulnerabilities") or []) for r in doc.get("Results") or [])
+          comps = len(json.load(open(".tmp/dora/sbom.cdx.json")).get("components") or [])
+          print(f"{comps} components in the SBOM, {n} vulnerabilities at any severity")
+          PY
+
+      # pf runs inside the platform workspace, so every path it is given is absolute.
+      - name: Judge against trading-india's patch policy
+        id: audit
+        run: |
+          set +e
+          uv run --no-sync tst platform run -- dora audit trading trading-india \
+                --vulns "$PWD/.tmp/dora/vulnerabilities.json" --sbom "$PWD/.tmp/dora/sbom.cdx.json" \
+                --no-run --no-record --out "$PWD/.tmp/dora/trading-india" | tee .tmp/dora/audit.log
+          code=${PIPESTATUS[0]}
+          echo "exit=$code" >> "$GITHUB_OUTPUT"
+          exit "$code"
+
+      - name: Step summary
+        if: always()
+        run: |
+          {
+            echo "## DORA supply-chain evidence"
+            echo
+            echo "Exit \`${{ steps.audit.outputs.exit }}\`: 0 is clean or gaps only, 1 is a breached article."
+            echo
+            [ -f .tmp/dora/trading-india/matrix.md ] && cat .tmp/dora/trading-india/matrix.md
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Archive evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: dora-supply-chain-${{ github.run_id }}
+          if-no-files-found: warn
+          retention-days: 400
+          path: .tmp/dora/
+
+  github-posture:
+    name: GitHub posture (RTS Art. 16)
+    # Never on a pull request: this job holds a token a fork must never see.
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      # Secrets are not readable in `if:`; mapped to env so the steps can test presence.
+      GITHUB_PERSONAL_ACCESS_TOKEN: ${{ secrets.DORA_GITHUB_TOKEN }}
+      GITHUB_SCAN_ORG: ${{ vars.DORA_GITHUB_ORGANIZATION || github.repository_owner }}
+      # `--live` reads branch protection through gh. GH_REPO points it at this
+      # repository, not the platform workspace it runs in; without a token gh fails
+      # and the check reports `unverified`, never a false pass or fail.
+      GH_TOKEN: ${{ secrets.DORA_GITHUB_TOKEN }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+      - run: uv sync --python 3.12 --frozen --no-dev --package tst
+      - run: uv run --no-sync tst platform prepare
+
+      - name: Is the scan configured?
+        id: switch
+        run: |
+          mkdir -p .tmp/dora
+          if [ -n "$GITHUB_PERSONAL_ACCESS_TOKEN" ]; then
+            echo "github=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "github=false" >> "$GITHUB_OUTPUT"
+            echo "::warning title=GitHub posture not scanned::DORA_GITHUB_TOKEN is not set; branch protection and the organisation scan stay unverified."
+          fi
+
+      # From data-platform's own pin of Prowler, so the code producing the evidence is
+      # the code data-platform reviewed; PyPI only when that pin cannot be fetched.
+      - name: Prowler
+        if: steps.switch.outputs.github == 'true'
+        run: |
+          ws=.platform/data-platform
+          if git -C "$ws" submodule update --init --depth 1 vendor/prowler 2>/dev/null && [ -f "$ws/vendor/prowler/pyproject.toml" ]; then
+            uv tool install "./$ws/vendor/prowler" --python 3.12
+          else
+            echo "::warning::data-platform's vendor/prowler could not be checked out; installing prowler==${PROWLER_VERSION} from PyPI"
+            uv tool install "prowler==${PROWLER_VERSION}" --python 3.12
+          fi
+          "$(uv tool dir --bin)/prowler" --version
+          uv tool dir --bin >> "$GITHUB_PATH"
+
+      - name: Prowler — GitHub
+        id: github_scan
+        if: steps.switch.outputs.github == 'true'
+        continue-on-error: true
+        run: prowler github --organization "$GITHUB_SCAN_ORG" -M json-ocsf -o .tmp/dora -F prowler_github --ignore-exit-code-3
+
+      - name: Judge against trading-india's article scope
+        id: audit
+        if: always()
+        run: |
+          set +e
+          args=()
+          for f in .tmp/dora/prowler_*.ocsf.json; do [ -f "$f" ] && args+=(--ocsf "$PWD/$f"); done
+          [ ${#args[@]} -gt 0 ] || echo "no scan produced output; the audit runs on repository evidence alone"
+          uv run --no-sync tst platform run --no-prepare -- dora audit trading trading-india "${args[@]}" \
+                --no-run --no-record --live --out "$PWD/.tmp/dora/trading-india" | tee .tmp/dora/audit.log
+          echo "exit=${PIPESTATUS[0]}" >> "$GITHUB_OUTPUT"
+
+      - name: Step summary
+        if: always()
+        run: |
+          {
+            echo "## DORA GitHub posture evidence"
+            echo
+            echo "| scan | outcome |"
+            echo "|---|---|"
+            if [ "${{ steps.switch.outputs.github }}" = "true" ]; then
+              echo "| github ($GITHUB_SCAN_ORG) | ${{ steps.github_scan.outcome }} |"
+            else
+              echo "| github ($GITHUB_SCAN_ORG) | not configured |"
+            fi
+            echo "| audit | exit \`${{ steps.audit.outputs.exit }}\` (0 clean or gaps only, 1 a breached article) |"
+            echo
+            [ -f .tmp/dora/trading-india/matrix.md ] && cat .tmp/dora/trading-india/matrix.md
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Archive evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: dora-github-posture-${{ github.run_id }}
+          if-no-files-found: warn
+          retention-days: 400
+          path: .tmp/dora/
+
+      # Last, so the evidence above is always produced and archived first.
+      - name: Outcome
+        if: always()
+        run: |
+          if [ "${{ steps.switch.outputs.github }}" = "true" ] && [ "${{ steps.github_scan.outcome }}" != "success" ]; then
+            echo "::error::the GitHub scan was configured and did not run"; exit 1
+          fi
+          [ "${{ steps.audit.outputs.exit }}" = "0" ] || { echo "::error::a DORA article is breached"; exit 1; }

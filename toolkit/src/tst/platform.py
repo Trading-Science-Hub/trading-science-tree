@@ -182,6 +182,10 @@ def checks(projects: list[str]) -> list[Check]:
             Check(f"architecture {p}", ["arch", GROUP, p, "--check"], before=[["kg", "build", GROUP, p]],
                   about="pf kg build, then pf arch --check: the committed architecture map is current"),
             Check(f"air baseline {p}", ["air", "gate", GROUP, p], about="pf air gate: the AI control baseline"),
+            # --no-run: Prowler and Trivy are CI's (dora.yml); here the files are judged.
+            # --no-record: the audit's provenance chain is data-platform's, never written from here.
+            Check(f"dora {p}", ["dora", "audit", GROUP, p, "--no-run", "--no-record"],
+                  about="pf dora audit: the DORA evidence matrix, failing only on a breached article"),
         ]
     out.append(Check("harness", ["harness", GROUP, "--check"],
                      about="pf harness --check: the group's and each project's harness maps are current"))
