@@ -59,6 +59,7 @@ uv run tst loop run strategy-research          # one research cycle on the curre
 uv run tst kg query <name>                     # ask the knowledge graph; never read graph.json whole
 uv run tst pr report --base origin/main        # the PR impact report, locally
 uv run tst pr stack plan --base origin/main    # over 10 files? the split into stacked PRs (rule 9)
+uv run tst coderabbit sync --as whatifnse      # CodeRabbit comments -> issues on org project 1 (rule 8)
 uv run tst portfolio review                    # read-only review of the latest Kite snapshot
 uv run pytest -q && uv run ruff check .        # tests and lint
 ```
@@ -109,7 +110,10 @@ The warehouse is set by `PF_DUCKDB_PATH`, by default
    with Claude Code" line. `.claude/settings.json` `attribution` sets this for Claude
    Code. The `.githooks/commit-msg` hook rewrites any commit message in a clone where
    `uv run tst attribution install` has run. The `attribution` workflow fails a PR whose
-   commits or description break the rule.
+   commits or description break the rule. Issues made from CodeRabbit review comments,
+   and any reply to CodeRabbit, are posted as whatifnse, never as another account.
+   `tst coderabbit sync` keeps them on org project 1 and refuses to post with any other
+   login (docs/coderabbit.md).
 9. **A PR changes at most 10 files.** Every file a person writes counts. A file the repo
    regenerates (`gate.yaml` `paths.generated`) rides with its source and doesn't count.
    A bigger change ships as a stack of PRs. Each PR in the stack is one logical unit of at

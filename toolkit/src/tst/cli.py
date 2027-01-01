@@ -13,6 +13,7 @@
     tst eval check                                  validate group eval cases
     tst portfolio status | land | review [--warehouse] [--snapshot DIR]   Kite read-only review
     tst attribution fix FILE | check --base REF [--body-env NAME] | install   co-author rule
+    tst coderabbit sync [--pr N ...] [--as USER] [--dry-run]   CodeRabbit comments -> project issues
     tst state                                       print STATE.md
     tst mcp                                         serve the desk over MCP (stdio)
 """
@@ -241,6 +242,12 @@ def _cmd_attribution(a) -> int:
     return attribution.main(a.action, a.file, a.base, a.head, a.body_env)
 
 
+def _cmd_coderabbit(a) -> int:
+    from tst import coderabbit  # noqa: PLC0415
+    return coderabbit.main(a.action, a.pr, a.as_user, a.dry_run, a.repo, a.project_owner, a.project,
+                           a.author)
+
+
 def _cmd_state(a) -> int:
     f = paths.root() / "STATE.md"
     print(f.read_text(encoding="utf-8") if f.exists() else "no STATE.md yet: run `tst loop run strategy-research`")
@@ -372,6 +379,18 @@ def parser() -> argparse.ArgumentParser:
     at.add_argument("--head", default="HEAD")
     at.add_argument("--body-env", help="check: environment variable holding the PR description")
     at.set_defaults(fn=_cmd_attribution)
+
+    from tst import coderabbit as cr  # noqa: PLC0415
+    c = sub.add_parser("coderabbit", help="CodeRabbit review comments -> issues on the org project")
+    c.add_argument("action", choices=["sync"])
+    c.add_argument("--pr", type=int, action="append", help="only this PR (repeatable); default: every PR")
+    c.add_argument("--as", dest="as_user", help="post with this account's gh login (whatifnse)")
+    c.add_argument("--dry-run", action="store_true", help="print the changes, post nothing")
+    c.add_argument("--repo", default=cr.REPO)
+    c.add_argument("--project-owner", default=cr.PROJECT_OWNER)
+    c.add_argument("--project", type=int, default=cr.PROJECT_NUMBER)
+    c.add_argument("--author", default=cr.AUTHOR, help="the only account the sync posts as")
+    c.set_defaults(fn=_cmd_coderabbit)
 
     sub.add_parser("state", help="print STATE.md").set_defaults(fn=_cmd_state)
     sub.add_parser("mcp", help="serve the desk over MCP").set_defaults(fn=_cmd_mcp)
