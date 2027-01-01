@@ -10,11 +10,12 @@ owner: trading
 components:
   - name: rag
     path: src/trading_india_ds/rag/
-    status: planned
+    status: active
     summary: >-
       Point-in-time hybrid retrieval: BM25 beside latent-semantic vectors, fused by
-      reciprocal rank, then diversified. It answers with citations, or abstains when the
-      evidence is weak. A golden question set measures it.
+      reciprocal rank, deduplicated, at most two chunks a document. It answers with cited
+      quotations, or abstains when the evidence is weak. A golden question set measures it
+      (`tst rag eval`; ADR-0017).
 # Pinned in vendor.lock.json at data-science/vendor/<name>; read as references, never imported.
 upstreams:
   - Rag-Equity-Research-Agent   # hybrid search, reciprocal-rank fusion, chunking, reranking

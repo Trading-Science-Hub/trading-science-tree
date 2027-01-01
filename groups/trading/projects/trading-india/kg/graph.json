@@ -8431,6 +8431,17 @@
    }
   },
   {
+   "id": "decision:ADR-0017",
+   "kind": "Decision",
+   "name": "ADR-0017-a-cited-rag-over-the-desks-record",
+   "layer": "governance",
+   "label": "ADR-0017: A cited RAG over the desk's own record, in the data-science module",
+   "props": {
+    "path": "groups/trading/projects/trading-india/decisions/ADR-0017-a-cited-rag-over-the-desks-record.md",
+    "status": "accepted"
+   }
+  },
+  {
    "id": "dim:account_funds.segment",
    "kind": "Dimension",
    "name": "segment",
@@ -18708,6 +18719,12 @@
    "props": {}
   },
   {
+   "src": "decision:ADR-0017",
+   "dst": "strategy:high52",
+   "kind": "decides",
+   "props": {}
+  },
+  {
    "src": "metric:account_net_funds",
    "dst": "dim:account_funds.segment",
    "kind": "grouped_by",
@@ -24842,6 +24859,12 @@
   {
    "src": "project:trading-india",
    "dst": "decision:ADR-0016",
+   "kind": "contains",
+   "props": {}
+  },
+  {
+   "src": "project:trading-india",
+   "dst": "decision:ADR-0017",
    "kind": "contains",
    "props": {}
   },

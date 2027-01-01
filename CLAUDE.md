@@ -67,6 +67,7 @@ uv run tst loop run strategy-research          # one research cycle on the curre
 uv run tst kg query <name>                     # ask the knowledge graph; never read graph.json whole
 uv run tst ledger verify --base origin/main    # the ledger's chain, append-only, the hold-out sealed (rule 2)
 uv run tst data-science check                  # every project has its data-science module, true to its manifest
+uv run tst rag ask "<question>"                # a cited answer from the desk's record, or an abstention (ADR-0017)
 uv run tst pr report --base origin/main        # the PR impact report, locally
 uv run tst pr stack plan --base origin/main    # over 10 files? the split into stacked PRs (rule 9)
 uv run tst coderabbit sync --as whatifnse      # CodeRabbit comments -> issues on org project 1 (rule 8)

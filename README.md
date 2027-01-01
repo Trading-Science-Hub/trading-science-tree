@@ -139,6 +139,7 @@ uv run tst pr report --base main --head WORKTREE     # the PR report for your lo
 uv run pytest -q && uv run ruff check .              # tests and lint
 TST_DATA_MODE=yahoo uv run tst run                   # real NSE end-of-day data (network)
 uv run tst portfolio review                          # read-only review of your latest Kite snapshot
+uv run tst rag ask "What does V5 require?"           # a cited answer from the desk's own record (ADR-0017)
 ```
 
 Optional extras: `uv sync --extra llm` adds the Claude proposer and PR narration;
@@ -288,6 +289,7 @@ non-additive is ever summed across instruments.
 | Hierarchical risk parity | `science/portfolio.py` | combines validated strategies' return streams (López de Prado 2016) |
 | Metrics | `backtest/metrics.py` | Sharpe, Sortino, Calmar, information ratio, probabilistic Sharpe, **deflated Sharpe** (Bailey & López de Prado 2014), **PBO via CSCV** (Bailey et al. 2017) |
 | Resampling | `backtest/validation.py` | stationary bootstrap (Politis & Romano 1994), block consistency, neighbourhood stability, walk-forward efficiency |
+| RAG over the record | `data-science/src/trading_india_ds/rag/` | point-in-time hybrid retrieval (BM25 + LSA, reciprocal-rank fusion) over the rules, decisions, cards and ontology; cited quotations or an abstention; a golden-set evaluation (ADR-0017). `uv run tst rag ask "..."` |
 
 The backtest engine (`backtest/engine.py`) takes target weights decided at the close
 and trades them at the **next open**. It charges the full NSE statutory schedule from

@@ -74,7 +74,7 @@ def _git(repo: Path, *args: str, when: str | None = None) -> None:
     subprocess.run(["git", *args], cwd=repo, check=True, capture_output=True, env=env)
 
 
-def test_a_file_is_dated_by_its_last_commit_and_a_worktree_change_is_dated_now(tmp_path):
+def test_a_file_is_dated_by_its_last_commit_and_a_worktree_change_by_its_edit(tmp_path):
     _git(tmp_path, "init", "-q")
     for key, value in (("user.name", "t"), ("user.email", "t@example.com"), ("commit.gpgsign", "false")):
         _git(tmp_path, "config", key, value)
@@ -85,9 +85,11 @@ def test_a_file_is_dated_by_its_last_commit_and_a_worktree_change_is_dated_now(t
     (tmp_path / "b.md").write_text("two\n")
     _git(tmp_path, "commit", "-q", "-am", "second", when="2026-03-04T12:00:00+00:00")
     (tmp_path / "a.md").write_text("edited, not committed\n")
+    os.utime(tmp_path / "a.md", (1_798_761_600, 1_798_761_600))        # 2027-01-01T00:00:00Z
     dates = corpus.last_changed(tmp_path, ["a.md", "b.md"])
     assert dates["b.md"] == "2026-03-04T12:00:00Z"
-    assert dates["a.md"] > "2027-01-01T00:00:00Z"          # dated now, so no past query sees it
+    assert dates["a.md"] == "2027-01-01T00:00:00Z"          # after every commit: no past query sees it
+    assert corpus.last_changed(tmp_path, ["a.md", "b.md"]) == dates     # and it holds still
 
 
 def test_a_query_date_means_the_end_of_that_day():
