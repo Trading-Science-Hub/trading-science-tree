@@ -89,6 +89,9 @@ def _cmd_kite(a) -> int:
                         browser=not a.no_browser, repo=a.repo)
     if a.action == "status":
         return kc.status(secrets, check=a.check)
+    if a.action == "runs":
+        return kc.runs(limit=a.limit, repo=a.repo, kite_root=Path(a.out) if a.out else None,
+                       identity=Path(a.identity).expanduser() if a.identity else None)
     c = kc.credentials(secrets)
     if not c["api_key"] or not c["access_token"]:
         print("kite pull: no API key or access token (secrets.toml [kite], or KITE_API_KEY and "
@@ -435,19 +438,22 @@ def parser() -> argparse.ArgumentParser:
     pf.add_argument("--json", action="store_true", help="print JSON instead of markdown")
     pf.set_defaults(fn=_cmd_portfolio)
 
-    k = sub.add_parser("kite", help="Kite Connect, read-only: login, pull, status (ADR-0015)")
-    k.add_argument("action", choices=["login", "pull", "status"])
+    k = sub.add_parser("kite", help="Kite Connect, read-only: login, pull, status, runs (ADR-0015)")
+    k.add_argument("action", choices=["login", "pull", "status", "runs"])
     k.add_argument("--secrets", help="the secrets file (default: secrets.toml, or TST_SECRETS)")
     k.add_argument("--push", action="store_true",
                    help="login: also set the token, API key and salt in the `kite` environment")
     k.add_argument("--paste", action="store_true", help="login: paste the redirect URL instead")
     k.add_argument("--port", type=int, default=5010, help="login: the redirect's local port")
     k.add_argument("--no-browser", action="store_true", help="login: print the URL only")
-    k.add_argument("--repo", help="login --push: OWNER/REPO (default: this clone's)")
-    k.add_argument("--out", help="pull: the snapshot root (default: data/kite, or KITE_SNAPSHOT_DIR)")
+    k.add_argument("--repo", help="login --push, runs: OWNER/REPO (default: this clone's)")
+    k.add_argument("--out", help="pull, runs: the snapshot root (default: data/kite, or KITE_SNAPSHOT_DIR)")
     k.add_argument("--history-days", type=int, default=400, help="pull: days of daily candles")
     k.add_argument("--json", help="pull: write the endpoints' statuses here")
     k.add_argument("--check", action="store_true", help="status: ask Kite whether it accepts the token")
+    k.add_argument("--limit", type=int, default=5, help="runs: how many of the newest daily runs")
+    k.add_argument("--identity", help="runs: the age identity file (default: secrets.toml "
+                                      "age_identity, or ~/.config/age/kite.txt)")
     k.set_defaults(fn=_cmd_kite)
 
     at = sub.add_parser("attribution", help="whatifnse as co-author, no Claude Code line (rule 8)")
