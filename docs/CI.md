@@ -35,6 +35,8 @@ repository's own.
 | vendor-sync (scheduled) | vendor-drift · `drift` | `uv run tst vendor status` |
 | loop-observations (scheduled) | research-loop · `cycle` | `uv run tst loop run strategy-research` |
 | claude (`@claude`) | claude · `claude` | not applicable |
+| Claude review (opt-in, label `claude-review`) | claude-review · `review` | not local: the prompt reads `tst pr report`, `tst gate check`, `tst ledger verify` and `tst ontology validate`, as the job collects them |
+| Copilot setup steps | Copilot setup steps · `copilot-setup-steps` | `uv sync && uv run tst attribution install && uv run tst vendor fetch && uv run tst ledger verify` |
 
 ## This repository's own checks
 

@@ -1,0 +1,128 @@
+# Opt-in Claude review of a pull request, as data-platform's claude-review.yml runs it.
+#
+# Label-gated, not on every pull request. It calls the Anthropic API and is billed
+# per run, and the checks that must always happen already run unconditionally: the
+# gate, blast radius, ledger and size in pr-report, conformance in ci, and
+# data-platform's checks in platform, trading-india, ai-governance and dora. This one
+# is for the review that needs judgement rather than a rule.
+#
+# To use it, add the `claude-review` label to the pull request; re-add it to re-run.
+# It needs ANTHROPIC_API_KEY or CLAUDE_CODE_OAUTH_TOKEN, like claude.yml. Without
+# either it exits early with an explanation, so an unconfigured fork does not look
+# broken.
+name: claude-review
+
+on:
+  pull_request:
+    types: [labeled]
+
+permissions:
+  contents: read
+  pull-requests: write
+  id-token: write
+
+concurrency:
+  group: claude-review-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  review:
+    if: github.event.label.name == 'claude-review'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check for a credential
+        id: guard
+        env:
+          KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          OAUTH: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+        run: |
+          if [ -z "$KEY$OAUTH" ]; then
+            echo "Neither ANTHROPIC_API_KEY nor CLAUDE_CODE_OAUTH_TOKEN is set: skipping."
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/checkout@v7
+        if: steps.guard.outputs.ready == 'true'
+        with:
+          # The review reasons about what changed against the merge base, so a
+          # shallow checkout would present the whole repository as new.
+          fetch-depth: 0
+      - uses: astral-sh/setup-uv@v6
+        if: steps.guard.outputs.ready == 'true'
+        with:
+          enable-cache: true
+      - if: steps.guard.outputs.ready == 'true'
+        run: uv sync --python 3.12 --frozen
+
+      # The desk's own verdicts go into the prompt as evidence. Claude reviews what a
+      # rule cannot decide, not what tst already computed; disagreeing with a verdict
+      # is itself a finding.
+      - name: Collect the desk's verdicts
+        if: steps.guard.outputs.ready == 'true'
+        env:
+          BASE: origin/${{ github.event.pull_request.base.ref }}
+        run: |
+          {
+            echo "## Changed paths"
+            git diff --name-only "$BASE...HEAD"
+            echo
+            echo "## PR impact report (tst pr report)"
+            uv run tst pr report --base "$BASE" --out-md pr-report.md >/dev/null 2>&1 || true
+            cat pr-report.md 2>/dev/null || echo "(the report did not build)"
+            echo
+            echo "## Path policy (tst gate check)"
+            uv run tst gate check --base "$BASE" 2>&1 | tail -30 || true
+            echo
+            echo "## Research ledger (tst ledger verify)"
+            uv run tst ledger verify --base "$BASE" 2>&1 | tail -20 || true
+            echo
+            echo "## Ontology (tst ontology validate)"
+            uv run tst ontology validate 2>&1 | tail -30 || true
+          } > desk-context.md
+          cat desk-context.md
+
+      - name: Review
+        if: steps.guard.outputs.ready == 'true'
+        uses: anthropics/claude-code-action@v1
+        with:
+          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          prompt: |
+            Review pull request #${{ github.event.pull_request.number }} as a senior quant
+            researcher on this desk. CLAUDE.md holds the rules. Read `desk-context.md`
+            first: it carries the PR report, the path policy, the ledger check and
+            ontology conformance. Do not re-derive those. Judge what a rule cannot:
+
+            1. **Look-ahead and timing.** A feature at t uses data to the close of t,
+               and a weight decided at close t trades at the next open. Report a wrong
+               shift, a centred window, a fit or a normalisation over the full sample,
+               and the inflated number it produces.
+            2. **Costs and shorts.** Every result is net of config/costs_nse_equity.yaml.
+               Cash equity is long-only; a short leg needs requires_fno=True and is
+               costed as futures.
+            3. **Research integrity.** Pass bars in gate.yaml are fixed before results.
+               A rule changed after a result is a new revision. Any path that could
+               touch the ledger, the hold-out or the trial count behind the Deflated
+               Sharpe is a finding.
+            4. **Semantics.** A sum over a non-additive role (a price, a return, a
+               Sharpe, a probability), a metric at the wrong grain, or a model whose
+               ontology class no longer matches what it holds.
+            5. **Broker safety and personal data.** Anything that could place, modify
+               or cancel an order, a GTT or an alert. Any Kite or IndianAPI snapshot
+               content, client ID, name, email or PAN outside the gitignored data/.
+            6. **Blast radius the author did not mention.** Metrics, exposures and the
+               strategy leaderboard change value silently.
+
+            Post one comment with `gh pr comment ${{ github.event.pull_request.number }}
+            --body-file <file>`. Put the marker line `<!-- claude-review -->` first, and
+            pass `--edit-last` when an earlier run left one. Lead with a one-line
+            verdict, then findings ranked by consequence, each with file:line and a
+            concrete fix. If you find nothing, say what you checked. Add no generator,
+            attribution or co-author line (CLAUDE.md rule 8). Do not modify files.
+            This is review only.
+          claude_args: >-
+            --model claude-opus-5-5
+            --allowed-tools Read,Grep,Glob,Bash(git diff:*),Bash(git log:*),Bash(git show:*),Bash(uv run tst kg query:*),Bash(uv run tst state),Bash(gh pr view:*),Bash(gh pr diff:*),Bash(gh pr comment:*)
