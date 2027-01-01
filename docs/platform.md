@@ -1,0 +1,79 @@
+# data-platform as the engine: `tst platform`
+
+This group is built for [Atomz-org/data-platform](https://github.com/Atomz-org/data-platform)
+(docs/integration.md). The platform's `pf` engine is the authority on its conventions:
+ontology conformance, the knowledge graph, impact analysis, architecture and harness maps,
+loops, AI governance and DORA evidence. `tst platform` runs `pf` against this group, at
+the commit pinned in `vendor.lock.json`, without copying the platform into this repository
+(ADR-0012).
+
+```bash
+uv run tst platform prepare                        # build or refresh the workspace
+uv run tst platform check                          # the platform's PR checks, scoped to `trading`
+uv run tst platform check --only graph             # the checks whose name starts with "graph"
+uv run tst platform run -- kg build trading trading-india   # any pf command
+uv run tst platform run --no-prepare -- arch trading trading-india
+```
+
+`run` and `check` prepare the workspace first; `--no-prepare` reuses it as it is.
+`tst platform`'s own flags go before `--`, and pf's after it.
+
+## The workspace
+
+`.platform/data-platform` is gitignored and throwaway (`TST_PLATFORM_DIR` moves it).
+`prepare` rebuilds it to a known state every time:
+
+| step | what | why |
+|---|---|---|
+| check out | clone the upstream marked with an `engine` block, check out its pin, discard anything a previous run left | every run starts from the platform as pinned |
+| submodules | initialise the platform submodules the engine block lists (`vendor/ai-governance-framework`) | `pf air gate` assesses nothing without the AIR catalogue |
+| export | `tst export data-platform --platform-kinds-only` into `groups/trading/`, then a local commit | pf reads tracked files: an untracked export shows every feature as a gap |
+| environment | `uv sync` in the workspace | the exported project joins the platform's uv workspace, so its lock re-resolves there, never here |
+| dbt parse | `dbt parse` for each exported project, with the platform's dbt | `pf kg` and `pf arch` read the manifest |
+
+The workspace runs with this repository's environment minus `VIRTUAL_ENV`,
+`PF_DUCKDB_PATH`, `UV_PROJECT_ENVIRONMENT` and `DBT_PROFILES_DIR`, so nothing in it
+points back at this repository's warehouse or environment. pf is never imported by the
+toolkit or the project. The workspace never writes here.
+
+## The checks
+
+`tst platform check` runs the checks data-platform runs on its own pull requests, each
+scoped to this group. A required check that fails fails the command. A failed `prepare`
+step fails it too, and the checks after a failed environment sync are skipped.
+
+| check | pf command | asks | data-platform CI job |
+|---|---|---|---|
+| `environment`, `dbt parse <p>` | (prepare) | does the platform's environment install, and does its dbt parse the project | — |
+| `group` | `pf group verify trading` | is the group manifest valid: lifecycle, owner, readiness | platform · `gates` |
+| `tokens` | `pf tokens --group trading` | is every always-on card within budget | platform · `gates` |
+| `ontology <p>` | `pf check --group trading --project <p> --no-impact` | does every source conform to the ontology and its topology | platform · `gates` |
+| `graph <p>` | `pf kg check trading <p> --strict` | is the knowledge graph current | `<project>` · `kg-current` |
+| `architecture <p>` | `pf arch trading <p> --check` | is the committed architecture map current | `<project>` · `architecture` |
+| `air baseline <p>` | `pf air gate trading <p>` | is every AI control the project committed to enforced | `<project>` · `air-baseline` |
+| `loops` (reported) | `pf loop audit --group trading` | how well loops manage the group | platform · `gates` |
+
+`tst ontology validate` stays as the fast, offline check, against a copied subset of the
+platform's rules. When it and `pf check` disagree, `pf check` wins, and the local rules
+are brought into line.
+
+## Every other pf feature
+
+Any of pf's 58 commands runs on this group through `tst platform run -- <command>`. Some
+examples:
+- `impact` and `impact-gate`: the blast radius of a change;
+- `atlas`, `harness` and `blueprint`: generated views of the project;
+- `semantic mdl`: the MDL manifest;
+- `evals-gen` and `evals`: eval cases;
+- `ui` and `mcp`: the dashboard and the MCP server;
+- `dora` and `provenance`: governance evidence.
+
+`pf arch trading trading-india` writes the platform's own map of every feature a project
+can have, marked present or a gap for this one.
+
+## Moving the pin
+
+Moving the pin is a maintainer decision (rule 5). It changes the code that runs and the
+rules that gate a merge: a platform release can tighten a rule, and the tighter rule then
+fails in the PR that moves the pin. `uv run tst vendor status` reports how far the pin is
+behind and which adopted paths changed.
