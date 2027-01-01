@@ -24,6 +24,7 @@ okf_x_identity: strategy_id
 * [backtest_trial_of_strategy](/relations/backtest_trial_of_strategy.md) — BacktestTrial tests Strategy
 * [signal_of_strategy](/relations/signal_of_strategy.md) — Signal is emitted by Strategy
 * [strategy_implements_card](/relations/strategy_implements_card.md) — Strategy implements StrategyCard
+* [strategy_revision_of_strategy](/relations/strategy_revision_of_strategy.md) — StrategyRevision is a revision of Strategy
 
 # Lineage
 

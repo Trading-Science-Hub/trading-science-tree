@@ -4,9 +4,9 @@ name: trading ontology
 okf_x_scope: group
 okf_x_group: trading
 okf_x_platform_bundle: ../../../platform/okf/index.md
-okf_x_concepts: 21
+okf_x_concepts: 25
 okf_x_roles: 9
-okf_x_relations: 22
+okf_x_relations: 31
 ---
 
 # trading ontology
@@ -31,6 +31,7 @@ Everything else is the platform's: [Platform ontology](../../../platform/okf/ind
 * [MarketIndex](/concepts/MarketIndex.md) - A published index level series (NIFTY 50, NIFTY BANK, India VIX) used as benchmark or market state.
 * [MarketMover](/concepts/MarketMover.md) - One instrument's place on one market list (trending gainers or losers, 52-week highs or lows, most active, price shockers) on one snapshot date.
 * [MarketRegime](/concepts/MarketRegime.md) - The benchmark's causal regime (calm / normal / stressed) and GARCH(1,1) volatility forecast for one session.
+* [MarketState](/concepts/MarketState.md) - A rule-based reading of the benchmark on one session (trailing-year volatility percentile and 200-session trend). The transparent baseline a learned MarketRegime has to beat.
 * [ModelForecast](/concepts/ModelForecast.md) - One model's walk-forward, purged, out-of-sample probability that a long entered on that session closes in profit under the triple barrier (the meta-label).
 * [NewsItem](/concepts/NewsItem.md) - One news headline IndianAPI attaches to a company on one snapshot date. Headline and link only.
 * [Position](/concepts/Position.md) - One open position (net view) of one instrument on one snapshot date. The day and net views are never summed.
@@ -38,6 +39,9 @@ Everything else is the platform's: [Platform ontology](../../../platform/okf/ind
 * [Signal](/concepts/Signal.md) - One validated strategy's target portfolio weight for one instrument after one session close.
 * [Strategy](/concepts/Strategy.md) - An implemented, versioned trading rule: a hypothesis, its parameters and grid, the features it reads and whether it needs F&O. A new idea is a new revision.
 * [StrategyCard](/concepts/StrategyCard.md) - A published strategy idea with its rationale, rules, data needs, failure modes and original research — the vendored awesome-claude-trading library. A card is a lead, never a result.
+* [StrategyRevision](/concepts/StrategyRevision.md) - One revision of a strategy as the research loop judged it: development, selection-bias and hold-out statistics, and its outcome (validated, retired or in progress). A new idea is a new revision; a revision sees its hold-out once.
+* [TradingSession](/concepts/TradingSession.md) - One NSE session as observed, a day the benchmark printed. Holidays are absent sessions, never a hard-coded list.
+* [ValidationStage](/concepts/ValidationStage.md) - One stage of the pre-registered validation pipeline (R, B, V1-V6) and how the strategy revisions that reached it fared. The pass bars are gate.yaml's, fixed before results.
 
 # Roles
 
@@ -53,7 +57,9 @@ Everything else is the platform's: [Platform ontology](../../../platform/okf/ind
 
 # Relations
 
+* [backtest_trial_at_validation_stage](/relations/backtest_trial_at_validation_stage.md) - BacktestTrial runs at ValidationStage
 * [backtest_trial_of_strategy](/relations/backtest_trial_of_strategy.md) - BacktestTrial tests Strategy
+* [backtest_trial_of_strategy_revision](/relations/backtest_trial_of_strategy_revision.md) - BacktestTrial tests StrategyRevision
 * [company_fundamentals_of_instrument](/relations/company_fundamentals_of_instrument.md) - CompanyFundamentals values Instrument
 * [fundamental_metric_of_instrument](/relations/fundamental_metric_of_instrument.md) - FundamentalMetric reports on Instrument
 * [funds_snapshot_of_broker_account](/relations/funds_snapshot_of_broker_account.md) - FundsSnapshot funds BrokerAccount
@@ -61,10 +67,15 @@ Everything else is the platform's: [Platform ontology](../../../platform/okf/ind
 * [holding_of_instrument](/relations/holding_of_instrument.md) - Holding is a holding of Instrument
 * [holding_on_exchange](/relations/holding_on_exchange.md) - Holding is quoted on Exchange
 * [index_level_of_market_index](/relations/index_level_of_market_index.md) - IndexLevel levels MarketIndex
+* [index_level_on_trading_session](/relations/index_level_on_trading_session.md) - IndexLevel is printed in TradingSession
 * [instrument_listed_on_exchange](/relations/instrument_listed_on_exchange.md) - Instrument is listed on Exchange
+* [market_feature_from_price_bar](/relations/market_feature_from_price_bar.md) - MarketFeature is computed from PriceBar
 * [market_feature_of_instrument](/relations/market_feature_of_instrument.md) - MarketFeature describes Instrument
 * [market_mover_of_instrument](/relations/market_mover_of_instrument.md) - MarketMover ranks Instrument
+* [market_regime_beside_market_state](/relations/market_regime_beside_market_state.md) - MarketRegime is compared with MarketState
 * [market_regime_of_market_index](/relations/market_regime_of_market_index.md) - MarketRegime classifies MarketIndex
+* [market_state_from_index_level](/relations/market_state_from_index_level.md) - MarketState is computed from IndexLevel
+* [market_state_of_market_index](/relations/market_state_of_market_index.md) - MarketState reads MarketIndex
 * [model_forecast_for_instrument](/relations/model_forecast_for_instrument.md) - ModelForecast forecasts Instrument
 * [news_item_about_instrument](/relations/news_item_about_instrument.md) - NewsItem is about Instrument
 * [position_in_broker_account](/relations/position_in_broker_account.md) - Position is open in BrokerAccount
@@ -72,6 +83,8 @@ Everything else is the platform's: [Platform ontology](../../../platform/okf/ind
 * [position_on_exchange](/relations/position_on_exchange.md) - Position is open on Exchange
 * [price_bar_of_instrument](/relations/price_bar_of_instrument.md) - PriceBar prices Instrument
 * [price_bar_on_exchange](/relations/price_bar_on_exchange.md) - PriceBar is quoted on Exchange
+* [price_bar_on_trading_session](/relations/price_bar_on_trading_session.md) - PriceBar trades in TradingSession
 * [signal_for_instrument](/relations/signal_for_instrument.md) - Signal targets Instrument
 * [signal_of_strategy](/relations/signal_of_strategy.md) - Signal is emitted by Strategy
 * [strategy_implements_card](/relations/strategy_implements_card.md) - Strategy implements StrategyCard
+* [strategy_revision_of_strategy](/relations/strategy_revision_of_strategy.md) - StrategyRevision is a revision of Strategy

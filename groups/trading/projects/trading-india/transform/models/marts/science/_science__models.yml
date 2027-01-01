@@ -39,7 +39,15 @@ models:
       - {name: xs_rank_vol_63, description: Cross-sectional percentile of vol_63, meta: {role: probability, feature: true}}
   - name: fct_market_state_daily
     description: Rule-based benchmark state (trailing volatility percentile, 200-session trend); the baseline for learned regimes.
+    meta: {ontology_class: MarketState}
     columns:
-      - {name: market_state_id, data_tests: [unique, not_null]}
+      - {name: market_state_id, meta: {role: natural_key}, data_tests: [unique, not_null]}
+      - {name: index_code, meta: {role: foreign_key, links_to: MarketIndex}}
+      - {name: trade_date, meta: {role: event_time}}
+      - {name: close_level, meta: {role: unit_price}}
+      - {name: vol_21_annualized, meta: {role: ratio_statistic}}
+      - {name: vol_percentile_1y, meta: {role: rate_fraction}}
+      - {name: trend_state, meta: {role: status_enum}}
       - name: volatility_state
+        meta: {role: status_enum}
         data_tests: [{accepted_values: {arguments: {values: ['calm', 'normal', 'stressed']}}}]

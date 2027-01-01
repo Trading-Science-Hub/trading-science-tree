@@ -23,6 +23,7 @@ okf_x_identity: feature_id
 
 # Relations
 
+* [market_feature_from_price_bar](/relations/market_feature_from_price_bar.md) — MarketFeature is computed from PriceBar
 * [market_feature_of_instrument](/relations/market_feature_of_instrument.md) — MarketFeature describes Instrument
 
 # Lineage

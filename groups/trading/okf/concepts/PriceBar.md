@@ -23,8 +23,10 @@ okf_x_identity: bar_id
 
 # Relations
 
+* [market_feature_from_price_bar](/relations/market_feature_from_price_bar.md) — MarketFeature is computed from PriceBar
 * [price_bar_of_instrument](/relations/price_bar_of_instrument.md) — PriceBar prices Instrument
 * [price_bar_on_exchange](/relations/price_bar_on_exchange.md) — PriceBar is quoted on Exchange
+* [price_bar_on_trading_session](/relations/price_bar_on_trading_session.md) — PriceBar trades in TradingSession
 
 # Lineage
 

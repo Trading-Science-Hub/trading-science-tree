@@ -28,7 +28,9 @@ okf_x_identity: trial_id
 
 # Relations
 
+* [backtest_trial_at_validation_stage](/relations/backtest_trial_at_validation_stage.md) — BacktestTrial runs at ValidationStage
 * [backtest_trial_of_strategy](/relations/backtest_trial_of_strategy.md) — BacktestTrial tests Strategy
+* [backtest_trial_of_strategy_revision](/relations/backtest_trial_of_strategy_revision.md) — BacktestTrial tests StrategyRevision
 
 # Lineage
 
