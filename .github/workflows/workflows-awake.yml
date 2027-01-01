@@ -1,0 +1,53 @@
+# Are the scheduled workflows still running? GitHub disables a workflow's schedule after
+# 60 days with no activity in the repository, and says so only in the Actions tab. The
+# research loop, vendor drift, pin checks and CodeRabbit sync would stop with no red job
+# anywhere. This lists every workflow here with a `schedule:` trigger and fails on one
+# that is not `active`, naming the command that wakes it.
+name: workflows awake
+
+on:
+  pull_request:
+    paths: [".github/workflows/**"]
+  schedule:
+    - cron: "0 4 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  awake:
+    name: workflows awake
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Every scheduled workflow is active
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          scheduled=$(python3 - <<'PY'
+          import pathlib, yaml
+          for f in sorted(pathlib.Path(".github/workflows").glob("*.yml")):
+              on = (yaml.safe_load(f.read_text()) or {}).get(True) or {}   # YAML reads `on:` as True
+              if isinstance(on, dict) and "schedule" in on:
+                  print(f.as_posix())
+          PY
+          )
+          [ -n "$scheduled" ] || { echo "::error::no scheduled workflow found; this check cannot pass by finding nothing"; exit 1; }
+          gh api "repos/${{ github.repository }}/actions/workflows" --paginate \
+            --jq '.workflows[] | "\(.path) \(.state)"' > /tmp/states.txt
+          echo "| workflow | state |" >> "$GITHUB_STEP_SUMMARY"
+          echo "|---|---|" >> "$GITHUB_STEP_SUMMARY"
+          bad=""
+          for f in $scheduled; do
+            state=$(awk -v p="$f" '$1 == p {print $2}' /tmp/states.txt)
+            echo "| $f | ${state:-not registered} |" >> "$GITHUB_STEP_SUMMARY"
+            case "$state" in
+              active) ;;
+              "") echo "::warning::$f is not registered with Actions yet (new in this change?)" ;;
+              *) echo "::error title=Workflow asleep::$f is $state; wake it with: gh workflow enable $(basename "$f")"
+                 bad="$bad $f" ;;
+            esac
+          done
+          [ -z "$bad" ] || exit 1

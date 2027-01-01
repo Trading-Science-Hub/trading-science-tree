@@ -61,6 +61,7 @@ uv run tst pr report --base origin/main        # the PR impact report, locally
 uv run tst pr stack plan --base origin/main    # over 10 files? the split into stacked PRs (rule 9)
 uv run tst coderabbit sync --as whatifnse      # CodeRabbit comments -> issues on org project 1 (rule 8)
 uv run tst platform check                      # data-platform's own PR checks on this group (ADR-0012)
+uv run tst platform sync                       # pf's harness and architecture maps; CI checks: docs/CI.md
 uv run tst portfolio review                    # read-only review of the latest Kite snapshot
 uv run pytest -q && uv run ruff check .        # tests and lint
 ```

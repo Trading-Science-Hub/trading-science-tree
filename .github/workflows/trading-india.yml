@@ -1,0 +1,199 @@
+# data-platform's per-project checks, for trading/trading-india (ADR-0012).
+#
+# Job for job, this is the workflow data-platform generates for each of its projects
+# (`.github/workflows/<project>.yml` there). Each job runs pf at the pin through
+# `tst platform`, which builds a throwaway workspace with this group exported into it;
+# nothing here imports pf or reads vendor/. docs/CI.md maps every job to the command
+# that reproduces it locally.
+name: trading-india
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: trading-india-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # The PR's own parent branch. In a GitHub stack the event's top-level base names the
+  # stack's trunk, which would judge a PR on every PR below it. Read through env and
+  # quoted, never pasted into a script: a branch name can hold shell syntax.
+  BASE_REF: ${{ github.event.pull_request.base.ref }}
+  P: groups/trading/projects/trading-india
+
+jobs:
+  # Which areas of the project this change touches. Every job below reads it, so the
+  # diff is against the merge base, which a shallow clone does not have.
+  changes:
+    runs-on: ubuntu-latest
+    outputs:
+      models: ${{ steps.areas.outputs.models }}
+      sources: ${{ steps.areas.outputs.sources }}
+      transform: ${{ steps.areas.outputs.transform }}
+      any: ${{ steps.areas.outputs.any }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - id: areas
+        run: |
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            BASE="origin/$BASE_REF"
+          else
+            BASE="${{ github.event.before }}"
+            git cat-file -e "$BASE^{commit}" 2>/dev/null || BASE="HEAD~1"
+          fi
+          touched() {
+            if [ -n "$(git diff --name-only "$BASE"...HEAD -- "$@")" ]; then echo true; else echo false; fi
+          }
+          {
+            echo "models=$(touched "$P/transform/models")"
+            echo "sources=$(touched "$P/src")"
+            echo "transform=$(touched "$P/transform")"
+            echo "any=$(touched "$P" groups/trading/ontology groups/trading/group.yaml vendor.lock.json)"
+          } >> "$GITHUB_OUTPUT"
+          cat "$GITHUB_OUTPUT"
+
+  # The AI-control merge gate. It blocks only on controls this entity committed to; the
+  # rest of the catalogue goes to the summary. `tst platform prepare` initialises the
+  # vendored catalogue by name, without which every control is unexercised and the gate
+  # passes for the wrong reason.
+  air-baseline:
+    needs: changes
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+      - run: uv sync --python 3.12 --frozen --no-dev --package tst
+      - name: Verify the vendored catalogue
+        run: uv run --no-sync tst platform run -- air verify
+      - name: Control coverage
+        run: uv run --no-sync tst platform run --no-prepare -- air coverage trading trading-india --markdown >> "$GITHUB_STEP_SUMMARY"
+      - name: Committed baseline
+        run: uv run --no-sync tst platform check --no-prepare --only "air baseline"
+
+  # The architecture map is checked where the comparison is honest: a runner with no
+  # warehouse, after `pf kg build`, as data-platform's own job does.
+  architecture:
+    needs: changes
+    if: needs.changes.outputs.any == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+      - run: uv sync --python 3.12 --frozen --no-dev --package tst
+      - name: Architecture map is current
+        run: uv run --no-sync tst platform check --only architecture
+
+  # A breaking radius (a model that feeds a metric or an exposure) needs a decision
+  # record in the same change to pass. The radius is computed against the base: a model
+  # this change deletes is still in the base graph, so its consumers are found.
+  impact-gate:
+    needs: changes
+    if: github.event_name == 'pull_request' && (needs.changes.outputs.models == 'true' || needs.changes.outputs.sources == 'true')
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+      - run: uv sync --python 3.12 --frozen --no-dev --package tst
+      - name: Models this change touches
+        id: changed
+        run: |
+          CHANGED=$(git diff --name-only "origin/$BASE_REF...HEAD" -- "$P/transform/models/**/*.sql" \
+            | xargs -r -n1 basename | sed 's/\.sql$//' | sed 's/^/model:/' | paste -sd, -)
+          [ -z "$CHANGED" ] && echo "no model changes"
+          echo "models=$CHANGED" >> "$GITHUB_OUTPUT"
+      - name: Decisions this change adds or edits
+        id: decided
+        run: |
+          DECIDED=$(git diff --name-only "origin/$BASE_REF...HEAD" -- "$P/decisions/*.md" \
+            | grep -v '/README\.md$' | paste -sd, -)
+          echo "decisions=$DECIDED" >> "$GITHUB_OUTPUT"
+      - name: Blast radius against the base
+        if: steps.changed.outputs.models != ''
+        run: |
+          git rm -rq --cached groups/trading && rm -rf groups/trading
+          git checkout "origin/$BASE_REF" -- groups/trading 2>/dev/null || true
+          if [ ! -f "$P/transform/dbt_project.yml" ]; then
+            echo "trading/trading-india does not exist on $BASE_REF yet: nothing there to break"
+            exit 0
+          fi
+          uv run --no-sync tst platform run -- kg build trading trading-india
+          uv run --no-sync tst platform run --no-prepare -- impact-gate trading trading-india \
+            "${{ steps.changed.outputs.models }}" --decisions "${{ steps.decided.outputs.decisions }}"
+
+  # The graph has no clock: one built before a model landed answers confidently and
+  # wrongly. Both graphs are checked, this repository's and the platform's reading of it.
+  kg-current:
+    needs: changes
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+      - run: uv sync --python 3.12 --frozen
+      - name: Is the committed graph current?
+        run: uv run tst kg build --check
+      - name: Does the platform agree?
+        run: uv run tst platform check --only graph
+      - name: Is the concept chain unbroken, from dlt to the answers?
+        run: uv run tst ontology validate
+
+  # A data diff of this change against its base build. data-platform keeps the base
+  # builds in an artifact store, so the job runs only where its credentials are set.
+  recce:
+    needs: changes
+    if: needs.changes.outputs.transform == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: read
+      pull-requests: write
+    env:
+      PF_ARTIFACTS_ACCESS_KEY_ID: ${{ secrets.PF_ARTIFACTS_ACCESS_KEY_ID }}
+      PF_ARTIFACTS_SECRET_ACCESS_KEY: ${{ secrets.PF_ARTIFACTS_SECRET_ACCESS_KEY }}
+    steps:
+      - name: Is the artifact store configured?
+        id: store
+        run: |
+          if [ -n "$PF_ARTIFACTS_ACCESS_KEY_ID" ]; then echo "ready=true" >> "$GITHUB_OUTPUT"; else
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            echo "recce skipped: PF_ARTIFACTS_ACCESS_KEY_ID is not set, so there is no base build to diff against." >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - uses: actions/checkout@v7
+        if: steps.store.outputs.ready == 'true'
+        with:
+          fetch-depth: 0
+      - uses: astral-sh/setup-uv@v6
+        if: steps.store.outputs.ready == 'true'
+      - if: steps.store.outputs.ready == 'true'
+        run: uv sync --python 3.12 --frozen --no-dev --package tst
+      - name: Diff against the base build
+        if: steps.store.outputs.ready == 'true'
+        run: |
+          uv run --no-sync tst platform prepare
+          (cd .platform/data-platform && env -u VIRTUAL_ENV uv sync --python 3.12 --extra recce --extra artifacts)
+          uv run --no-sync tst platform run --no-prepare -- tool recce ci trading trading-india
+      - name: Publish the summary
+        if: always() && steps.store.outputs.ready == 'true'
+        run: |
+          F=.platform/data-platform/$P/transform/recce_summary.md
+          [ -f "$F" ] && cat "$F" >> "$GITHUB_STEP_SUMMARY" || echo "no summary" >> "$GITHUB_STEP_SUMMARY"
