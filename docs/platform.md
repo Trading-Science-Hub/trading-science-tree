@@ -56,14 +56,14 @@ step fails it too, and the checks after a failed environment sync are skipped.
 | `harness` | `pf harness trading --check` | are the group's and each project's harness maps current | agent-context · `check` |
 | `loops` (reported) | `pf loop audit --group trading` | how well loops manage the group | platform · `gates` |
 
-`architecture` fails at the current pin for one reason. `pf arch --check` refuses a
-project directory that no platform feature claims, and two of this desk's are unclaimed:
-`config/` (the cost schedule, universe and portfolio limits) and `research/` (the ledger,
-hold-out, cards and leads). Neither can move, because rule 2 fixes the ledger's path.
-The fix belongs in data-platform: a feature for each, or a way for a project to declare
-its own. A `pf.tools` entry point in this project would add the two rows to every
-project in a shared platform environment, so this repository does not use one. Until
-the platform changes, the map is still made and synced, and every other row is checked.
+`pf arch --check` refuses a project directory that no platform feature claims. Two of this
+desk's were unclaimed: `config/` (the cost schedule, universe and portfolio limits) and
+`research/` (the ledger, hold-out, cards and leads). Neither can move, because rule 2 fixes
+the ledger's path. The fix is in data-platform: Atomz-org/data-platform#677 adds two optional
+features, `project configuration` and `research record`. The pin is on that PR's commit,
+by a maintainer's decision, until it merges; then it moves to the merge commit. A
+`pf.tools` entry point in this project would have added the two rows to every project in a
+shared platform environment, so this repository doesn't use one.
 
 `tst ontology validate` stays as the fast, offline check, against a copied subset of the
 platform's rules. When it and `pf check` disagree, `pf check` wins, and the local rules
@@ -84,6 +84,31 @@ harness. They are `gate.yaml` generated paths: never edited by hand, and refresh
 `sync` whenever the group or the pin changes. The MDL (`pf semantic mdl`) and the
 architecture blueprint (`pf blueprint build`) stay in the workspace. They are projections
 of a built warehouse, and data-platform's own CI never compares them with a commit.
+
+## The governance files
+
+data-platform governs every entity through five hand-written files. They are in
+data-platform's format, in the places it reads them from:
+
+| file | pf reads it for | what this desk declares |
+|---|---|---|
+| `groups/trading/notify.yaml` | loop findings and answers (DORA Art. 14) | `default`, `loops` and `ask` channels as `${PF_NOTIFY_WEBHOOK_TRADING*}` variables, never URLs |
+| `groups/trading/air.yaml` | the family's AI control baseline | none yet: a family-wide commitment waits for a second market |
+| `groups/trading/projects/trading-india/air.yaml` | the project's AI control baseline, gated by `pf air gate` | the 12 controls `air baseline --suggest` found passing |
+| `.../trading-india/governance/aidf.yaml` | the AI governance and DORA overlay, tighten-only | owner `trading-science-desk`, DuckDB, marts named `fct_`/`dim_`/`rpt_`, a GitHub posture scope |
+| `.../trading-india/governance/policy.yaml` | the project's policy overlay, tighten-only | no policy of its own: the desk's obligations are checked outside pf (gate.yaml, the ledger, `tst ontology validate`) |
+
+With them in place, `tst platform run -- dora audit trading trading-india --no-run` reports
+PASS_WITH_GAPS at the pin: 19 pass, 0 fail, 15 unverified. The unverified checks are the
+ones Prowler evidences. No infrastructure scan runs for a local DuckDB warehouse, and
+"no scan ran" is never read as "no findings". The matrix pf writes
+(`governance/dora/matrix.md`) stays in the workspace, as it does in data-platform.
+
+The baseline is a commitment: once it merges, `pf air gate` blocks any change that breaks
+one of the twelve. The nine controls `air gaps` reports failing are not declared, because
+declaring one would block every merge. `groups/trading/projects/trading-india/tests/test_governance.py`
+keeps all five files to rule 7: no webhook URL, no personal owner, and no acceptance
+without a reason and an owner.
 
 ## Every other pf feature
 
