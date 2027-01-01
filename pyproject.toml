@@ -15,6 +15,9 @@ mcp = ["mcp>=1.2"]
 ml-extra = ["lightgbm>=4.3", "xgboost>=2.0"]
 # MetricFlow: `mf validate-configs` / `mf query` over the semantic layer.
 semantic = ["dbt-metricflow[duckdb]>=0.13.0"]
+# Recce: a data diff of a change against its base build (`tst recce review`, the
+# recce-review workflow; docs/recce.md). The same range data-platform pins.
+recce = ["recce>=1.60,<2"]
 
 # Same shape as Atomz-org/data-platform: every project under groups/*/projects/*
 # is a workspace member, so a project copied from here into the platform joins

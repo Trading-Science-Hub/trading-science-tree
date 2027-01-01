@@ -20,6 +20,12 @@ groups/*/projects/*/transform/target/
 groups/*/projects/*/transform/logs/
 groups/*/projects/*/transform/dbt_packages/
 groups/*/projects/*/transform/.user.yml
+# Recce (`tst recce review`, docs/recce.md): the base build's artefacts, and the
+# state file and summary a review writes. Rebuilt on every review, never committed.
+groups/*/projects/*/transform/target-base/
+groups/*/projects/*/transform/recce_state.json
+groups/*/projects/*/transform/recce_summary.md
+.recce/
 
 # Pinned upstream clones (`tst vendor fetch`). vendor.lock.json is the record of truth.
 # If the repository moves to SHA-1 and the upstreams become submodules, delete this line.

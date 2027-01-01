@@ -1,0 +1,133 @@
+# Recce preset checks: what `tst recce review` runs on every change (ADR-0016,
+# docs/recce.md). Hand-written. data-platform's `pf tool recce config` would derive
+# a file like this from the ontology, but this group doesn't enable that tool, so
+# this file is the one Recce reads, here and there.
+#
+# Every one of Recce's check types appears below at least once. Both sides are built
+# from synthetic data, with no Kite or Live-NSE-BSE snapshot, and the value-level
+# checks read only market, science and strategy marts. So a summary can be posted on
+# a public pull request (rule 7): no account data ever reaches one.
+#
+# A check that finds a difference is a finding for the reviewer, not a failure. A
+# check that cannot run, such as a model renamed away, fails the review, so the
+# reviewer is told to update this file in the same PR.
+checks:
+  # --- structure: what changed and what it reaches -----------------------------
+  - name: Lineage of what changed
+    description: Models, semantic models and metrics this change touches, and everything downstream.
+    type: lineage_diff
+    params:
+      select: state:modified+
+
+  - name: Schema of what changed
+    description: Columns added, removed or retyped in a changed model or anything downstream of it.
+    type: schema_diff
+    params:
+      select: state:modified+
+
+  - name: Schema of the core marts
+    description: The marts every strategy and the review read. A retyped price here moves every backtest.
+    type: schema_diff
+    params:
+      select: path:models/marts/core
+
+  # --- volume ------------------------------------------------------------------
+  - name: Row counts of changed tables
+    description: Rows on each side for every changed table model and its children. A model new in this change reads N/A on the base side.
+    type: row_count_diff
+    params:
+      select: state:modified+,config.materialized:table
+
+  - name: Row counts of the marts strategies read
+    description: The same counts for the marts the research loop reads, whether or not this change touched them.
+    type: row_count_diff
+    params:
+      node_names:
+        - fct_daily_bars
+        - fct_index_daily
+        - dim_instruments
+        - dim_trading_calendar
+        - fct_feature_store_daily
+        - fct_market_state_daily
+        - fct_strategy_leaderboard
+
+  # --- values ------------------------------------------------------------------
+  - name: Value diff of daily bars
+    description: Row-level differences in prices, volume and returns, keyed on bar_id. Synthetic data is deterministic, so any mismatch is the change's.
+    type: value_diff
+    params:
+      model: fct_daily_bars
+      primary_key: bar_id
+      columns: [close_price, adj_close_price, volume, ret_1d, log_ret_1d]
+
+  - name: Value diff of the feature store
+    description: Row-level differences in the features the classifiers read, keyed on feature_id.
+    type: value_diff
+    params:
+      model: fct_feature_store_daily
+      primary_key: feature_id
+      columns: [ret_21d, mom_12_1, vol_21, vol_63, rsi_14]
+
+  - name: Changed rows of the strategy leaderboard
+    description: Each leaderboard row whose numbers differ, side by side, keyed on strategy_revision_id.
+    type: value_diff_detail
+    params:
+      model: fct_strategy_leaderboard
+      primary_key: strategy_revision_id
+
+  # --- distributions -----------------------------------------------------------
+  - name: Profile of daily bars
+    description: Not-null, distinct, min, max, mean and median per column. A shifted mean is the failure lineage can't predict.
+    type: profile_diff
+    params:
+      model: fct_daily_bars
+
+  - name: Histogram of daily returns
+    description: Binned ret_1d. A changed return definition moves the tails before it moves the mean.
+    type: histogram_diff
+    params:
+      model: fct_daily_bars
+      column_name: ret_1d
+      column_type: DOUBLE
+
+  - name: Histogram of daily volume
+    description: Binned volume, an integer column.
+    type: histogram_diff
+    params:
+      model: fct_daily_bars
+      column_name: volume
+      column_type: BIGINT
+
+  - name: Instruments by sector
+    description: The sector mix of the universe. A sector that appears or disappears breaks an accepted_values test downstream without moving a row count.
+    type: top_k_diff
+    params:
+      model: dim_instruments
+      column_name: sector
+      k: 20
+
+  - name: Sessions by trend state
+    description: How often the market sits in each trend state, the regime every regime strategy conditions on.
+    type: top_k_diff
+    params:
+      model: fct_market_state_daily
+      column_name: trend_state
+      k: 10
+
+  # --- questions in SQL --------------------------------------------------------
+  - name: Sessions and mean return per instrument
+    description: One row per instrument on each side, keyed on instrument_id, so a dropped or duplicated session shows on its instrument.
+    type: query_diff
+    params:
+      sql_template: >-
+        select instrument_id, count(*) as sessions, round(avg(ret_1d), 10) as mean_ret_1d
+        from {{ ref("fct_daily_bars") }} group by 1
+      primary_keys: [instrument_id]
+
+  - name: Research outcomes on this change
+    description: Strategy revisions per outcome on this change's build, from the committed ledger.
+    type: query
+    params:
+      sql_template: >-
+        select outcome, count(*) as revisions
+        from {{ ref("fct_strategy_leaderboard") }} group by 1 order by 1

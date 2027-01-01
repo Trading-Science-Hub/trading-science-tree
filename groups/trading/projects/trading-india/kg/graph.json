@@ -8420,6 +8420,17 @@
    }
   },
   {
+   "id": "decision:ADR-0016",
+   "kind": "Decision",
+   "name": "ADR-0016-recce-review-against-a-built-base",
+   "layer": "governance",
+   "label": "ADR-0016: Recce reviews every change against a base built from the same synthetic data",
+   "props": {
+    "path": "groups/trading/projects/trading-india/decisions/ADR-0016-recce-review-against-a-built-base.md",
+    "status": "accepted"
+   }
+  },
+  {
    "id": "dim:account_funds.segment",
    "kind": "Dimension",
    "name": "segment",
@@ -18652,6 +18663,12 @@
    "props": {}
   },
   {
+   "src": "decision:ADR-0016",
+   "dst": "model:fct_daily_bars",
+   "kind": "decides",
+   "props": {}
+  },
+  {
    "src": "metric:account_net_funds",
    "dst": "dim:account_funds.segment",
    "kind": "grouped_by",
@@ -24780,6 +24797,12 @@
   {
    "src": "project:trading-india",
    "dst": "decision:ADR-0015",
+   "kind": "contains",
+   "props": {}
+  },
+  {
+   "src": "project:trading-india",
+   "dst": "decision:ADR-0016",
    "kind": "contains",
    "props": {}
   },
