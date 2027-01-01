@@ -1,0 +1,21 @@
+version: 2
+
+models:
+  - name: int_bars__adjusted_returns
+    description: Split/dividend-adjusted OHLC and one-session returns (close-to-close, overnight, intraday).
+    columns:
+      - {name: bar_id, data_tests: [unique, not_null]}
+      - {name: ret_1d, meta: {role: return_fraction}}
+      - {name: log_ret_1d, meta: {role: return_fraction}}
+  - name: int_index__daily
+    description: Index levels with returns and the 200-session trend gap.
+    columns:
+      - {name: index_bar_id, data_tests: [unique, not_null]}
+  - name: int_features__technical
+    description: Per-instrument technical features; every window ends at the current session.
+    columns:
+      - {name: bar_id, data_tests: [unique, not_null]}
+  - name: int_features__market_relative
+    description: Benchmark-relative and cross-sectional features.
+    columns:
+      - {name: bar_id, data_tests: [unique, not_null]}
