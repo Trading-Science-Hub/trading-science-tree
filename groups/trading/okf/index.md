@@ -5,8 +5,8 @@ okf_x_scope: group
 okf_x_group: trading
 okf_x_platform_bundle: ../../../platform/okf/index.md
 okf_x_concepts: 21
-okf_x_roles: 8
-okf_x_relations: 19
+okf_x_roles: 9
+okf_x_relations: 22
 ---
 
 # trading ontology
@@ -42,6 +42,7 @@ Everything else is the platform's: [Platform ontology](../../../platform/okf/ind
 # Roles
 
 * [flag](/roles/flag.md) - A true/false state of the row. Passes through staging; never aggregated.
+* [ordinal](/roles/ordinal.md) - A position in an ordered list (a rank on a market list, a value's place in a payload). Ordered and compared, never summed or averaged; a part of the row's key, never the key itself.
 * [probability](/roles/probability.md) - A probability in [0, 1] (classifier output, deflated Sharpe, PBO). Tested with `between 0 and 1`.
 * [rate_fraction](/roles/rate_fraction.md) - A proportion stored as a fraction — 0.15 means 15%. Drawdowns are negative fractions.
 * [ratio_statistic](/roles/ratio_statistic.md) - A dimensionless statistic (Sharpe, volatility, turnover, RSI). Never summed; compared, ranked or averaged with care.
@@ -58,6 +59,7 @@ Everything else is the platform's: [Platform ontology](../../../platform/okf/ind
 * [funds_snapshot_of_broker_account](/relations/funds_snapshot_of_broker_account.md) - FundsSnapshot funds BrokerAccount
 * [holding_in_broker_account](/relations/holding_in_broker_account.md) - Holding is held in BrokerAccount
 * [holding_of_instrument](/relations/holding_of_instrument.md) - Holding is a holding of Instrument
+* [holding_on_exchange](/relations/holding_on_exchange.md) - Holding is quoted on Exchange
 * [index_level_of_market_index](/relations/index_level_of_market_index.md) - IndexLevel levels MarketIndex
 * [instrument_listed_on_exchange](/relations/instrument_listed_on_exchange.md) - Instrument is listed on Exchange
 * [market_feature_of_instrument](/relations/market_feature_of_instrument.md) - MarketFeature describes Instrument
@@ -66,6 +68,8 @@ Everything else is the platform's: [Platform ontology](../../../platform/okf/ind
 * [model_forecast_for_instrument](/relations/model_forecast_for_instrument.md) - ModelForecast forecasts Instrument
 * [news_item_about_instrument](/relations/news_item_about_instrument.md) - NewsItem is about Instrument
 * [position_in_broker_account](/relations/position_in_broker_account.md) - Position is open in BrokerAccount
+* [position_of_instrument](/relations/position_of_instrument.md) - Position is a position in Instrument
+* [position_on_exchange](/relations/position_on_exchange.md) - Position is open on Exchange
 * [price_bar_of_instrument](/relations/price_bar_of_instrument.md) - PriceBar prices Instrument
 * [price_bar_on_exchange](/relations/price_bar_on_exchange.md) - PriceBar is quoted on Exchange
 * [signal_for_instrument](/relations/signal_for_instrument.md) - Signal targets Instrument

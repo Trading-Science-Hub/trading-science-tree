@@ -334,6 +334,9 @@ roles:
   reference_date:
     datatype: date
     description: A date the row refers to that is not its own event time (a window boundary). No freshness monitor.
+  ordinal:
+    datatype: integer
+    description: A position in an ordered list (a rank on a market list, a value's place in a payload). Ordered and compared, never summed or averaged; a part of the row's key, never the key itself.
 
 relations:
   - name: instrument_listed_on_exchange
@@ -447,6 +450,30 @@ relations:
     range: BrokerAccount
     cardinality: MANY_TO_ONE
     description: Every position snapshot belongs to one account.
+
+  - name: holding_on_exchange
+    label: is quoted on
+    inverse: quotes
+    domain: Holding
+    range: Exchange
+    cardinality: MANY_TO_ONE
+    description: The exchange Kite values the holding on (NSE or BSE).
+
+  - name: position_of_instrument
+    label: is a position in
+    inverse: is held as a position
+    domain: Position
+    range: Instrument
+    cardinality: MANY_TO_ONE
+    description: Optional, as for Holding — only positions inside the desk's universe resolve to an Instrument.
+
+  - name: position_on_exchange
+    label: is open on
+    inverse: has open
+    domain: Position
+    range: Exchange
+    cardinality: MANY_TO_ONE
+    description: The exchange (or segment, such as NFO) the position is open on.
 
   - name: funds_snapshot_of_broker_account
     label: funds

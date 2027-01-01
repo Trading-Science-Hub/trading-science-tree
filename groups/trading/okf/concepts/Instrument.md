@@ -28,6 +28,7 @@ okf_x_identity: instrument_id
 * [market_mover_of_instrument](/relations/market_mover_of_instrument.md) — MarketMover ranks Instrument
 * [model_forecast_for_instrument](/relations/model_forecast_for_instrument.md) — ModelForecast forecasts Instrument
 * [news_item_about_instrument](/relations/news_item_about_instrument.md) — NewsItem is about Instrument
+* [position_of_instrument](/relations/position_of_instrument.md) — Position is a position in Instrument
 * [price_bar_of_instrument](/relations/price_bar_of_instrument.md) — PriceBar prices Instrument
 * [signal_for_instrument](/relations/signal_for_instrument.md) — Signal targets Instrument
 
