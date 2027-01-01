@@ -70,6 +70,50 @@ def test_checks_are_scoped_to_the_group_and_only_required_ones_gate(fake_platfor
     assert platform.failed(results) and "FAIL  architecture trading-india" in platform.report(results, "x")
 
 
+def test_the_architecture_check_builds_the_graph_first(fake_platform, monkeypatch):
+    w = platform.Workspace(platform.workspace_dir(platform.upstream()), fake_platform, ["trading-india"],
+                           [platform.Step("environment", True)])
+    calls = []
+    monkeypatch.setattr(platform, "pf", lambda _w, args, capture=True:
+                        calls.append(args) or subprocess.CompletedProcess(args, 0, "", ""))
+    platform.check(w, only=["architecture"])
+    assert calls == [["kg", "build", "trading", "trading-india"], ["arch", "trading", "trading-india", "--check"]]
+
+
+def test_sync_brings_back_the_maps_pf_makes_and_check_writes_nothing(fake_platform, tmp_path, monkeypatch):
+    w = platform.prepare(sync=False)
+    here = tmp_path / "repo"
+    monkeypatch.setattr(paths, "root", lambda: here)
+    calls = []
+
+    def fake_pf(_w, args, capture=True):
+        calls.append(args)
+        out = {"harness": ["HARNESS.md", "projects/trading-india/HARNESS.md"],
+               "arch": ["projects/trading-india/kg/architecture.md"]}.get(args[0], [])
+        for f in out:
+            (w.path / "groups" / "trading" / f).parent.mkdir(parents=True, exist_ok=True)
+            (w.path / "groups" / "trading" / f).write_text(f"{f} at the pin\n")
+        return subprocess.CompletedProcess(args, 0, "", "")
+    monkeypatch.setattr(platform, "pf", fake_pf)
+    stale = platform.sync(w, check_only=True)
+    assert not any(s.ok for s in stale) and not here.exists()                  # --check writes nothing
+    steps = platform.sync(w)
+    assert all(s.ok for s in steps)
+    assert (here / "groups/trading/projects/trading-india/kg/architecture.md").read_text().endswith("pin\n")
+    assert calls.index(["harness", "trading"]) < calls.index(["arch", "trading", "trading-india"])
+    assert ["kg", "build", "trading", "trading-india"] in calls
+    assert all(s.ok and s.detail == "current" for s in platform.sync(w, check_only=True))
+    assert not (here / "groups/trading/projects/trading-india/kg/graph.json").exists()  # never brought back
+
+
+def test_every_map_sync_writes_is_a_generated_path():
+    from tst import gate
+    for files, _ in platform.GENERATED:
+        for f in files:
+            rel = "groups/trading/" + f.format(p="trading-india")
+            assert ("generated" in {rule for rule, _ in gate.classify(rel)}), rel
+
+
 def test_a_failed_sync_skips_the_checks_and_fails():
     w = platform.Workspace(platform.Path("."), "abc", ["trading-india"],
                            [platform.Step("environment", False, "no network")])

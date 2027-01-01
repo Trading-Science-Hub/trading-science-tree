@@ -13,6 +13,8 @@ uv run tst platform check                          # the platform's PR checks, s
 uv run tst platform check --only graph             # the checks whose name starts with "graph"
 uv run tst platform run -- kg build trading trading-india   # any pf command
 uv run tst platform run --no-prepare -- arch trading trading-india
+uv run tst platform sync                           # bring pf's maps back; commit what it writes
+uv run tst platform sync --check                   # are the committed maps current? writes nothing
 ```
 
 `run` and `check` prepare the workspace first; `--no-prepare` reuses it as it is.
@@ -49,13 +51,39 @@ step fails it too, and the checks after a failed environment sync are skipped.
 | `tokens` | `pf tokens --group trading` | is every always-on card within budget | platform · `gates` |
 | `ontology <p>` | `pf check --group trading --project <p> --no-impact` | does every source conform to the ontology and its topology | platform · `gates` |
 | `graph <p>` | `pf kg check trading <p> --strict` | is the knowledge graph current | `<project>` · `kg-current` |
-| `architecture <p>` | `pf arch trading <p> --check` | is the committed architecture map current | `<project>` · `architecture` |
+| `architecture <p>` | `pf kg build trading <p>`, then `pf arch trading <p> --check` | is the committed architecture map current | `<project>` · `architecture` |
 | `air baseline <p>` | `pf air gate trading <p>` | is every AI control the project committed to enforced | `<project>` · `air-baseline` |
+| `harness` | `pf harness trading --check` | are the group's and each project's harness maps current | agent-context · `check` |
 | `loops` (reported) | `pf loop audit --group trading` | how well loops manage the group | platform · `gates` |
+
+`architecture` fails at the current pin for one reason. `pf arch --check` refuses a
+project directory that no platform feature claims, and two of this desk's are unclaimed:
+`config/` (the cost schedule, universe and portfolio limits) and `research/` (the ledger,
+hold-out, cards and leads). Neither can move, because rule 2 fixes the ledger's path.
+The fix belongs in data-platform: a feature for each, or a way for a project to declare
+its own. A `pf.tools` entry point in this project would add the two rows to every
+project in a shared platform environment, so this repository does not use one. Until
+the platform changes, the map is still made and synced, and every other row is checked.
 
 `tst ontology validate` stays as the fast, offline check, against a copied subset of the
 platform's rules. When it and `pf check` disagree, `pf check` wins, and the local rules
 are brought into line.
+
+## The maps pf makes
+
+data-platform commits two maps beside each project and checks them on every pull request.
+`tst platform sync` makes them at the pin and copies them back:
+- `HARNESS.md`, for the group and for each project: what sits between an agent and the
+  project inside the platform (settings, hooks, gate verdicts, loops);
+- `kg/architecture.md`, for each project: every feature a project can have, each marked
+  present or a gap. It is made after `pf kg build` and after the harness maps, because it
+  counts them.
+
+Both describe the group as it runs inside data-platform, not this repository's own
+harness. They are `gate.yaml` generated paths: never edited by hand, and refreshed by
+`sync` whenever the group or the pin changes. The MDL (`pf semantic mdl`) and the
+architecture blueprint (`pf blueprint build`) stay in the workspace. They are projections
+of a built warehouse, and data-platform's own CI never compares them with a commit.
 
 ## Every other pf feature
 

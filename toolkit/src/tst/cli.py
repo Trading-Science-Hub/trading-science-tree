@@ -14,7 +14,7 @@
     tst portfolio status | land | review [--warehouse] [--snapshot DIR]   Kite read-only review
     tst attribution fix FILE | check --base REF [--body-env NAME] | install   co-author rule
     tst coderabbit sync [--pr N ...] [--as USER] [--dry-run]   CodeRabbit comments -> project issues
-    tst platform prepare | run -- PF_ARGS | check [--only NAME]   data-platform's pf at its pin
+    tst platform prepare | run -- PF_ARGS | check [--only NAME] | sync [--check]   data-platform's pf at its pin
     tst state                                       print STATE.md
     tst mcp                                         serve the desk over MCP (stdio)
 """
@@ -399,7 +399,7 @@ def parser() -> argparse.ArgumentParser:
     c.set_defaults(fn=_cmd_coderabbit)
 
     pl = sub.add_parser("platform", help="data-platform's pf, at its pin, on this group (ADR-0012)")
-    pl.add_argument("action", choices=["prepare", "run", "check"])
+    pl.add_argument("action", choices=["prepare", "run", "check", "sync"])
     pl.add_argument("--no-prepare", action="store_true", help="reuse the workspace as it is")
     pl.add_argument("--only", action="append", help="check: only checks whose name starts with this")
     pl.add_argument("args", nargs=argparse.REMAINDER, help="run: the pf command and its arguments")
