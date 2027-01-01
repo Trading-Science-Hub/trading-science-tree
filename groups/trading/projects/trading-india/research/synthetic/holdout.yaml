@@ -1,0 +1,4 @@
+holdout_start: '2024-10-15'
+decided_on: '2026-12-26'
+data_mode: synthetic
+rule: most recent 20% of sessions; sealed. Editing this file is denied by gate.yaml.
