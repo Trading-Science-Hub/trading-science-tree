@@ -54,6 +54,16 @@ paths:
     - pattern: "**/secrets.toml"
     - pattern: "**/*.pem"
 
+# -------------------------------------------------------------------- pr ----
+# CLAUDE.md rule 9. A PR changes at most `max_files` files that a person writes. A
+# bigger change ships as a stack of PRs, each one logical unit (`tst pr stack plan`;
+# toolkit/src/tst/stack.py has the split rules). A file under paths.generated is
+# regenerated from a source in the same PR and rides free unless `count_generated`
+# is true. The PR report blocks a PR over the limit.
+pr:
+  max_files: 10
+  count_generated: false
+
 # ------------------------------------------------------------- research -----
 # Pre-registered pass criteria for every strategy revision. The loop copies this
 # block into each card and hashes it into the ledger before any stage runs, so a
