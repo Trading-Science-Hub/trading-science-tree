@@ -607,6 +607,7 @@ blocks it.
 | upstream code is data | `vendor/` is read-only to agents; nothing imports it; pins need a maintainer; the one served upstream runs at its pin, isolated, with one key |
 | generated files are regenerated | the hook refuses the edit and names the command; CI `--check`s |
 | non-additive measures are never summed | `tst ontology validate` |
+| whatifnse is the co-author, no Claude Code line | `.claude/settings.json` `attribution`; the `.githooks/commit-msg` hook (`uv run tst attribution install` once per clone); the `attribution` workflow on every PR |
 
 ## Limitations
 

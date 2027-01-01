@@ -1,0 +1,12 @@
+#!/bin/sh
+# CLAUDE.md rule 8: whatifnse is the co-author. A Claude co-author trailer is replaced
+# by whatifnse's and a Claude Code attribution line is dropped (tst/attribution.py).
+# Turn it on once per clone: uv run tst attribution install
+root=$(git rev-parse --show-toplevel) || exit 1
+if [ -x "$root/.venv/bin/tst" ]; then
+  exec "$root/.venv/bin/tst" attribution fix "$1"
+elif command -v uv >/dev/null 2>&1; then
+  exec uv run --quiet --project "$root" tst attribution fix "$1"
+fi
+echo "commit-msg: tst not found; run 'uv sync' in $root" >&2
+exit 1
