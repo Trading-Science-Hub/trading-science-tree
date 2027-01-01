@@ -48,6 +48,9 @@ def _ignore(directory: str, names: list[str]) -> set[str]:
     # demo research records stay here; real-data ledgers travel with the project
     if Path(directory).name == "research":
         out |= {n for n in names if n == "synthetic"}
+    # a data-science module's upstreams are this machine's pinned clones, never the group's
+    if Path(directory).name == "data-science":
+        out |= {n for n in names if n == "vendor"}
     return out
 
 

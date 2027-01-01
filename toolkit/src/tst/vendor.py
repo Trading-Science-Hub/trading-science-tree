@@ -13,6 +13,11 @@ Two ways to materialise `vendor/<name>`:
 - **pinned clones** (default): a blobless clone checked out at the pin, gitignored.
   Works with any object format; `vendor.lock.json` is the record of truth.
 
+An upstream lives at its `path`: most at `vendor/<name>`, those a project's
+data-science module reads under that module's `data-science/vendor/`. An entry with
+`sparse` checks out only those paths (git's non-cone patterns), and the blobless
+clone never fetches the rest, so an upstream's demo videos stay on GitHub.
+
 An upstream that is an MCP server may carry a `serve` block. `tst vendor serve
 NAME` then runs it for an agent's MCP client, at the locked commit, and never
 from `vendor/`: uv builds the package from the upstream's git URL at the pin into
@@ -53,6 +58,7 @@ class Upstream:
     role: str = ""
     serve: dict | None = None
     engine: dict | None = None            # the platform `tst platform` runs (ADR-0012)
+    sparse: list[str] = field(default_factory=list)   # check out only these paths
 
 
 @dataclass
@@ -108,6 +114,7 @@ def fetch(submodules: bool = False, names: list[str] | None = None) -> list[str]
             if r.returncode != 0:
                 log.append(f"{u.name}: clone failed: {r.stderr.strip()}")
                 continue
+        _sparse(dst, u.sparse)
         r = _run("git", "-C", str(dst), "checkout", "--quiet", "--detach", u.commit)
         if r.returncode != 0:
             _run("git", "-C", str(dst), "fetch", "--quiet", "origin", u.commit)
@@ -115,6 +122,14 @@ def fetch(submodules: bool = False, names: list[str] | None = None) -> list[str]
         log.append(f"{u.name}: {'at' if r.returncode == 0 else 'checkout failed for'} {u.commit[:12]}"
                    + ("" if r.returncode == 0 else f" ({r.stderr.strip()})"))
     return log
+
+
+def _sparse(dst: Path, patterns: list[str]) -> None:
+    """Narrow the clone to `patterns`, or widen it again when the lock drops them."""
+    if patterns:
+        _run("git", "-C", str(dst), "sparse-checkout", "set", "--no-cone", *patterns)
+    elif _run("git", "-C", str(dst), "config", "--get", "core.sparseCheckout").stdout.strip() == "true":
+        _run("git", "-C", str(dst), "sparse-checkout", "disable")
 
 
 def status(online: bool = True) -> list[Drift]:

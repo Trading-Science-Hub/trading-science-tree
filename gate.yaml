@@ -11,6 +11,8 @@ paths:
   read_only:
     - pattern: "vendor/**"
       reason: "Pinned upstreams are read-only. A pin moves only in a human-reviewed `tst vendor bump` PR."
+    - pattern: "groups/*/projects/*/data-science/vendor/**"
+      reason: "The upstreams a data-science module reads are pinned clones like vendor/: read, never edited, imported or run."
     - pattern: "groups/*/projects/*/research/*/holdout.yaml"
       reason: "The hold-out boundary is sealed once. Moving it turns the hold-out into development data."
   append_only:

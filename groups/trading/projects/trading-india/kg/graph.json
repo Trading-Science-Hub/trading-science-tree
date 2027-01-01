@@ -16025,6 +16025,19 @@
    }
   },
   {
+   "id": "upstream:Agentic-RAG-System",
+   "kind": "Upstream",
+   "name": "Agentic-RAG-System",
+   "layer": "governance",
+   "label": "Agentic-RAG-System",
+   "props": {
+    "commit": "f050e87199f239273491445b21a635f1fa563abd",
+    "license": "MIT",
+    "role": "Reference for the agentic layer of trading-india's RAG: a tool-calling loop that retrieves before it answers and cites what it retrieved, and contextual chunking (each chunk carries a header that places it in its document before it is embedded). Reimplemented offline and deterministic in trading_india_ds.rag; never imported, and its LangChain, Groq and Supabase stack is not used.",
+    "url": "https://github.com/whatifnse/Agentic-RAG-System"
+   }
+  },
+  {
    "id": "upstream:Live-NSE-BSE-MCP",
    "kind": "Upstream",
    "name": "Live-NSE-BSE-MCP",
@@ -16048,6 +16061,19 @@
     "license": "MIT",
     "role": "Optional local market terminal: its HTTP MCP endpoint (127.0.0.1:19836/mcp) is registered in .mcp.json for charting and quotes. Never imported by the pipeline.",
     "url": "https://github.com/whatifnse/OpenBar"
+   }
+  },
+  {
+   "id": "upstream:Rag-Equity-Research-Agent",
+   "kind": "Upstream",
+   "name": "Rag-Equity-Research-Agent",
+   "layer": "governance",
+   "label": "Rag-Equity-Research-Agent",
+   "props": {
+    "commit": "8db4c797c074114faf71d330a5982ebb2e5acbab",
+    "license": "MIT",
+    "role": "Reference for trading-india's data-science RAG: its src/rag/ hybrid search (BM25 beside dense vectors, merged by reciprocal-rank fusion), structure-aware chunking that merges small pieces, and keyword or cross-encoder reranking, adapted in trading_india_ds.rag. Read, never imported; its Qdrant, Azure OpenAI, LangGraph and Telegram stack is not used.",
+    "url": "https://github.com/whatifnse/Rag-Equity-Research-Agent"
    }
   },
   {
@@ -16096,7 +16122,7 @@
    "layer": "governance",
    "label": "data-platform",
    "props": {
-    "commit": "0a6435e7343c2216044e40943bfbd445813ec5f9",
+    "commit": "68495af7bf92f9f4525372de50c52c8feb0ed9bf",
     "license": "Apache-2.0",
     "role": "The platform this group is built for: the pf engine (ontology conformance, knowledge graph, impact analysis, architecture and harness maps, loops, governance, DORA evidence, Dagster) and the checks it runs on every pull request. `tst platform` runs pf at this pin, in an isolated workspace with this group exported into it; nothing imports it (ADR-0012).",
     "url": "https://github.com/Atomz-org/data-platform"
@@ -16126,6 +16152,19 @@
     "license": "MIT",
     "role": "Reference for the Zerodha Kite MCP registered in .mcp.json (hosted at mcp.kite.trade, OAuth): its tool reference defines the read-only modes gate.yaml `broker:` allows; its EXCLUDED_TOOLS option is the read-only self-host route. Never built or run by this repo.",
     "url": "https://github.com/whatifnse/kite-mcp-server"
+   }
+  },
+  {
+   "id": "upstream:trading-rag-mentor",
+   "kind": "Upstream",
+   "name": "trading-rag-mentor",
+   "layer": "governance",
+   "label": "trading-rag-mentor",
+   "props": {
+    "commit": "e29cfbe923d3e011bf657af854100d3d4f8772ba",
+    "license": "MIT",
+    "role": "Reference and optional corpus for trading-india's RAG: its chunking, retrieval and evaluation strategy notes, the shape of its golden question set (question, reference answer, expected answer and context keywords) and its momentum and price-action transcripts, which the RAG can index as a separately labelled corpus on this machine. Never imported, and the transcripts never enter a commit.",
+    "url": "https://github.com/whatifnse/trading-rag-mentor"
    }
   }
  ],
