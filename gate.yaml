@@ -105,8 +105,8 @@ autonomy:
   strategy-research: L1
 
 # ----------------------------------------------------------------- broker ---
-# The one broker connection: Zerodha Kite through its MCP server (`kite` in
-# .mcp.json), read-only (ADR-0010). `tst gate hook` refuses every mcp__kite__*
+# Two read-only broker connections. The first is Zerodha Kite through its MCP server (`kite` in
+# .mcp.json, ADR-0010). `tst gate hook` refuses every mcp__kite__*
 # call whose tool and mode are not listed here. It is an allow-list, so a write
 # mode added upstream stays refused. The modes come from the pinned
 # vendor/kite-mcp-server/docs/03-reference/01-tools.md.
@@ -121,3 +121,24 @@ broker:
     mutual_funds: [holdings]
     session: [status]
     help: any            # no Kite call: bundled workflows only
+  # Kite Connect, Zerodha's REST API (ADR-0015). `tst kite pull` sends GET to these paths
+  # only, `{token}` and `{interval}` being path parameters; anything else is refused in
+  # the client before a request is made. `session` is the login exchange, the one POST:
+  # it turns the user's own browser login into the day's token. No order, GTT or alert
+  # endpoint is reachable, and toolkit/tests/test_kite_gate.py keeps the client's list
+  # equal to this one.
+  kite_connect:
+    base_url: https://api.kite.trade
+    read_only:
+      - /user/profile
+      - /user/margins
+      - /portfolio/holdings
+      - /portfolio/positions
+      - /orders
+      - /trades
+      - /mf/holdings
+      - /mf/orders
+      - /mf/sips
+      - /gtt/triggers
+      - /instruments/historical/{token}/{interval}
+    session: /session/token

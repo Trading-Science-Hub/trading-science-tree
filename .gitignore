@@ -32,6 +32,8 @@ vendor/
 .env.*
 !.env.example
 **/.dlt/secrets.toml
+# Kite Connect keys and the day's token (ADR-0015); secrets.example.toml names them
+**/secrets.toml
 *.pem
 
 # Local caches of agent tools
