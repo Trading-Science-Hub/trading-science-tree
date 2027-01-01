@@ -145,26 +145,39 @@ def claude(registry: dict[str, StrategySpec], ledger: Ledger, k: int,
         "unimplemented_cards": unimplemented_cards(registry)[:30],
         "slots": k,
     }
+    payload = ("Desk state as JSON. Rank up to `slots` candidates and propose leads.\n\n"
+               + json.dumps(context, sort_keys=True, default=str))
     client = anthropic.Anthropic()
-    resp = client.beta.messages.create(
-        model=MODEL,
-        max_tokens=16000,
-        betas=["server-side-fallback-2026-07-01"],
-        fallbacks="default",
-        system=SYSTEM,
-        output_config={"effort": "high",
-                       "format": {"type": "json_schema", "schema": SCHEMA}},
-        messages=[{"role": "user", "content":
-                   "Desk state as JSON. Rank up to `slots` candidates and propose leads.\n\n"
-                   + json.dumps(context, sort_keys=True, default=str)}],
-    )
-    if resp.stop_reason == "refusal":
-        raise RuntimeError(f"proposer declined: {getattr(resp.stop_details, 'category', None)}")
-    text = next(b.text for b in resp.content if b.type == "text")
-    out = Out.model_validate_json(text)
+    # The call is in the ledger before it is sent and after it answers or fails: the proposal
+    # steers which strategies get tested, so it belongs in the same chain as the trials.
+    tr = ledger.trace("proposer", MODEL)
+    tr.request(payload)
+    try:
+        resp = client.beta.messages.create(
+            model=MODEL,
+            max_tokens=16000,
+            betas=["server-side-fallback-2026-07-01"],
+            fallbacks="default",
+            system=SYSTEM,
+            output_config={"effort": "high",
+                           "format": {"type": "json_schema", "schema": SCHEMA}},
+            messages=[{"role": "user", "content": payload}],
+        )
+        if resp.stop_reason == "refusal":
+            raise RuntimeError(f"proposer declined: {getattr(resp.stop_details, 'category', None)}")
+        text = next(b.text for b in resp.content if b.type == "text")
+        out = Out.model_validate_json(text)
+    except Exception as exc:
+        tr.response("failed", error=f"{type(exc).__name__}: {exc}"[:300])
+        raise
     allowed = set(base.strategies)
     ranked = [s for s in out.strategies if s in allowed][:k]
     ranked += [s for s in base.strategies if s not in ranked][: max(0, k - len(ranked))]
+    usage = getattr(resp, "usage", None)
+    tr.response("ok", stop_reason=resp.stop_reason, served=getattr(resp, "model", MODEL),
+                strategies=ranked, leads=[lead.card_id for lead in out.leads[:3]],
+                input_tokens=getattr(usage, "input_tokens", None),
+                output_tokens=getattr(usage, "output_tokens", None))
     return Proposal(ranked, [lead.model_dump() for lead in out.leads[:3]], "claude", out.notes)
 
 

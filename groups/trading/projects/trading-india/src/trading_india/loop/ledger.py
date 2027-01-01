@@ -8,6 +8,10 @@ report) says where.
 Why it matters to the science, not just the audit: the Deflated Sharpe Ratio
 needs the number of trials actually run. The ledger is that number. A desk that
 forgets its failed tries overstates every success; this one cannot forget.
+
+A model call that steers the research is in the chain too. `trace()` writes what
+the model was asked before the call and what it answered after it, so the record
+of a cycle says which trials a model chose, not only which ran.
 """
 
 from __future__ import annotations
@@ -109,3 +113,32 @@ class Ledger:
 
     def lessons(self) -> list[dict[str, Any]]:
         return [r for r in self.records() if r.get("kind") == "lesson"]
+
+    def trace(self, actor: str, model: str) -> Trace:
+        """The record of one model call, written as it happens (see `Trace`)."""
+        return Trace(self, actor, model)
+
+
+@dataclass
+class Trace:
+    """One model call in the ledger. `request` is written before the call is sent and
+    `response` once it returns or fails, so a call that never answers still leaves its
+    request. The request is kept as its SHA-256 and size, not its text. The response names
+    the request record it answers, and both go through `Ledger.append`, so the chain covers
+    them like any trial."""
+    ledger: Ledger
+    actor: str
+    model: str
+    asked: str = ""                  # the hash of this call's request record
+
+    def request(self, payload: str) -> dict[str, Any]:
+        rec = self.ledger.append("model_request", actor=self.actor, model=self.model,
+                                 sha256=hashlib.sha256(payload.encode()).hexdigest(), chars=len(payload))
+        self.asked = rec["hash"]
+        return rec
+
+    def response(self, outcome: str, **fields: Any) -> dict[str, Any]:
+        if not self.asked:
+            raise RuntimeError("a model response needs its request in the ledger first")
+        return self.ledger.append("model_response", actor=self.actor, model=self.model,
+                                  request=self.asked, outcome=outcome, **fields)
