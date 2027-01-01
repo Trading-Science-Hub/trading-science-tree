@@ -292,8 +292,8 @@ classes:
       available_cash: {datatype: decimal, role: money_amount}
 
   # --- account activity (Kite Connect, read-only; ADR-0015) ----------------
-  # Orders and fills as Kite reports them. Read only: the desk never places,
-  # changes or cancels any of them. Personal financial data, as
+  # Orders, fills, fund orders, SIPs and GTTs as Kite reports them. Read only: the
+  # desk never places, changes or cancels any of them. Personal financial data, as
   # above.
   BrokerOrder:
     label: BrokerOrder
@@ -328,6 +328,51 @@ classes:
       transaction_type: {datatype: string, role: status_enum}
       quantity: {datatype: integer, role: quantity}
       average_price: {datatype: decimal, role: unit_price}
+
+  MutualFundOrder:
+    label: MutualFundOrder
+    parent: Order
+    description: One Coin mutual fund purchase or redemption, with amount, units and NAV.
+    identity: order_key
+    properties:
+      order_key: {datatype: string, role: surrogate_key, required: true}
+      order_id: {datatype: string, role: natural_key, required: true}
+      account_ref: {datatype: string, role: foreign_key, required: true}
+      order_timestamp: {datatype: timestamp, role: event_time}
+      fund: {datatype: string, role: free_text}
+      status: {datatype: string, role: status_enum}
+      transaction_type: {datatype: string, role: status_enum}
+      amount: {datatype: decimal, role: money_amount, description: Adds across orders; units are fractional and stay in the model.}
+
+  MutualFundSip:
+    label: MutualFundSip
+    parent: Subscription
+    description: One systematic investment plan on one snapshot date - fund, status, frequency, instalment amount and progress.
+    identity: sip_key
+    properties:
+      sip_key: {datatype: string, role: surrogate_key, required: true}
+      sip_id: {datatype: string, role: natural_key, required: true}
+      account_ref: {datatype: string, role: foreign_key, required: true}
+      snapshot_date: {datatype: date, role: event_time, required: true}
+      fund: {datatype: string, role: free_text}
+      status: {datatype: string, role: status_enum}
+      frequency: {datatype: string, role: status_enum}
+      instalment_amount: {datatype: decimal, role: money_amount, description: Adds across SIPs of one snapshot date; never across dates.}
+
+  GttTrigger:
+    label: GttTrigger
+    parent: Order
+    description: One good-till-triggered order standing in the account on one snapshot date - type, status, trigger prices and its first leg. Created by the account holder in Kite, never by the desk.
+    identity: gtt_key
+    properties:
+      gtt_key: {datatype: string, role: surrogate_key, required: true}
+      gtt_id: {datatype: string, role: natural_key, required: true}
+      account_ref: {datatype: string, role: foreign_key, required: true}
+      snapshot_date: {datatype: date, role: event_time, required: true}
+      tradingsymbol: {datatype: string, role: foreign_key}
+      trigger_type: {datatype: string, role: status_enum}
+      status: {datatype: string, role: status_enum}
+      last_price: {datatype: decimal, role: unit_price}
 
   # --- live market data (Live-NSE-BSE MCP over IndianAPI; ADR-0011) --------
   # Public market data saved from MCP read results. Point-in-time snapshots:
@@ -635,6 +680,41 @@ relations:
     range: Exchange
     cardinality: MANY_TO_ONE
     description: The exchange the fill happened on.
+  - name: mutual_fund_order_in_broker_account
+    label: is placed in
+    inverse: has fund order
+    domain: MutualFundOrder
+    range: BrokerAccount
+    cardinality: MANY_TO_ONE
+    description: Every fund order belongs to one account.
+  - name: mutual_fund_sip_in_broker_account
+    label: runs in
+    inverse: has SIP
+    domain: MutualFundSip
+    range: BrokerAccount
+    cardinality: MANY_TO_ONE
+    description: Every SIP belongs to one account.
+  - name: gtt_trigger_in_broker_account
+    label: stands in
+    inverse: has GTT
+    domain: GttTrigger
+    range: BrokerAccount
+    cardinality: MANY_TO_ONE
+    description: Every GTT belongs to one account.
+  - name: gtt_trigger_of_instrument
+    label: is a GTT for
+    inverse: has GTT
+    domain: GttTrigger
+    range: Instrument
+    cardinality: MANY_TO_ONE
+    description: Optional, as for Holding.
+  - name: gtt_trigger_on_exchange
+    label: is set on
+    inverse: holds GTT
+    domain: GttTrigger
+    range: Exchange
+    cardinality: MANY_TO_ONE
+    description: The exchange the GTT's order would go to.
 
   - name: fundamental_metric_of_instrument
     label: reports on

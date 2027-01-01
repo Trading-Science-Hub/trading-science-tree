@@ -149,16 +149,20 @@ def test_the_kite_source_lands_a_pull_like_an_mcp_snapshot(tmp_path, monkeypatch
     assert not (tmp_path / ".account_salt").exists(), "no salt file where the env gives one"
 
 
-def test_orders_and_trades_land_without_the_client_id(tmp_path, monkeypatch):
+def test_orders_trades_funds_sips_and_gtts_land_without_the_client_id(tmp_path, monkeypatch):
     monkeypatch.setenv("KITE_SNAPSHOT_DIR", str(tmp_path))
     monkeypatch.setenv("KITE_ACCOUNT_SALT", "fixed-salt")
     kc.pull(client(Fake()), root=tmp_path, day=DAY, history_days=30)
-    landed = {name: list(getattr(kite, name)()) for name in ("kite_orders", "kite_trades")}
-    assert [len(landed[n]) for n in landed] == [2, 1]
-    assert FAKE_ID not in json.dumps(landed, default=str), "placed_by never lands"
+    landed = {name: list(getattr(kite, name)()) for name in
+              ("kite_orders", "kite_trades", "kite_mf_orders", "kite_mf_sips", "kite_gtt_triggers")}
+    assert [len(landed[n]) for n in landed] == [2, 1, 1, 1, 1]
+    assert FAKE_ID not in json.dumps(landed, default=str), "placed_by and user_id never land"
     order = next(o for o in landed["kite_orders"] if o["order_id"] == "1")
     assert order["status"] == "COMPLETE" and order["filled_quantity"] == 1.0 and order["price"] == 1500.0
     assert landed["kite_trades"][0]["order_id"] == "1"
+    gtt = landed["kite_gtt_triggers"][0]
+    assert (gtt["tradingsymbol"], gtt["trigger_values"], gtt["legs"], gtt["leg_quantity"]) == ("INFY", "1300.0", 1, 4.0)
+    assert landed["kite_mf_sips"][0]["next_instalment"] == date(2027, 1, 5)
     later = date(2026, 12, 26)
     fake = Fake({**ACCOUNT, "/orders": ok([{"order_id": "1", "status": "COMPLETE"}]), "/trades": ok([])})
     kc.pull(client(fake), root=tmp_path, day=later, history_days=30)

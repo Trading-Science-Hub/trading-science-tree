@@ -25,3 +25,9 @@ sources:
         meta: {ontology_class: BrokerOrder, grain: one order per account, as last seen}
       - name: kite_trades
         meta: {ontology_class: Trade, grain: one fill per account}
+      - name: kite_mf_orders
+        meta: {ontology_class: MutualFundOrder, grain: one mutual fund order per account, as last seen}
+      - name: kite_mf_sips
+        meta: {ontology_class: MutualFundSip, grain: one SIP per account per snapshot date}
+      - name: kite_gtt_triggers
+        meta: {ontology_class: GttTrigger, grain: one GTT per account per snapshot date}

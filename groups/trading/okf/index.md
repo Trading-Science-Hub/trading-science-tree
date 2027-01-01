@@ -4,9 +4,9 @@ name: trading ontology
 okf_x_scope: group
 okf_x_group: trading
 okf_x_platform_bundle: ../../../platform/okf/index.md
-okf_x_concepts: 27
+okf_x_concepts: 30
 okf_x_roles: 9
-okf_x_relations: 38
+okf_x_relations: 43
 ---
 
 # trading ontology
@@ -24,6 +24,7 @@ Everything else is the platform's: [Platform ontology](../../../platform/okf/ind
 * [Exchange](/concepts/Exchange.md) - A regulated venue that lists instruments and publishes the official session prices.
 * [FundamentalMetric](/concepts/FundamentalMetric.md) - One value IndianAPI reports for one company on one snapshot date (a key metric, a statement line, a price field), with its section path and raw text.
 * [FundsSnapshot](/concepts/FundsSnapshot.md) - Available and utilised funds for one account segment (equity, commodity) on one snapshot date.
+* [GttTrigger](/concepts/GttTrigger.md) - One good-till-triggered order standing in the account on one snapshot date - type, status, trigger prices and its first leg. Created by the account holder in Kite, never by the desk.
 * [Holding](/concepts/Holding.md) - One demat (or mutual fund) holding of one instrument on one snapshot date, with cost, value and unrealised P&L.
 * [IndexLevel](/concepts/IndexLevel.md) - One index's level for one session.
 * [Instrument](/concepts/Instrument.md) - One listed equity, identified by its exchange symbol, quoted in INR.
@@ -34,6 +35,8 @@ Everything else is the platform's: [Platform ontology](../../../platform/okf/ind
 * [MarketRegime](/concepts/MarketRegime.md) - The benchmark's causal regime (calm / normal / stressed) and GARCH(1,1) volatility forecast for one session.
 * [MarketState](/concepts/MarketState.md) - A rule-based reading of the benchmark on one session (trailing-year volatility percentile and 200-session trend). The transparent baseline a learned MarketRegime has to beat.
 * [ModelForecast](/concepts/ModelForecast.md) - One model's walk-forward, purged, out-of-sample probability that a long entered on that session closes in profit under the triple barrier (the meta-label).
+* [MutualFundOrder](/concepts/MutualFundOrder.md) - One Coin mutual fund purchase or redemption, with amount, units and NAV.
+* [MutualFundSip](/concepts/MutualFundSip.md) - One systematic investment plan on one snapshot date - fund, status, frequency, instalment amount and progress.
 * [NewsItem](/concepts/NewsItem.md) - One news headline IndianAPI attaches to a company on one snapshot date. Headline and link only.
 * [Position](/concepts/Position.md) - One open position (net view) of one instrument on one snapshot date. The day and net views are never summed.
 * [PriceBar](/concepts/PriceBar.md) - One instrument's open/high/low/close/volume for one exchange session. Prices are never summed.
@@ -68,6 +71,9 @@ Everything else is the platform's: [Platform ontology](../../../platform/okf/ind
 * [company_fundamentals_of_instrument](/relations/company_fundamentals_of_instrument.md) - CompanyFundamentals values Instrument
 * [fundamental_metric_of_instrument](/relations/fundamental_metric_of_instrument.md) - FundamentalMetric reports on Instrument
 * [funds_snapshot_of_broker_account](/relations/funds_snapshot_of_broker_account.md) - FundsSnapshot funds BrokerAccount
+* [gtt_trigger_in_broker_account](/relations/gtt_trigger_in_broker_account.md) - GttTrigger stands in BrokerAccount
+* [gtt_trigger_of_instrument](/relations/gtt_trigger_of_instrument.md) - GttTrigger is a GTT for Instrument
+* [gtt_trigger_on_exchange](/relations/gtt_trigger_on_exchange.md) - GttTrigger is set on Exchange
 * [holding_in_broker_account](/relations/holding_in_broker_account.md) - Holding is held in BrokerAccount
 * [holding_of_instrument](/relations/holding_of_instrument.md) - Holding is a holding of Instrument
 * [holding_on_exchange](/relations/holding_on_exchange.md) - Holding is quoted on Exchange
@@ -82,6 +88,8 @@ Everything else is the platform's: [Platform ontology](../../../platform/okf/ind
 * [market_state_from_index_level](/relations/market_state_from_index_level.md) - MarketState is computed from IndexLevel
 * [market_state_of_market_index](/relations/market_state_of_market_index.md) - MarketState reads MarketIndex
 * [model_forecast_for_instrument](/relations/model_forecast_for_instrument.md) - ModelForecast forecasts Instrument
+* [mutual_fund_order_in_broker_account](/relations/mutual_fund_order_in_broker_account.md) - MutualFundOrder is placed in BrokerAccount
+* [mutual_fund_sip_in_broker_account](/relations/mutual_fund_sip_in_broker_account.md) - MutualFundSip runs in BrokerAccount
 * [news_item_about_instrument](/relations/news_item_about_instrument.md) - NewsItem is about Instrument
 * [position_in_broker_account](/relations/position_in_broker_account.md) - Position is open in BrokerAccount
 * [position_of_instrument](/relations/position_of_instrument.md) - Position is a position in Instrument

@@ -20,6 +20,7 @@ okf_x_identity: exchange_code
 # Relations
 
 * [broker_order_on_exchange](/relations/broker_order_on_exchange.md) — BrokerOrder is sent to Exchange
+* [gtt_trigger_on_exchange](/relations/gtt_trigger_on_exchange.md) — GttTrigger is set on Exchange
 * [holding_on_exchange](/relations/holding_on_exchange.md) — Holding is quoted on Exchange
 * [instrument_listed_on_exchange](/relations/instrument_listed_on_exchange.md) — Instrument is listed on Exchange
 * [position_on_exchange](/relations/position_on_exchange.md) — Position is open on Exchange

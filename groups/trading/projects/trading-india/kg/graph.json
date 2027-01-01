@@ -2156,6 +2156,105 @@
    }
   },
   {
+   "id": "col:model:stg_kite__gtt_triggers.account_ref",
+   "kind": "Column",
+   "name": "account_ref",
+   "layer": "staging",
+   "label": "stg_kite__gtt_triggers.account_ref",
+   "props": {
+    "model": "stg_kite__gtt_triggers",
+    "role": "foreign_key"
+   }
+  },
+  {
+   "id": "col:model:stg_kite__gtt_triggers.exchange_code",
+   "kind": "Column",
+   "name": "exchange_code",
+   "layer": "staging",
+   "label": "stg_kite__gtt_triggers.exchange_code",
+   "props": {
+    "model": "stg_kite__gtt_triggers",
+    "role": "foreign_key"
+   }
+  },
+  {
+   "id": "col:model:stg_kite__gtt_triggers.gtt_id",
+   "kind": "Column",
+   "name": "gtt_id",
+   "layer": "staging",
+   "label": "stg_kite__gtt_triggers.gtt_id",
+   "props": {
+    "model": "stg_kite__gtt_triggers",
+    "role": "natural_key"
+   }
+  },
+  {
+   "id": "col:model:stg_kite__gtt_triggers.gtt_key",
+   "kind": "Column",
+   "name": "gtt_key",
+   "layer": "staging",
+   "label": "stg_kite__gtt_triggers.gtt_key",
+   "props": {
+    "model": "stg_kite__gtt_triggers",
+    "role": "surrogate_key"
+   }
+  },
+  {
+   "id": "col:model:stg_kite__gtt_triggers.last_price",
+   "kind": "Column",
+   "name": "last_price",
+   "layer": "staging",
+   "label": "stg_kite__gtt_triggers.last_price",
+   "props": {
+    "model": "stg_kite__gtt_triggers",
+    "role": "unit_price"
+   }
+  },
+  {
+   "id": "col:model:stg_kite__gtt_triggers.leg_quantity",
+   "kind": "Column",
+   "name": "leg_quantity",
+   "layer": "staging",
+   "label": "stg_kite__gtt_triggers.leg_quantity",
+   "props": {
+    "model": "stg_kite__gtt_triggers",
+    "role": "quantity"
+   }
+  },
+  {
+   "id": "col:model:stg_kite__gtt_triggers.snapshot_date",
+   "kind": "Column",
+   "name": "snapshot_date",
+   "layer": "staging",
+   "label": "stg_kite__gtt_triggers.snapshot_date",
+   "props": {
+    "model": "stg_kite__gtt_triggers",
+    "role": "event_time"
+   }
+  },
+  {
+   "id": "col:model:stg_kite__gtt_triggers.status",
+   "kind": "Column",
+   "name": "status",
+   "layer": "staging",
+   "label": "stg_kite__gtt_triggers.status",
+   "props": {
+    "model": "stg_kite__gtt_triggers",
+    "role": "status_enum"
+   }
+  },
+  {
+   "id": "col:model:stg_kite__gtt_triggers.tradingsymbol",
+   "kind": "Column",
+   "name": "tradingsymbol",
+   "layer": "staging",
+   "label": "stg_kite__gtt_triggers.tradingsymbol",
+   "props": {
+    "model": "stg_kite__gtt_triggers",
+    "role": "foreign_key"
+   }
+  },
+  {
    "id": "col:model:stg_kite__holdings.account_ref",
    "kind": "Column",
    "name": "account_ref",
@@ -2384,6 +2483,215 @@
    "props": {
     "model": "stg_kite__mf_holdings",
     "role": "quantity"
+   }
+  },
+  {
+   "id": "col:model:stg_kite__mf_orders.account_ref",
+   "kind": "Column",
+   "name": "account_ref",
+   "layer": "staging",
+   "label": "stg_kite__mf_orders.account_ref",
+   "props": {
+    "model": "stg_kite__mf_orders",
+    "role": "foreign_key"
+   }
+  },
+  {
+   "id": "col:model:stg_kite__mf_orders.amount",
+   "kind": "Column",
+   "name": "amount",
+   "layer": "staging",
+   "label": "stg_kite__mf_orders.amount",
+   "props": {
+    "model": "stg_kite__mf_orders",
+    "role": "money_amount"
+   }
+  },
+  {
+   "id": "col:model:stg_kite__mf_orders.average_price",
+   "kind": "Column",
+   "name": "average_price",
+   "layer": "staging",
+   "label": "stg_kite__mf_orders.average_price",
+   "props": {
+    "model": "stg_kite__mf_orders",
+    "role": "unit_price"
+   }
+  },
+  {
+   "id": "col:model:stg_kite__mf_orders.fund",
+   "kind": "Column",
+   "name": "fund",
+   "layer": "staging",
+   "label": "stg_kite__mf_orders.fund",
+   "props": {
+    "model": "stg_kite__mf_orders",
+    "role": "free_text"
+   }
+  },
+  {
+   "id": "col:model:stg_kite__mf_orders.order_id",
+   "kind": "Column",
+   "name": "order_id",
+   "layer": "staging",
+   "label": "stg_kite__mf_orders.order_id",
+   "props": {
+    "model": "stg_kite__mf_orders",
+    "role": "natural_key"
+   }
+  },
+  {
+   "id": "col:model:stg_kite__mf_orders.order_key",
+   "kind": "Column",
+   "name": "order_key",
+   "layer": "staging",
+   "label": "stg_kite__mf_orders.order_key",
+   "props": {
+    "model": "stg_kite__mf_orders",
+    "role": "surrogate_key"
+   }
+  },
+  {
+   "id": "col:model:stg_kite__mf_orders.order_timestamp",
+   "kind": "Column",
+   "name": "order_timestamp",
+   "layer": "staging",
+   "label": "stg_kite__mf_orders.order_timestamp",
+   "props": {
+    "model": "stg_kite__mf_orders",
+    "role": "event_time"
+   }
+  },
+  {
+   "id": "col:model:stg_kite__mf_orders.status",
+   "kind": "Column",
+   "name": "status",
+   "layer": "staging",
+   "label": "stg_kite__mf_orders.status",
+   "props": {
+    "model": "stg_kite__mf_orders",
+    "role": "status_enum"
+   }
+  },
+  {
+   "id": "col:model:stg_kite__mf_orders.transaction_type",
+   "kind": "Column",
+   "name": "transaction_type",
+   "layer": "staging",
+   "label": "stg_kite__mf_orders.transaction_type",
+   "props": {
+    "model": "stg_kite__mf_orders",
+    "role": "status_enum"
+   }
+  },
+  {
+   "id": "col:model:stg_kite__mf_orders.units",
+   "kind": "Column",
+   "name": "units",
+   "layer": "staging",
+   "label": "stg_kite__mf_orders.units",
+   "props": {
+    "model": "stg_kite__mf_orders",
+    "role": "quantity"
+   }
+  },
+  {
+   "id": "col:model:stg_kite__mf_sips.account_ref",
+   "kind": "Column",
+   "name": "account_ref",
+   "layer": "staging",
+   "label": "stg_kite__mf_sips.account_ref",
+   "props": {
+    "model": "stg_kite__mf_sips",
+    "role": "foreign_key"
+   }
+  },
+  {
+   "id": "col:model:stg_kite__mf_sips.completed_instalments",
+   "kind": "Column",
+   "name": "completed_instalments",
+   "layer": "staging",
+   "label": "stg_kite__mf_sips.completed_instalments",
+   "props": {
+    "model": "stg_kite__mf_sips",
+    "role": "quantity"
+   }
+  },
+  {
+   "id": "col:model:stg_kite__mf_sips.frequency",
+   "kind": "Column",
+   "name": "frequency",
+   "layer": "staging",
+   "label": "stg_kite__mf_sips.frequency",
+   "props": {
+    "model": "stg_kite__mf_sips",
+    "role": "status_enum"
+   }
+  },
+  {
+   "id": "col:model:stg_kite__mf_sips.instalment_amount",
+   "kind": "Column",
+   "name": "instalment_amount",
+   "layer": "staging",
+   "label": "stg_kite__mf_sips.instalment_amount",
+   "props": {
+    "model": "stg_kite__mf_sips",
+    "role": "money_amount"
+   }
+  },
+  {
+   "id": "col:model:stg_kite__mf_sips.next_instalment",
+   "kind": "Column",
+   "name": "next_instalment",
+   "layer": "staging",
+   "label": "stg_kite__mf_sips.next_instalment",
+   "props": {
+    "model": "stg_kite__mf_sips",
+    "role": "reference_date"
+   }
+  },
+  {
+   "id": "col:model:stg_kite__mf_sips.sip_id",
+   "kind": "Column",
+   "name": "sip_id",
+   "layer": "staging",
+   "label": "stg_kite__mf_sips.sip_id",
+   "props": {
+    "model": "stg_kite__mf_sips",
+    "role": "natural_key"
+   }
+  },
+  {
+   "id": "col:model:stg_kite__mf_sips.sip_key",
+   "kind": "Column",
+   "name": "sip_key",
+   "layer": "staging",
+   "label": "stg_kite__mf_sips.sip_key",
+   "props": {
+    "model": "stg_kite__mf_sips",
+    "role": "surrogate_key"
+   }
+  },
+  {
+   "id": "col:model:stg_kite__mf_sips.snapshot_date",
+   "kind": "Column",
+   "name": "snapshot_date",
+   "layer": "staging",
+   "label": "stg_kite__mf_sips.snapshot_date",
+   "props": {
+    "model": "stg_kite__mf_sips",
+    "role": "event_time"
+   }
+  },
+  {
+   "id": "col:model:stg_kite__mf_sips.status",
+   "kind": "Column",
+   "name": "status",
+   "layer": "staging",
+   "label": "stg_kite__mf_sips.status",
+   "props": {
+    "model": "stg_kite__mf_sips",
+    "role": "status_enum"
    }
   },
   {
@@ -3894,6 +4202,171 @@
    }
   },
   {
+   "id": "col:table:kite.kite_gtt_triggers.account_ref",
+   "kind": "Column",
+   "name": "account_ref",
+   "layer": "ingest",
+   "label": "kite_gtt_triggers.account_ref",
+   "props": {
+    "role": "foreign_key",
+    "table": "kite.kite_gtt_triggers"
+   }
+  },
+  {
+   "id": "col:table:kite.kite_gtt_triggers.created_at",
+   "kind": "Column",
+   "name": "created_at",
+   "layer": "ingest",
+   "label": "kite_gtt_triggers.created_at",
+   "props": {
+    "role": "event_time",
+    "table": "kite.kite_gtt_triggers"
+   }
+  },
+  {
+   "id": "col:table:kite.kite_gtt_triggers.exchange",
+   "kind": "Column",
+   "name": "exchange",
+   "layer": "ingest",
+   "label": "kite_gtt_triggers.exchange",
+   "props": {
+    "role": "foreign_key",
+    "table": "kite.kite_gtt_triggers"
+   }
+  },
+  {
+   "id": "col:table:kite.kite_gtt_triggers.expires_at",
+   "kind": "Column",
+   "name": "expires_at",
+   "layer": "ingest",
+   "label": "kite_gtt_triggers.expires_at",
+   "props": {
+    "role": "event_time",
+    "table": "kite.kite_gtt_triggers"
+   }
+  },
+  {
+   "id": "col:table:kite.kite_gtt_triggers.gtt_id",
+   "kind": "Column",
+   "name": "gtt_id",
+   "layer": "ingest",
+   "label": "kite_gtt_triggers.gtt_id",
+   "props": {
+    "role": "natural_key",
+    "table": "kite.kite_gtt_triggers"
+   }
+  },
+  {
+   "id": "col:table:kite.kite_gtt_triggers.last_price",
+   "kind": "Column",
+   "name": "last_price",
+   "layer": "ingest",
+   "label": "kite_gtt_triggers.last_price",
+   "props": {
+    "role": "unit_price",
+    "table": "kite.kite_gtt_triggers"
+   }
+  },
+  {
+   "id": "col:table:kite.kite_gtt_triggers.leg_product",
+   "kind": "Column",
+   "name": "leg_product",
+   "layer": "ingest",
+   "label": "kite_gtt_triggers.leg_product",
+   "props": {
+    "role": "status_enum",
+    "table": "kite.kite_gtt_triggers"
+   }
+  },
+  {
+   "id": "col:table:kite.kite_gtt_triggers.leg_quantity",
+   "kind": "Column",
+   "name": "leg_quantity",
+   "layer": "ingest",
+   "label": "kite_gtt_triggers.leg_quantity",
+   "props": {
+    "role": "quantity",
+    "table": "kite.kite_gtt_triggers"
+   }
+  },
+  {
+   "id": "col:table:kite.kite_gtt_triggers.leg_transaction_type",
+   "kind": "Column",
+   "name": "leg_transaction_type",
+   "layer": "ingest",
+   "label": "kite_gtt_triggers.leg_transaction_type",
+   "props": {
+    "role": "status_enum",
+    "table": "kite.kite_gtt_triggers"
+   }
+  },
+  {
+   "id": "col:table:kite.kite_gtt_triggers.legs",
+   "kind": "Column",
+   "name": "legs",
+   "layer": "ingest",
+   "label": "kite_gtt_triggers.legs",
+   "props": {
+    "role": "quantity",
+    "table": "kite.kite_gtt_triggers"
+   }
+  },
+  {
+   "id": "col:table:kite.kite_gtt_triggers.snapshot_date",
+   "kind": "Column",
+   "name": "snapshot_date",
+   "layer": "ingest",
+   "label": "kite_gtt_triggers.snapshot_date",
+   "props": {
+    "role": "event_time",
+    "table": "kite.kite_gtt_triggers"
+   }
+  },
+  {
+   "id": "col:table:kite.kite_gtt_triggers.status",
+   "kind": "Column",
+   "name": "status",
+   "layer": "ingest",
+   "label": "kite_gtt_triggers.status",
+   "props": {
+    "role": "status_enum",
+    "table": "kite.kite_gtt_triggers"
+   }
+  },
+  {
+   "id": "col:table:kite.kite_gtt_triggers.tradingsymbol",
+   "kind": "Column",
+   "name": "tradingsymbol",
+   "layer": "ingest",
+   "label": "kite_gtt_triggers.tradingsymbol",
+   "props": {
+    "role": "foreign_key",
+    "table": "kite.kite_gtt_triggers"
+   }
+  },
+  {
+   "id": "col:table:kite.kite_gtt_triggers.trigger_type",
+   "kind": "Column",
+   "name": "trigger_type",
+   "layer": "ingest",
+   "label": "kite_gtt_triggers.trigger_type",
+   "props": {
+    "role": "status_enum",
+    "table": "kite.kite_gtt_triggers"
+   }
+  },
+  {
+   "id": "col:table:kite.kite_gtt_triggers.trigger_values",
+   "kind": "Column",
+   "name": "trigger_values",
+   "layer": "ingest",
+   "label": "kite_gtt_triggers.trigger_values",
+   "props": {
+    "role": "free_text",
+    "table": "kite.kite_gtt_triggers"
+   }
+  },
+  {
    "id": "col:table:kite.kite_holdings.account_ref",
    "kind": "Column",
    "name": "account_ref",
@@ -4298,6 +4771,314 @@
    "props": {
     "role": "foreign_key",
     "table": "kite.kite_mf_holdings"
+   }
+  },
+  {
+   "id": "col:table:kite.kite_mf_orders.account_ref",
+   "kind": "Column",
+   "name": "account_ref",
+   "layer": "ingest",
+   "label": "kite_mf_orders.account_ref",
+   "props": {
+    "role": "foreign_key",
+    "table": "kite.kite_mf_orders"
+   }
+  },
+  {
+   "id": "col:table:kite.kite_mf_orders.amount",
+   "kind": "Column",
+   "name": "amount",
+   "layer": "ingest",
+   "label": "kite_mf_orders.amount",
+   "props": {
+    "role": "money_amount",
+    "table": "kite.kite_mf_orders"
+   }
+  },
+  {
+   "id": "col:table:kite.kite_mf_orders.average_price",
+   "kind": "Column",
+   "name": "average_price",
+   "layer": "ingest",
+   "label": "kite_mf_orders.average_price",
+   "props": {
+    "role": "unit_price",
+    "table": "kite.kite_mf_orders"
+   }
+  },
+  {
+   "id": "col:table:kite.kite_mf_orders.folio",
+   "kind": "Column",
+   "name": "folio",
+   "layer": "ingest",
+   "label": "kite_mf_orders.folio",
+   "props": {
+    "role": "status_enum",
+    "table": "kite.kite_mf_orders"
+   }
+  },
+  {
+   "id": "col:table:kite.kite_mf_orders.fund",
+   "kind": "Column",
+   "name": "fund",
+   "layer": "ingest",
+   "label": "kite_mf_orders.fund",
+   "props": {
+    "role": "free_text",
+    "table": "kite.kite_mf_orders"
+   }
+  },
+  {
+   "id": "col:table:kite.kite_mf_orders.last_price",
+   "kind": "Column",
+   "name": "last_price",
+   "layer": "ingest",
+   "label": "kite_mf_orders.last_price",
+   "props": {
+    "role": "unit_price",
+    "table": "kite.kite_mf_orders"
+   }
+  },
+  {
+   "id": "col:table:kite.kite_mf_orders.order_id",
+   "kind": "Column",
+   "name": "order_id",
+   "layer": "ingest",
+   "label": "kite_mf_orders.order_id",
+   "props": {
+    "role": "natural_key",
+    "table": "kite.kite_mf_orders"
+   }
+  },
+  {
+   "id": "col:table:kite.kite_mf_orders.order_timestamp",
+   "kind": "Column",
+   "name": "order_timestamp",
+   "layer": "ingest",
+   "label": "kite_mf_orders.order_timestamp",
+   "props": {
+    "role": "event_time",
+    "table": "kite.kite_mf_orders"
+   }
+  },
+  {
+   "id": "col:table:kite.kite_mf_orders.purchase_type",
+   "kind": "Column",
+   "name": "purchase_type",
+   "layer": "ingest",
+   "label": "kite_mf_orders.purchase_type",
+   "props": {
+    "role": "status_enum",
+    "table": "kite.kite_mf_orders"
+   }
+  },
+  {
+   "id": "col:table:kite.kite_mf_orders.quantity",
+   "kind": "Column",
+   "name": "quantity",
+   "layer": "ingest",
+   "label": "kite_mf_orders.quantity",
+   "props": {
+    "role": "quantity",
+    "table": "kite.kite_mf_orders"
+   }
+  },
+  {
+   "id": "col:table:kite.kite_mf_orders.snapshot_date",
+   "kind": "Column",
+   "name": "snapshot_date",
+   "layer": "ingest",
+   "label": "kite_mf_orders.snapshot_date",
+   "props": {
+    "role": "reference_date",
+    "table": "kite.kite_mf_orders"
+   }
+  },
+  {
+   "id": "col:table:kite.kite_mf_orders.status",
+   "kind": "Column",
+   "name": "status",
+   "layer": "ingest",
+   "label": "kite_mf_orders.status",
+   "props": {
+    "role": "status_enum",
+    "table": "kite.kite_mf_orders"
+   }
+  },
+  {
+   "id": "col:table:kite.kite_mf_orders.tradingsymbol",
+   "kind": "Column",
+   "name": "tradingsymbol",
+   "layer": "ingest",
+   "label": "kite_mf_orders.tradingsymbol",
+   "props": {
+    "role": "status_enum",
+    "table": "kite.kite_mf_orders"
+   }
+  },
+  {
+   "id": "col:table:kite.kite_mf_orders.transaction_type",
+   "kind": "Column",
+   "name": "transaction_type",
+   "layer": "ingest",
+   "label": "kite_mf_orders.transaction_type",
+   "props": {
+    "role": "status_enum",
+    "table": "kite.kite_mf_orders"
+   }
+  },
+  {
+   "id": "col:table:kite.kite_mf_orders.variety",
+   "kind": "Column",
+   "name": "variety",
+   "layer": "ingest",
+   "label": "kite_mf_orders.variety",
+   "props": {
+    "role": "status_enum",
+    "table": "kite.kite_mf_orders"
+   }
+  },
+  {
+   "id": "col:table:kite.kite_mf_sips.account_ref",
+   "kind": "Column",
+   "name": "account_ref",
+   "layer": "ingest",
+   "label": "kite_mf_sips.account_ref",
+   "props": {
+    "role": "foreign_key",
+    "table": "kite.kite_mf_sips"
+   }
+  },
+  {
+   "id": "col:table:kite.kite_mf_sips.completed_instalments",
+   "kind": "Column",
+   "name": "completed_instalments",
+   "layer": "ingest",
+   "label": "kite_mf_sips.completed_instalments",
+   "props": {
+    "role": "quantity",
+    "table": "kite.kite_mf_sips"
+   }
+  },
+  {
+   "id": "col:table:kite.kite_mf_sips.frequency",
+   "kind": "Column",
+   "name": "frequency",
+   "layer": "ingest",
+   "label": "kite_mf_sips.frequency",
+   "props": {
+    "role": "status_enum",
+    "table": "kite.kite_mf_sips"
+   }
+  },
+  {
+   "id": "col:table:kite.kite_mf_sips.fund",
+   "kind": "Column",
+   "name": "fund",
+   "layer": "ingest",
+   "label": "kite_mf_sips.fund",
+   "props": {
+    "role": "free_text",
+    "table": "kite.kite_mf_sips"
+   }
+  },
+  {
+   "id": "col:table:kite.kite_mf_sips.instalment_amount",
+   "kind": "Column",
+   "name": "instalment_amount",
+   "layer": "ingest",
+   "label": "kite_mf_sips.instalment_amount",
+   "props": {
+    "role": "money_amount",
+    "table": "kite.kite_mf_sips"
+   }
+  },
+  {
+   "id": "col:table:kite.kite_mf_sips.instalments",
+   "kind": "Column",
+   "name": "instalments",
+   "layer": "ingest",
+   "label": "kite_mf_sips.instalments",
+   "props": {
+    "role": "quantity",
+    "table": "kite.kite_mf_sips"
+   }
+  },
+  {
+   "id": "col:table:kite.kite_mf_sips.next_instalment",
+   "kind": "Column",
+   "name": "next_instalment",
+   "layer": "ingest",
+   "label": "kite_mf_sips.next_instalment",
+   "props": {
+    "role": "reference_date",
+    "table": "kite.kite_mf_sips"
+   }
+  },
+  {
+   "id": "col:table:kite.kite_mf_sips.pending_instalments",
+   "kind": "Column",
+   "name": "pending_instalments",
+   "layer": "ingest",
+   "label": "kite_mf_sips.pending_instalments",
+   "props": {
+    "role": "quantity",
+    "table": "kite.kite_mf_sips"
+   }
+  },
+  {
+   "id": "col:table:kite.kite_mf_sips.sip_id",
+   "kind": "Column",
+   "name": "sip_id",
+   "layer": "ingest",
+   "label": "kite_mf_sips.sip_id",
+   "props": {
+    "role": "natural_key",
+    "table": "kite.kite_mf_sips"
+   }
+  },
+  {
+   "id": "col:table:kite.kite_mf_sips.snapshot_date",
+   "kind": "Column",
+   "name": "snapshot_date",
+   "layer": "ingest",
+   "label": "kite_mf_sips.snapshot_date",
+   "props": {
+    "role": "event_time",
+    "table": "kite.kite_mf_sips"
+   }
+  },
+  {
+   "id": "col:table:kite.kite_mf_sips.status",
+   "kind": "Column",
+   "name": "status",
+   "layer": "ingest",
+   "label": "kite_mf_sips.status",
+   "props": {
+    "role": "status_enum",
+    "table": "kite.kite_mf_sips"
+   }
+  },
+  {
+   "id": "col:table:kite.kite_mf_sips.tradingsymbol",
+   "kind": "Column",
+   "name": "tradingsymbol",
+   "layer": "ingest",
+   "label": "kite_mf_sips.tradingsymbol",
+   "props": {
+    "role": "status_enum",
+    "table": "kite.kite_mf_sips"
+   }
+  },
+  {
+   "id": "col:table:kite.kite_mf_sips.transaction_type",
+   "kind": "Column",
+   "name": "transaction_type",
+   "layer": "ingest",
+   "label": "kite_mf_sips.transaction_type",
+   "props": {
+    "role": "status_enum",
+    "table": "kite.kite_mf_sips"
    }
   },
   {
@@ -6460,6 +7241,19 @@
    }
   },
   {
+   "id": "concept:GttTrigger",
+   "kind": "Concept",
+   "name": "GttTrigger",
+   "layer": "ontology",
+   "label": "GttTrigger",
+   "props": {
+    "description": "One good-till-triggered order standing in the account on one snapshot date - type, status, trigger prices and its first leg. Created by the account holder in Kite, never by the desk.",
+    "identity": "gtt_key",
+    "parent": "Order",
+    "tier": "group"
+   }
+  },
+  {
    "id": "concept:Holding",
    "kind": "Concept",
    "name": "Holding",
@@ -6601,6 +7395,32 @@
    }
   },
   {
+   "id": "concept:MutualFundOrder",
+   "kind": "Concept",
+   "name": "MutualFundOrder",
+   "layer": "ontology",
+   "label": "MutualFundOrder",
+   "props": {
+    "description": "One Coin mutual fund purchase or redemption, with amount, units and NAV.",
+    "identity": "order_key",
+    "parent": "Order",
+    "tier": "group"
+   }
+  },
+  {
+   "id": "concept:MutualFundSip",
+   "kind": "Concept",
+   "name": "MutualFundSip",
+   "layer": "ontology",
+   "label": "MutualFundSip",
+   "props": {
+    "description": "One systematic investment plan on one snapshot date - fund, status, frequency, instalment amount and progress.",
+    "identity": "sip_key",
+    "parent": "Subscription",
+    "tier": "group"
+   }
+  },
+  {
    "id": "concept:NewsItem",
    "kind": "Concept",
    "name": "NewsItem",
@@ -6722,6 +7542,18 @@
     "description": "One revision of a strategy as the research loop judged it: development, selection-bias and hold-out statistics, and its outcome (validated, retired or in progress). A new idea is a new revision; a revision sees its hold-out once.",
     "identity": "strategy_revision_id",
     "tier": "group"
+   }
+  },
+  {
+   "id": "concept:Subscription",
+   "kind": "Concept",
+   "name": "Subscription",
+   "layer": "ontology",
+   "label": "Subscription",
+   "props": {
+    "description": "A recurring agreement with a plan, term and status.",
+    "parent": "Agreement",
+    "tier": "platform"
    }
   },
   {
@@ -8721,6 +9553,22 @@
    }
   },
   {
+   "id": "model:stg_kite__gtt_triggers",
+   "kind": "Model",
+   "name": "stg_kite__gtt_triggers",
+   "layer": "staging",
+   "label": "stg_kite__gtt_triggers",
+   "props": {
+    "description": "GTTs per account per snapshot date, with the first leg.",
+    "materialized": "view",
+    "ontology_class": "GttTrigger",
+    "path": "models/staging/kite/stg_kite__gtt_triggers.sql",
+    "tags": [
+     "portfolio"
+    ]
+   }
+  },
+  {
    "id": "model:stg_kite__holdings",
    "kind": "Model",
    "name": "stg_kite__holdings",
@@ -8763,6 +9611,38 @@
     "materialized": "view",
     "ontology_class": "Holding",
     "path": "models/staging/kite/stg_kite__mf_holdings.sql",
+    "tags": [
+     "portfolio"
+    ]
+   }
+  },
+  {
+   "id": "model:stg_kite__mf_orders",
+   "kind": "Model",
+   "name": "stg_kite__mf_orders",
+   "layer": "staging",
+   "label": "stg_kite__mf_orders",
+   "props": {
+    "description": "Mutual fund orders as last seen, one row per account and order.",
+    "materialized": "view",
+    "ontology_class": "MutualFundOrder",
+    "path": "models/staging/kite/stg_kite__mf_orders.sql",
+    "tags": [
+     "portfolio"
+    ]
+   }
+  },
+  {
+   "id": "model:stg_kite__mf_sips",
+   "kind": "Model",
+   "name": "stg_kite__mf_sips",
+   "layer": "staging",
+   "label": "stg_kite__mf_sips",
+   "props": {
+    "description": "SIPs per account per snapshot date.",
+    "materialized": "view",
+    "ontology_class": "MutualFundSip",
+    "path": "models/staging/kite/stg_kite__mf_sips.sql",
     "tags": [
      "portfolio"
     ]
@@ -9681,6 +10561,102 @@
    }
   },
   {
+   "id": "property:GttTrigger.account_ref",
+   "kind": "Property",
+   "name": "account_ref",
+   "layer": "ontology",
+   "label": "GttTrigger.account_ref",
+   "props": {
+    "datatype": "string",
+    "required": true,
+    "role": "foreign_key"
+   }
+  },
+  {
+   "id": "property:GttTrigger.gtt_id",
+   "kind": "Property",
+   "name": "gtt_id",
+   "layer": "ontology",
+   "label": "GttTrigger.gtt_id",
+   "props": {
+    "datatype": "string",
+    "required": true,
+    "role": "natural_key"
+   }
+  },
+  {
+   "id": "property:GttTrigger.gtt_key",
+   "kind": "Property",
+   "name": "gtt_key",
+   "layer": "ontology",
+   "label": "GttTrigger.gtt_key",
+   "props": {
+    "datatype": "string",
+    "required": true,
+    "role": "surrogate_key"
+   }
+  },
+  {
+   "id": "property:GttTrigger.last_price",
+   "kind": "Property",
+   "name": "last_price",
+   "layer": "ontology",
+   "label": "GttTrigger.last_price",
+   "props": {
+    "datatype": "decimal",
+    "required": false,
+    "role": "unit_price"
+   }
+  },
+  {
+   "id": "property:GttTrigger.snapshot_date",
+   "kind": "Property",
+   "name": "snapshot_date",
+   "layer": "ontology",
+   "label": "GttTrigger.snapshot_date",
+   "props": {
+    "datatype": "date",
+    "required": true,
+    "role": "event_time"
+   }
+  },
+  {
+   "id": "property:GttTrigger.status",
+   "kind": "Property",
+   "name": "status",
+   "layer": "ontology",
+   "label": "GttTrigger.status",
+   "props": {
+    "datatype": "string",
+    "required": false,
+    "role": "status_enum"
+   }
+  },
+  {
+   "id": "property:GttTrigger.tradingsymbol",
+   "kind": "Property",
+   "name": "tradingsymbol",
+   "layer": "ontology",
+   "label": "GttTrigger.tradingsymbol",
+   "props": {
+    "datatype": "string",
+    "required": false,
+    "role": "foreign_key"
+   }
+  },
+  {
+   "id": "property:GttTrigger.trigger_type",
+   "kind": "Property",
+   "name": "trigger_type",
+   "layer": "ontology",
+   "label": "GttTrigger.trigger_type",
+   "props": {
+    "datatype": "string",
+    "required": false,
+    "role": "status_enum"
+   }
+  },
+  {
    "id": "property:Holding.account_ref",
    "kind": "Property",
    "name": "account_ref",
@@ -10314,6 +11290,198 @@
     "datatype": "decimal",
     "required": true,
     "role": "probability"
+   }
+  },
+  {
+   "id": "property:MutualFundOrder.account_ref",
+   "kind": "Property",
+   "name": "account_ref",
+   "layer": "ontology",
+   "label": "MutualFundOrder.account_ref",
+   "props": {
+    "datatype": "string",
+    "required": true,
+    "role": "foreign_key"
+   }
+  },
+  {
+   "id": "property:MutualFundOrder.amount",
+   "kind": "Property",
+   "name": "amount",
+   "layer": "ontology",
+   "label": "MutualFundOrder.amount",
+   "props": {
+    "datatype": "decimal",
+    "required": false,
+    "role": "money_amount"
+   }
+  },
+  {
+   "id": "property:MutualFundOrder.fund",
+   "kind": "Property",
+   "name": "fund",
+   "layer": "ontology",
+   "label": "MutualFundOrder.fund",
+   "props": {
+    "datatype": "string",
+    "required": false,
+    "role": "free_text"
+   }
+  },
+  {
+   "id": "property:MutualFundOrder.order_id",
+   "kind": "Property",
+   "name": "order_id",
+   "layer": "ontology",
+   "label": "MutualFundOrder.order_id",
+   "props": {
+    "datatype": "string",
+    "required": true,
+    "role": "natural_key"
+   }
+  },
+  {
+   "id": "property:MutualFundOrder.order_key",
+   "kind": "Property",
+   "name": "order_key",
+   "layer": "ontology",
+   "label": "MutualFundOrder.order_key",
+   "props": {
+    "datatype": "string",
+    "required": true,
+    "role": "surrogate_key"
+   }
+  },
+  {
+   "id": "property:MutualFundOrder.order_timestamp",
+   "kind": "Property",
+   "name": "order_timestamp",
+   "layer": "ontology",
+   "label": "MutualFundOrder.order_timestamp",
+   "props": {
+    "datatype": "timestamp",
+    "required": false,
+    "role": "event_time"
+   }
+  },
+  {
+   "id": "property:MutualFundOrder.status",
+   "kind": "Property",
+   "name": "status",
+   "layer": "ontology",
+   "label": "MutualFundOrder.status",
+   "props": {
+    "datatype": "string",
+    "required": false,
+    "role": "status_enum"
+   }
+  },
+  {
+   "id": "property:MutualFundOrder.transaction_type",
+   "kind": "Property",
+   "name": "transaction_type",
+   "layer": "ontology",
+   "label": "MutualFundOrder.transaction_type",
+   "props": {
+    "datatype": "string",
+    "required": false,
+    "role": "status_enum"
+   }
+  },
+  {
+   "id": "property:MutualFundSip.account_ref",
+   "kind": "Property",
+   "name": "account_ref",
+   "layer": "ontology",
+   "label": "MutualFundSip.account_ref",
+   "props": {
+    "datatype": "string",
+    "required": true,
+    "role": "foreign_key"
+   }
+  },
+  {
+   "id": "property:MutualFundSip.frequency",
+   "kind": "Property",
+   "name": "frequency",
+   "layer": "ontology",
+   "label": "MutualFundSip.frequency",
+   "props": {
+    "datatype": "string",
+    "required": false,
+    "role": "status_enum"
+   }
+  },
+  {
+   "id": "property:MutualFundSip.fund",
+   "kind": "Property",
+   "name": "fund",
+   "layer": "ontology",
+   "label": "MutualFundSip.fund",
+   "props": {
+    "datatype": "string",
+    "required": false,
+    "role": "free_text"
+   }
+  },
+  {
+   "id": "property:MutualFundSip.instalment_amount",
+   "kind": "Property",
+   "name": "instalment_amount",
+   "layer": "ontology",
+   "label": "MutualFundSip.instalment_amount",
+   "props": {
+    "datatype": "decimal",
+    "required": false,
+    "role": "money_amount"
+   }
+  },
+  {
+   "id": "property:MutualFundSip.sip_id",
+   "kind": "Property",
+   "name": "sip_id",
+   "layer": "ontology",
+   "label": "MutualFundSip.sip_id",
+   "props": {
+    "datatype": "string",
+    "required": true,
+    "role": "natural_key"
+   }
+  },
+  {
+   "id": "property:MutualFundSip.sip_key",
+   "kind": "Property",
+   "name": "sip_key",
+   "layer": "ontology",
+   "label": "MutualFundSip.sip_key",
+   "props": {
+    "datatype": "string",
+    "required": true,
+    "role": "surrogate_key"
+   }
+  },
+  {
+   "id": "property:MutualFundSip.snapshot_date",
+   "kind": "Property",
+   "name": "snapshot_date",
+   "layer": "ontology",
+   "label": "MutualFundSip.snapshot_date",
+   "props": {
+    "datatype": "date",
+    "required": true,
+    "role": "event_time"
+   }
+  },
+  {
+   "id": "property:MutualFundSip.status",
+   "kind": "Property",
+   "name": "status",
+   "layer": "ontology",
+   "label": "MutualFundSip.status",
+   "props": {
+    "datatype": "string",
+    "required": false,
+    "role": "status_enum"
    }
   },
   {
@@ -11133,6 +12301,42 @@
    }
   },
   {
+   "id": "relation:gtt_trigger_in_broker_account",
+   "kind": "Relation",
+   "name": "gtt_trigger_in_broker_account",
+   "layer": "ontology",
+   "label": "stands in",
+   "props": {
+    "cardinality": "MANY_TO_ONE",
+    "description": "Every GTT belongs to one account.",
+    "inverse": "has GTT"
+   }
+  },
+  {
+   "id": "relation:gtt_trigger_of_instrument",
+   "kind": "Relation",
+   "name": "gtt_trigger_of_instrument",
+   "layer": "ontology",
+   "label": "is a GTT for",
+   "props": {
+    "cardinality": "MANY_TO_ONE",
+    "description": "Optional, as for Holding.",
+    "inverse": "has GTT"
+   }
+  },
+  {
+   "id": "relation:gtt_trigger_on_exchange",
+   "kind": "Relation",
+   "name": "gtt_trigger_on_exchange",
+   "layer": "ontology",
+   "label": "is set on",
+   "props": {
+    "cardinality": "MANY_TO_ONE",
+    "description": "The exchange the GTT's order would go to.",
+    "inverse": "holds GTT"
+   }
+  },
+  {
    "id": "relation:holding_in_broker_account",
    "kind": "Relation",
    "name": "holding_in_broker_account",
@@ -11298,6 +12502,30 @@
     "cardinality": "MANY_TO_ONE",
     "description": "A forecast is one model's probability for one instrument and session.",
     "inverse": "is forecast by"
+   }
+  },
+  {
+   "id": "relation:mutual_fund_order_in_broker_account",
+   "kind": "Relation",
+   "name": "mutual_fund_order_in_broker_account",
+   "layer": "ontology",
+   "label": "is placed in",
+   "props": {
+    "cardinality": "MANY_TO_ONE",
+    "description": "Every fund order belongs to one account.",
+    "inverse": "has fund order"
+   }
+  },
+  {
+   "id": "relation:mutual_fund_sip_in_broker_account",
+   "kind": "Relation",
+   "name": "mutual_fund_sip_in_broker_account",
+   "layer": "ontology",
+   "label": "runs in",
+   "props": {
+    "cardinality": "MANY_TO_ONE",
+    "description": "Every SIP belongs to one account.",
+    "inverse": "has SIP"
    }
   },
   {
@@ -11705,6 +12933,20 @@
    }
   },
   {
+   "id": "table:kite.kite_gtt_triggers",
+   "kind": "Table",
+   "name": "kite_gtt_triggers",
+   "layer": "ingest",
+   "label": "kite.kite_gtt_triggers",
+   "props": {
+    "concept": "GttTrigger",
+    "dbt_unique_id": "source.trading_india.kite.kite_gtt_triggers",
+    "description": "Good-till-triggered orders standing in the account (GET /gtt/triggers): type, status, trigger prices and the first leg. user_id, the client ID, is dropped. Read only: the desk never creates, changes or deletes a GTT.",
+    "dlt_source": "kite",
+    "grain": "one GTT per account per snapshot date"
+   }
+  },
+  {
    "id": "table:kite.kite_holdings",
    "kind": "Table",
    "name": "kite_holdings",
@@ -11744,6 +12986,34 @@
     "description": "Coin mutual fund holdings (mutual_funds mode=holdings). Units are fractional.",
     "dlt_source": "kite",
     "grain": "one mutual fund holding per account per snapshot date"
+   }
+  },
+  {
+   "id": "table:kite.kite_mf_orders",
+   "kind": "Table",
+   "name": "kite_mf_orders",
+   "layer": "ingest",
+   "label": "kite.kite_mf_orders",
+   "props": {
+    "concept": "MutualFundOrder",
+    "dbt_unique_id": "source.trading_india.kite.kite_mf_orders",
+    "description": "Coin mutual fund orders (GET /mf/orders): purchases and redemptions with amount, units and NAV. placed_by is dropped.",
+    "dlt_source": "kite",
+    "grain": "one mutual fund order per account, as last seen"
+   }
+  },
+  {
+   "id": "table:kite.kite_mf_sips",
+   "kind": "Table",
+   "name": "kite_mf_sips",
+   "layer": "ingest",
+   "label": "kite.kite_mf_sips",
+   "props": {
+    "concept": "MutualFundSip",
+    "dbt_unique_id": "source.trading_india.kite.kite_mf_sips",
+    "description": "Systematic investment plans (GET /mf/sips): fund, status, frequency, instalment amount and progress, as of each snapshot.",
+    "dlt_source": "kite",
+    "grain": "one SIP per account per snapshot date"
    }
   },
   {
@@ -12590,6 +13860,17 @@
    }
   },
   {
+   "id": "test:not_null_stg_kite__gtt_triggers_gtt_key",
+   "kind": "Test",
+   "name": "not_null_stg_kite__gtt_triggers_gtt_key",
+   "layer": "test",
+   "label": "not_null_stg_kite__gtt_triggers_gtt_key",
+   "props": {
+    "column": "gtt_key",
+    "test": "not_null"
+   }
+  },
+  {
    "id": "test:not_null_stg_kite__holdings_holding_id",
    "kind": "Test",
    "name": "not_null_stg_kite__holdings_holding_id",
@@ -12619,6 +13900,28 @@
    "label": "not_null_stg_kite__mf_holdings_holding_id",
    "props": {
     "column": "holding_id",
+    "test": "not_null"
+   }
+  },
+  {
+   "id": "test:not_null_stg_kite__mf_orders_order_key",
+   "kind": "Test",
+   "name": "not_null_stg_kite__mf_orders_order_key",
+   "layer": "test",
+   "label": "not_null_stg_kite__mf_orders_order_key",
+   "props": {
+    "column": "order_key",
+    "test": "not_null"
+   }
+  },
+  {
+   "id": "test:not_null_stg_kite__mf_sips_sip_key",
+   "kind": "Test",
+   "name": "not_null_stg_kite__mf_sips_sip_key",
+   "layer": "test",
+   "label": "not_null_stg_kite__mf_sips_sip_key",
+   "props": {
+    "column": "sip_key",
     "test": "not_null"
    }
   },
@@ -13283,6 +14586,17 @@
    }
   },
   {
+   "id": "test:unique_stg_kite__gtt_triggers_gtt_key",
+   "kind": "Test",
+   "name": "unique_stg_kite__gtt_triggers_gtt_key",
+   "layer": "test",
+   "label": "unique_stg_kite__gtt_triggers_gtt_key",
+   "props": {
+    "column": "gtt_key",
+    "test": "unique"
+   }
+  },
+  {
    "id": "test:unique_stg_kite__holdings_holding_id",
    "kind": "Test",
    "name": "unique_stg_kite__holdings_holding_id",
@@ -13312,6 +14626,28 @@
    "label": "unique_stg_kite__mf_holdings_holding_id",
    "props": {
     "column": "holding_id",
+    "test": "unique"
+   }
+  },
+  {
+   "id": "test:unique_stg_kite__mf_orders_order_key",
+   "kind": "Test",
+   "name": "unique_stg_kite__mf_orders_order_key",
+   "layer": "test",
+   "label": "unique_stg_kite__mf_orders_order_key",
+   "props": {
+    "column": "order_key",
+    "test": "unique"
+   }
+  },
+  {
+   "id": "test:unique_stg_kite__mf_sips_sip_key",
+   "kind": "Test",
+   "name": "unique_stg_kite__mf_sips_sip_key",
+   "layer": "test",
+   "label": "unique_stg_kite__mf_sips_sip_key",
+   "props": {
+    "column": "sip_key",
     "test": "unique"
    }
   },
@@ -13718,6 +15054,24 @@
    "props": {}
   },
   {
+   "src": "col:model:stg_kite__gtt_triggers.account_ref",
+   "dst": "concept:BrokerAccount",
+   "kind": "links_to",
+   "props": {}
+  },
+  {
+   "src": "col:model:stg_kite__gtt_triggers.exchange_code",
+   "dst": "concept:Exchange",
+   "kind": "links_to",
+   "props": {}
+  },
+  {
+   "src": "col:model:stg_kite__gtt_triggers.tradingsymbol",
+   "dst": "concept:Instrument",
+   "kind": "links_to",
+   "props": {}
+  },
+  {
    "src": "col:model:stg_kite__holdings.account_ref",
    "dst": "concept:BrokerAccount",
    "kind": "links_to",
@@ -13743,6 +15097,18 @@
   },
   {
    "src": "col:model:stg_kite__mf_holdings.account_ref",
+   "dst": "concept:BrokerAccount",
+   "kind": "links_to",
+   "props": {}
+  },
+  {
+   "src": "col:model:stg_kite__mf_orders.account_ref",
+   "dst": "concept:BrokerAccount",
+   "kind": "links_to",
+   "props": {}
+  },
+  {
+   "src": "col:model:stg_kite__mf_sips.account_ref",
    "dst": "concept:BrokerAccount",
    "kind": "links_to",
    "props": {}
@@ -13880,6 +15246,24 @@
    "props": {}
   },
   {
+   "src": "col:table:kite.kite_gtt_triggers.account_ref",
+   "dst": "concept:BrokerAccount",
+   "kind": "links_to",
+   "props": {}
+  },
+  {
+   "src": "col:table:kite.kite_gtt_triggers.exchange",
+   "dst": "concept:Exchange",
+   "kind": "links_to",
+   "props": {}
+  },
+  {
+   "src": "col:table:kite.kite_gtt_triggers.tradingsymbol",
+   "dst": "concept:Instrument",
+   "kind": "links_to",
+   "props": {}
+  },
+  {
    "src": "col:table:kite.kite_holdings.account_ref",
    "dst": "concept:BrokerAccount",
    "kind": "links_to",
@@ -13905,6 +15289,18 @@
   },
   {
    "src": "col:table:kite.kite_mf_holdings.account_ref",
+   "dst": "concept:BrokerAccount",
+   "kind": "links_to",
+   "props": {}
+  },
+  {
+   "src": "col:table:kite.kite_mf_orders.account_ref",
+   "dst": "concept:BrokerAccount",
+   "kind": "links_to",
+   "props": {}
+  },
+  {
+   "src": "col:table:kite.kite_mf_sips.account_ref",
    "dst": "concept:BrokerAccount",
    "kind": "links_to",
    "props": {}
@@ -14181,7 +15577,25 @@
   },
   {
    "src": "concept:BrokerAccount",
+   "dst": "relation:gtt_trigger_in_broker_account",
+   "kind": "range_of",
+   "props": {}
+  },
+  {
+   "src": "concept:BrokerAccount",
    "dst": "relation:holding_in_broker_account",
+   "kind": "range_of",
+   "props": {}
+  },
+  {
+   "src": "concept:BrokerAccount",
+   "dst": "relation:mutual_fund_order_in_broker_account",
+   "kind": "range_of",
+   "props": {}
+  },
+  {
+   "src": "concept:BrokerAccount",
+   "dst": "relation:mutual_fund_sip_in_broker_account",
    "kind": "range_of",
    "props": {}
   },
@@ -14403,6 +15817,12 @@
   },
   {
    "src": "concept:Exchange",
+   "dst": "relation:gtt_trigger_on_exchange",
+   "kind": "range_of",
+   "props": {}
+  },
+  {
+   "src": "concept:Exchange",
    "dst": "relation:holding_on_exchange",
    "kind": "range_of",
    "props": {}
@@ -14524,6 +15944,78 @@
   {
    "src": "concept:FundsSnapshot",
    "dst": "relation:funds_snapshot_of_broker_account",
+   "kind": "domain_of",
+   "props": {}
+  },
+  {
+   "src": "concept:GttTrigger",
+   "dst": "concept:Order",
+   "kind": "subclass_of",
+   "props": {}
+  },
+  {
+   "src": "concept:GttTrigger",
+   "dst": "property:GttTrigger.account_ref",
+   "kind": "has_property",
+   "props": {}
+  },
+  {
+   "src": "concept:GttTrigger",
+   "dst": "property:GttTrigger.gtt_id",
+   "kind": "has_property",
+   "props": {}
+  },
+  {
+   "src": "concept:GttTrigger",
+   "dst": "property:GttTrigger.gtt_key",
+   "kind": "has_property",
+   "props": {}
+  },
+  {
+   "src": "concept:GttTrigger",
+   "dst": "property:GttTrigger.last_price",
+   "kind": "has_property",
+   "props": {}
+  },
+  {
+   "src": "concept:GttTrigger",
+   "dst": "property:GttTrigger.snapshot_date",
+   "kind": "has_property",
+   "props": {}
+  },
+  {
+   "src": "concept:GttTrigger",
+   "dst": "property:GttTrigger.status",
+   "kind": "has_property",
+   "props": {}
+  },
+  {
+   "src": "concept:GttTrigger",
+   "dst": "property:GttTrigger.tradingsymbol",
+   "kind": "has_property",
+   "props": {}
+  },
+  {
+   "src": "concept:GttTrigger",
+   "dst": "property:GttTrigger.trigger_type",
+   "kind": "has_property",
+   "props": {}
+  },
+  {
+   "src": "concept:GttTrigger",
+   "dst": "relation:gtt_trigger_in_broker_account",
+   "kind": "domain_of",
+   "props": {}
+  },
+  {
+   "src": "concept:GttTrigger",
+   "dst": "relation:gtt_trigger_of_instrument",
+   "kind": "domain_of",
+   "props": {}
+  },
+  {
+   "src": "concept:GttTrigger",
+   "dst": "relation:gtt_trigger_on_exchange",
    "kind": "domain_of",
    "props": {}
   },
@@ -14704,6 +16196,12 @@
   {
    "src": "concept:Instrument",
    "dst": "relation:fundamental_metric_of_instrument",
+   "kind": "range_of",
+   "props": {}
+  },
+  {
+   "src": "concept:Instrument",
+   "dst": "relation:gtt_trigger_of_instrument",
    "kind": "range_of",
    "props": {}
   },
@@ -15092,6 +16590,126 @@
    "props": {}
   },
   {
+   "src": "concept:MutualFundOrder",
+   "dst": "concept:Order",
+   "kind": "subclass_of",
+   "props": {}
+  },
+  {
+   "src": "concept:MutualFundOrder",
+   "dst": "property:MutualFundOrder.account_ref",
+   "kind": "has_property",
+   "props": {}
+  },
+  {
+   "src": "concept:MutualFundOrder",
+   "dst": "property:MutualFundOrder.amount",
+   "kind": "has_property",
+   "props": {}
+  },
+  {
+   "src": "concept:MutualFundOrder",
+   "dst": "property:MutualFundOrder.fund",
+   "kind": "has_property",
+   "props": {}
+  },
+  {
+   "src": "concept:MutualFundOrder",
+   "dst": "property:MutualFundOrder.order_id",
+   "kind": "has_property",
+   "props": {}
+  },
+  {
+   "src": "concept:MutualFundOrder",
+   "dst": "property:MutualFundOrder.order_key",
+   "kind": "has_property",
+   "props": {}
+  },
+  {
+   "src": "concept:MutualFundOrder",
+   "dst": "property:MutualFundOrder.order_timestamp",
+   "kind": "has_property",
+   "props": {}
+  },
+  {
+   "src": "concept:MutualFundOrder",
+   "dst": "property:MutualFundOrder.status",
+   "kind": "has_property",
+   "props": {}
+  },
+  {
+   "src": "concept:MutualFundOrder",
+   "dst": "property:MutualFundOrder.transaction_type",
+   "kind": "has_property",
+   "props": {}
+  },
+  {
+   "src": "concept:MutualFundOrder",
+   "dst": "relation:mutual_fund_order_in_broker_account",
+   "kind": "domain_of",
+   "props": {}
+  },
+  {
+   "src": "concept:MutualFundSip",
+   "dst": "concept:Subscription",
+   "kind": "subclass_of",
+   "props": {}
+  },
+  {
+   "src": "concept:MutualFundSip",
+   "dst": "property:MutualFundSip.account_ref",
+   "kind": "has_property",
+   "props": {}
+  },
+  {
+   "src": "concept:MutualFundSip",
+   "dst": "property:MutualFundSip.frequency",
+   "kind": "has_property",
+   "props": {}
+  },
+  {
+   "src": "concept:MutualFundSip",
+   "dst": "property:MutualFundSip.fund",
+   "kind": "has_property",
+   "props": {}
+  },
+  {
+   "src": "concept:MutualFundSip",
+   "dst": "property:MutualFundSip.instalment_amount",
+   "kind": "has_property",
+   "props": {}
+  },
+  {
+   "src": "concept:MutualFundSip",
+   "dst": "property:MutualFundSip.sip_id",
+   "kind": "has_property",
+   "props": {}
+  },
+  {
+   "src": "concept:MutualFundSip",
+   "dst": "property:MutualFundSip.sip_key",
+   "kind": "has_property",
+   "props": {}
+  },
+  {
+   "src": "concept:MutualFundSip",
+   "dst": "property:MutualFundSip.snapshot_date",
+   "kind": "has_property",
+   "props": {}
+  },
+  {
+   "src": "concept:MutualFundSip",
+   "dst": "property:MutualFundSip.status",
+   "kind": "has_property",
+   "props": {}
+  },
+  {
+   "src": "concept:MutualFundSip",
+   "dst": "relation:mutual_fund_sip_in_broker_account",
+   "kind": "domain_of",
+   "props": {}
+  },
+  {
    "src": "concept:NewsItem",
    "dst": "concept:Event",
    "kind": "subclass_of",
@@ -15473,6 +17091,12 @@
    "src": "concept:StrategyRevision",
    "dst": "relation:strategy_revision_of_strategy",
    "kind": "domain_of",
+   "props": {}
+  },
+  {
+   "src": "concept:Subscription",
+   "dst": "concept:Agreement",
+   "kind": "subclass_of",
    "props": {}
   },
   {
@@ -19262,6 +20886,78 @@
    "props": {}
   },
   {
+   "src": "model:stg_kite__gtt_triggers",
+   "dst": "col:model:stg_kite__gtt_triggers.account_ref",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "model:stg_kite__gtt_triggers",
+   "dst": "col:model:stg_kite__gtt_triggers.exchange_code",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "model:stg_kite__gtt_triggers",
+   "dst": "col:model:stg_kite__gtt_triggers.gtt_id",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "model:stg_kite__gtt_triggers",
+   "dst": "col:model:stg_kite__gtt_triggers.gtt_key",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "model:stg_kite__gtt_triggers",
+   "dst": "col:model:stg_kite__gtt_triggers.last_price",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "model:stg_kite__gtt_triggers",
+   "dst": "col:model:stg_kite__gtt_triggers.leg_quantity",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "model:stg_kite__gtt_triggers",
+   "dst": "col:model:stg_kite__gtt_triggers.snapshot_date",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "model:stg_kite__gtt_triggers",
+   "dst": "col:model:stg_kite__gtt_triggers.status",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "model:stg_kite__gtt_triggers",
+   "dst": "col:model:stg_kite__gtt_triggers.tradingsymbol",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "model:stg_kite__gtt_triggers",
+   "dst": "concept:GttTrigger",
+   "kind": "realises",
+   "props": {}
+  },
+  {
+   "src": "model:stg_kite__gtt_triggers",
+   "dst": "test:not_null_stg_kite__gtt_triggers_gtt_key",
+   "kind": "tested_by",
+   "props": {}
+  },
+  {
+   "src": "model:stg_kite__gtt_triggers",
+   "dst": "test:unique_stg_kite__gtt_triggers_gtt_key",
+   "kind": "tested_by",
+   "props": {}
+  },
+  {
    "src": "model:stg_kite__holdings",
    "dst": "col:model:stg_kite__holdings.account_ref",
    "kind": "has_column",
@@ -19456,6 +21152,156 @@
   {
    "src": "model:stg_kite__mf_holdings",
    "dst": "test:unique_stg_kite__mf_holdings_holding_id",
+   "kind": "tested_by",
+   "props": {}
+  },
+  {
+   "src": "model:stg_kite__mf_orders",
+   "dst": "col:model:stg_kite__mf_orders.account_ref",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "model:stg_kite__mf_orders",
+   "dst": "col:model:stg_kite__mf_orders.amount",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "model:stg_kite__mf_orders",
+   "dst": "col:model:stg_kite__mf_orders.average_price",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "model:stg_kite__mf_orders",
+   "dst": "col:model:stg_kite__mf_orders.fund",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "model:stg_kite__mf_orders",
+   "dst": "col:model:stg_kite__mf_orders.order_id",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "model:stg_kite__mf_orders",
+   "dst": "col:model:stg_kite__mf_orders.order_key",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "model:stg_kite__mf_orders",
+   "dst": "col:model:stg_kite__mf_orders.order_timestamp",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "model:stg_kite__mf_orders",
+   "dst": "col:model:stg_kite__mf_orders.status",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "model:stg_kite__mf_orders",
+   "dst": "col:model:stg_kite__mf_orders.transaction_type",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "model:stg_kite__mf_orders",
+   "dst": "col:model:stg_kite__mf_orders.units",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "model:stg_kite__mf_orders",
+   "dst": "concept:MutualFundOrder",
+   "kind": "realises",
+   "props": {}
+  },
+  {
+   "src": "model:stg_kite__mf_orders",
+   "dst": "test:not_null_stg_kite__mf_orders_order_key",
+   "kind": "tested_by",
+   "props": {}
+  },
+  {
+   "src": "model:stg_kite__mf_orders",
+   "dst": "test:unique_stg_kite__mf_orders_order_key",
+   "kind": "tested_by",
+   "props": {}
+  },
+  {
+   "src": "model:stg_kite__mf_sips",
+   "dst": "col:model:stg_kite__mf_sips.account_ref",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "model:stg_kite__mf_sips",
+   "dst": "col:model:stg_kite__mf_sips.completed_instalments",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "model:stg_kite__mf_sips",
+   "dst": "col:model:stg_kite__mf_sips.frequency",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "model:stg_kite__mf_sips",
+   "dst": "col:model:stg_kite__mf_sips.instalment_amount",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "model:stg_kite__mf_sips",
+   "dst": "col:model:stg_kite__mf_sips.next_instalment",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "model:stg_kite__mf_sips",
+   "dst": "col:model:stg_kite__mf_sips.sip_id",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "model:stg_kite__mf_sips",
+   "dst": "col:model:stg_kite__mf_sips.sip_key",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "model:stg_kite__mf_sips",
+   "dst": "col:model:stg_kite__mf_sips.snapshot_date",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "model:stg_kite__mf_sips",
+   "dst": "col:model:stg_kite__mf_sips.status",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "model:stg_kite__mf_sips",
+   "dst": "concept:MutualFundSip",
+   "kind": "realises",
+   "props": {}
+  },
+  {
+   "src": "model:stg_kite__mf_sips",
+   "dst": "test:not_null_stg_kite__mf_sips_sip_key",
+   "kind": "tested_by",
+   "props": {}
+  },
+  {
+   "src": "model:stg_kite__mf_sips",
+   "dst": "test:unique_stg_kite__mf_sips_sip_key",
    "kind": "tested_by",
    "props": {}
   },
@@ -20913,6 +22759,12 @@
   },
   {
    "src": "project:trading-india",
+   "dst": "model:stg_kite__gtt_triggers",
+   "kind": "contains",
+   "props": {}
+  },
+  {
+   "src": "project:trading-india",
    "dst": "model:stg_kite__holdings",
    "kind": "contains",
    "props": {}
@@ -20926,6 +22778,18 @@
   {
    "src": "project:trading-india",
    "dst": "model:stg_kite__mf_holdings",
+   "kind": "contains",
+   "props": {}
+  },
+  {
+   "src": "project:trading-india",
+   "dst": "model:stg_kite__mf_orders",
+   "kind": "contains",
+   "props": {}
+  },
+  {
+   "src": "project:trading-india",
+   "dst": "model:stg_kite__mf_sips",
    "kind": "contains",
    "props": {}
   },
@@ -21153,6 +23017,12 @@
   },
   {
    "src": "source:kite",
+   "dst": "table:kite.kite_gtt_triggers",
+   "kind": "contains",
+   "props": {}
+  },
+  {
+   "src": "source:kite",
    "dst": "table:kite.kite_holdings",
    "kind": "contains",
    "props": {}
@@ -21166,6 +23036,18 @@
   {
    "src": "source:kite",
    "dst": "table:kite.kite_mf_holdings",
+   "kind": "contains",
+   "props": {}
+  },
+  {
+   "src": "source:kite",
+   "dst": "table:kite.kite_mf_orders",
+   "kind": "contains",
+   "props": {}
+  },
+  {
+   "src": "source:kite",
+   "dst": "table:kite.kite_mf_sips",
    "kind": "contains",
    "props": {}
   },
@@ -21686,6 +23568,108 @@
    "props": {}
   },
   {
+   "src": "table:kite.kite_gtt_triggers",
+   "dst": "col:table:kite.kite_gtt_triggers.account_ref",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "table:kite.kite_gtt_triggers",
+   "dst": "col:table:kite.kite_gtt_triggers.created_at",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "table:kite.kite_gtt_triggers",
+   "dst": "col:table:kite.kite_gtt_triggers.exchange",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "table:kite.kite_gtt_triggers",
+   "dst": "col:table:kite.kite_gtt_triggers.expires_at",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "table:kite.kite_gtt_triggers",
+   "dst": "col:table:kite.kite_gtt_triggers.gtt_id",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "table:kite.kite_gtt_triggers",
+   "dst": "col:table:kite.kite_gtt_triggers.last_price",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "table:kite.kite_gtt_triggers",
+   "dst": "col:table:kite.kite_gtt_triggers.leg_product",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "table:kite.kite_gtt_triggers",
+   "dst": "col:table:kite.kite_gtt_triggers.leg_quantity",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "table:kite.kite_gtt_triggers",
+   "dst": "col:table:kite.kite_gtt_triggers.leg_transaction_type",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "table:kite.kite_gtt_triggers",
+   "dst": "col:table:kite.kite_gtt_triggers.legs",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "table:kite.kite_gtt_triggers",
+   "dst": "col:table:kite.kite_gtt_triggers.snapshot_date",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "table:kite.kite_gtt_triggers",
+   "dst": "col:table:kite.kite_gtt_triggers.status",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "table:kite.kite_gtt_triggers",
+   "dst": "col:table:kite.kite_gtt_triggers.tradingsymbol",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "table:kite.kite_gtt_triggers",
+   "dst": "col:table:kite.kite_gtt_triggers.trigger_type",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "table:kite.kite_gtt_triggers",
+   "dst": "col:table:kite.kite_gtt_triggers.trigger_values",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "table:kite.kite_gtt_triggers",
+   "dst": "concept:GttTrigger",
+   "kind": "instantiates",
+   "props": {}
+  },
+  {
+   "src": "table:kite.kite_gtt_triggers",
+   "dst": "model:stg_kite__gtt_triggers",
+   "kind": "feeds",
+   "props": {}
+  },
+  {
    "src": "table:kite.kite_holdings",
    "dst": "col:table:kite.kite_holdings.account_ref",
    "kind": "has_column",
@@ -21940,6 +23924,198 @@
   {
    "src": "table:kite.kite_mf_holdings",
    "dst": "model:stg_kite__mf_holdings",
+   "kind": "feeds",
+   "props": {}
+  },
+  {
+   "src": "table:kite.kite_mf_orders",
+   "dst": "col:table:kite.kite_mf_orders.account_ref",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "table:kite.kite_mf_orders",
+   "dst": "col:table:kite.kite_mf_orders.amount",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "table:kite.kite_mf_orders",
+   "dst": "col:table:kite.kite_mf_orders.average_price",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "table:kite.kite_mf_orders",
+   "dst": "col:table:kite.kite_mf_orders.folio",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "table:kite.kite_mf_orders",
+   "dst": "col:table:kite.kite_mf_orders.fund",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "table:kite.kite_mf_orders",
+   "dst": "col:table:kite.kite_mf_orders.last_price",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "table:kite.kite_mf_orders",
+   "dst": "col:table:kite.kite_mf_orders.order_id",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "table:kite.kite_mf_orders",
+   "dst": "col:table:kite.kite_mf_orders.order_timestamp",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "table:kite.kite_mf_orders",
+   "dst": "col:table:kite.kite_mf_orders.purchase_type",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "table:kite.kite_mf_orders",
+   "dst": "col:table:kite.kite_mf_orders.quantity",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "table:kite.kite_mf_orders",
+   "dst": "col:table:kite.kite_mf_orders.snapshot_date",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "table:kite.kite_mf_orders",
+   "dst": "col:table:kite.kite_mf_orders.status",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "table:kite.kite_mf_orders",
+   "dst": "col:table:kite.kite_mf_orders.tradingsymbol",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "table:kite.kite_mf_orders",
+   "dst": "col:table:kite.kite_mf_orders.transaction_type",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "table:kite.kite_mf_orders",
+   "dst": "col:table:kite.kite_mf_orders.variety",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "table:kite.kite_mf_orders",
+   "dst": "concept:MutualFundOrder",
+   "kind": "instantiates",
+   "props": {}
+  },
+  {
+   "src": "table:kite.kite_mf_orders",
+   "dst": "model:stg_kite__mf_orders",
+   "kind": "feeds",
+   "props": {}
+  },
+  {
+   "src": "table:kite.kite_mf_sips",
+   "dst": "col:table:kite.kite_mf_sips.account_ref",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "table:kite.kite_mf_sips",
+   "dst": "col:table:kite.kite_mf_sips.completed_instalments",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "table:kite.kite_mf_sips",
+   "dst": "col:table:kite.kite_mf_sips.frequency",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "table:kite.kite_mf_sips",
+   "dst": "col:table:kite.kite_mf_sips.fund",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "table:kite.kite_mf_sips",
+   "dst": "col:table:kite.kite_mf_sips.instalment_amount",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "table:kite.kite_mf_sips",
+   "dst": "col:table:kite.kite_mf_sips.instalments",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "table:kite.kite_mf_sips",
+   "dst": "col:table:kite.kite_mf_sips.next_instalment",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "table:kite.kite_mf_sips",
+   "dst": "col:table:kite.kite_mf_sips.pending_instalments",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "table:kite.kite_mf_sips",
+   "dst": "col:table:kite.kite_mf_sips.sip_id",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "table:kite.kite_mf_sips",
+   "dst": "col:table:kite.kite_mf_sips.snapshot_date",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "table:kite.kite_mf_sips",
+   "dst": "col:table:kite.kite_mf_sips.status",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "table:kite.kite_mf_sips",
+   "dst": "col:table:kite.kite_mf_sips.tradingsymbol",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "table:kite.kite_mf_sips",
+   "dst": "col:table:kite.kite_mf_sips.transaction_type",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "table:kite.kite_mf_sips",
+   "dst": "concept:MutualFundSip",
+   "kind": "instantiates",
+   "props": {}
+  },
+  {
+   "src": "table:kite.kite_mf_sips",
+   "dst": "model:stg_kite__mf_sips",
    "kind": "feeds",
    "props": {}
   },

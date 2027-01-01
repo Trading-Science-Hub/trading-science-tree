@@ -23,6 +23,7 @@ okf_x_identity: instrument_id
 * [broker_order_of_instrument](/relations/broker_order_of_instrument.md) — BrokerOrder is an order for Instrument
 * [company_fundamentals_of_instrument](/relations/company_fundamentals_of_instrument.md) — CompanyFundamentals values Instrument
 * [fundamental_metric_of_instrument](/relations/fundamental_metric_of_instrument.md) — FundamentalMetric reports on Instrument
+* [gtt_trigger_of_instrument](/relations/gtt_trigger_of_instrument.md) — GttTrigger is a GTT for Instrument
 * [holding_of_instrument](/relations/holding_of_instrument.md) — Holding is a holding of Instrument
 * [instrument_listed_on_exchange](/relations/instrument_listed_on_exchange.md) — Instrument is listed on Exchange
 * [market_feature_of_instrument](/relations/market_feature_of_instrument.md) — MarketFeature describes Instrument
