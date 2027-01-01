@@ -36,7 +36,8 @@ package = false
 dev = ["pytest>=8", "ruff>=0.6"]
 
 [tool.pytest.ini_options]
-testpaths = ["toolkit/tests", "groups/trading/projects/trading-india/tests"]
+testpaths = ["toolkit/tests", "groups/trading/projects/trading-india/tests",
+             "groups/trading/projects/trading-india/data-science/tests"]
 addopts = "-q"
 
 [tool.ruff]
