@@ -120,6 +120,29 @@
           "ISE_LOG_LEVEL": "WARNING"
         }
       }
+    },
+    {
+      "name": "data-platform",
+      "url": "https://github.com/Atomz-org/data-platform",
+      "path": "vendor/data-platform",
+      "branch": "main",
+      "commit": "89817c79b768caab8020a7ef6f27588362255f10",
+      "license": "Apache-2.0",
+      "attribution": "Agentic Data Platform by Atomz-org (https://github.com/Atomz-org/data-platform)",
+      "role": "The platform this group is built for: the pf engine (ontology conformance, knowledge graph, impact analysis, architecture and harness maps, loops, governance, DORA evidence, Dagster) and the checks it runs on every pull request. `tst platform` runs pf at this pin, in an isolated workspace with this group exported into it; nothing imports it (ADR-0012).",
+      "adopted": [
+        "platform/src/pf/ontology/concepts.yaml",
+        "platform/src/pf/cli.py",
+        "platform/src/pf/scaffold/bootstrap.py",
+        ".github/workflows",
+        "docs/CI.md",
+        "pyproject.toml",
+        "uv.lock"
+      ],
+      "engine": {
+        "cli": "pf",
+        "python": "3.12"
+      }
     }
   ]
 }

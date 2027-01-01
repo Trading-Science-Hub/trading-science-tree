@@ -1,10 +1,15 @@
 # Upstreams
 
-Seven repositories are pinned in `vendor.lock.json` and fetched read-only into `vendor/`
+Eight repositories are pinned in `vendor.lock.json` and fetched read-only into `vendor/`
 by `uv run tst vendor fetch`. They are **data to this repository**: read, parsed or
-referenced, never imported or executed by the pipeline. One of them, Live-NSE-BSE-MCP,
-is also an MCP server: `tst vendor serve` runs it for an agent at its pin, built from
-the upstream URL into an isolated environment, never from `vendor/` (ADR-0011).
+referenced, never imported or executed by the pipeline. Two of them run, each only
+through its launcher and at its pin, never from `vendor/`:
+
+- **Live-NSE-BSE-MCP** is an MCP server. `tst vendor serve` runs it for an agent, built
+  from the upstream URL into an isolated environment (ADR-0011).
+- **data-platform** is the platform this group is built for. `tst platform` runs its `pf`
+  engine in a throwaway workspace: a clone at the pin, this group exported into it,
+  and the platform's own locked environment (ADR-0012, docs/platform.md).
 
 | upstream | pinned | licence | what this repo uses | how |
 |---|---|---|---|---|
@@ -15,6 +20,7 @@ the upstream URL into an isolated environment, never from `vendor/` (ADR-0011).
 | [whatifnse/OpenBar](https://github.com/whatifnse/OpenBar) | `29fa77b5` | MIT | local market terminal with an HTTP MCP endpoint | optional `openbar` server in `.mcp.json` (`http://127.0.0.1:19836/mcp`, `OPENBAR_API_KEY`) |
 | [whatifnse/kite-mcp-server](https://github.com/whatifnse/kite-mcp-server) | `a9a2957a` | MIT | Zerodha's Kite MCP: tool modes, response shapes, client setup | its tool reference defines the read-only modes in `gate.yaml` `broker:`; agents connect to the hosted `kite` server at `mcp.kite.trade` (docs/kite.md, ADR-0010) |
 | [whatifnse/Live-NSE-BSE-MCP](https://github.com/whatifnse/Live-NSE-BSE-MCP) | `75cedc20` | MIT | MCP server over IndianAPI: fundamentals, analyst targets, news, market lists, mutual funds, commodities | `live-nse-bse` server in `.mcp.json`, run by `tst vendor serve`; its saved results land through the `nse_bse` dlt source (docs/live-nse-bse.md, ADR-0011) |
+| [Atomz-org/data-platform](https://github.com/Atomz-org/data-platform) | `89817c79` | Apache-2.0 | the platform this group is built for: the `pf` engine (ontology conformance, knowledge graph, impact analysis, architecture and harness maps, loops, governance, DORA evidence, Dagster) and the checks it runs on every pull request | `tst platform` runs `pf` at the pin with this group exported into an isolated workspace; CI runs the platform's pull-request checks through it (docs/platform.md, ADR-0012) |
 
 The documentation sites [vibetrading.wiki](https://vibetrading.wiki/home/) and
 AlgoTradingHub's [connect-your-ai](https://algotradinghub.io/docs/connect-your-ai) guide

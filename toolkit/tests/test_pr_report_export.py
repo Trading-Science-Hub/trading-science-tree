@@ -1,7 +1,7 @@
 import json
 
 import pytest
-from tst import agents_sync, export, pr_report, vendor
+from tst import agents_sync, export, paths, pr_report, vendor
 
 LIB = "groups/trading/projects/trading-india/src/trading_india/strategies/library.py"
 
@@ -58,8 +58,10 @@ def test_vendor_lock_lists_the_pinned_upstreams():
     ups = vendor.load()
     assert {u.name for u in ups} == {"ath-quant-desk", "india-day-trader-skill",
                                      "awesome-claude-trading", "Vibe-Trading", "OpenBar",
-                                     "kite-mcp-server", "Live-NSE-BSE-MCP"}
+                                     "kite-mcp-server", "Live-NSE-BSE-MCP", "data-platform"}
     assert all(len(u.commit) == 40 and u.license for u in ups)
+    raw = {u["name"]: u for u in json.loads((paths.root() / vendor.LOCK).read_text())["upstreams"]}
+    assert raw["data-platform"]["engine"] == {"cli": "pf", "python": "3.12"}      # ADR-0012
     table = vendor.table([vendor.Drift("x", "a" * 40, "b" * 40, 3, ["docs/a.md"], True)])
     assert "| x |" in table and "`docs/a.md`" in table
 
