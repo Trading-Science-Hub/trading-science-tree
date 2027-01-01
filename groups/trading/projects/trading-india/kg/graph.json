@@ -426,6 +426,182 @@
    }
   },
   {
+   "id": "col:model:fct_broker_orders.account_ref",
+   "kind": "Column",
+   "name": "account_ref",
+   "layer": "marts",
+   "label": "fct_broker_orders.account_ref",
+   "props": {
+    "model": "fct_broker_orders",
+    "role": "foreign_key"
+   }
+  },
+  {
+   "id": "col:model:fct_broker_orders.average_price",
+   "kind": "Column",
+   "name": "average_price",
+   "layer": "marts",
+   "label": "fct_broker_orders.average_price",
+   "props": {
+    "model": "fct_broker_orders",
+    "role": "unit_price"
+   }
+  },
+  {
+   "id": "col:model:fct_broker_orders.exchange_code",
+   "kind": "Column",
+   "name": "exchange_code",
+   "layer": "marts",
+   "label": "fct_broker_orders.exchange_code",
+   "props": {
+    "model": "fct_broker_orders",
+    "role": "foreign_key"
+   }
+  },
+  {
+   "id": "col:model:fct_broker_orders.filled_quantity",
+   "kind": "Column",
+   "name": "filled_quantity",
+   "layer": "marts",
+   "label": "fct_broker_orders.filled_quantity",
+   "props": {
+    "model": "fct_broker_orders",
+    "role": "quantity"
+   }
+  },
+  {
+   "id": "col:model:fct_broker_orders.filled_value",
+   "kind": "Column",
+   "name": "filled_value",
+   "layer": "marts",
+   "label": "fct_broker_orders.filled_value",
+   "props": {
+    "model": "fct_broker_orders",
+    "role": "money_amount"
+   }
+  },
+  {
+   "id": "col:model:fct_broker_orders.in_research_universe",
+   "kind": "Column",
+   "name": "in_research_universe",
+   "layer": "marts",
+   "label": "fct_broker_orders.in_research_universe",
+   "props": {
+    "model": "fct_broker_orders",
+    "role": "flag"
+   }
+  },
+  {
+   "id": "col:model:fct_broker_orders.is_complete",
+   "kind": "Column",
+   "name": "is_complete",
+   "layer": "marts",
+   "label": "fct_broker_orders.is_complete",
+   "props": {
+    "model": "fct_broker_orders",
+    "role": "flag"
+   }
+  },
+  {
+   "id": "col:model:fct_broker_orders.order_date",
+   "kind": "Column",
+   "name": "order_date",
+   "layer": "marts",
+   "label": "fct_broker_orders.order_date",
+   "props": {
+    "model": "fct_broker_orders",
+    "role": "reference_date"
+   }
+  },
+  {
+   "id": "col:model:fct_broker_orders.order_id",
+   "kind": "Column",
+   "name": "order_id",
+   "layer": "marts",
+   "label": "fct_broker_orders.order_id",
+   "props": {
+    "model": "fct_broker_orders",
+    "role": "natural_key"
+   }
+  },
+  {
+   "id": "col:model:fct_broker_orders.order_key",
+   "kind": "Column",
+   "name": "order_key",
+   "layer": "marts",
+   "label": "fct_broker_orders.order_key",
+   "props": {
+    "model": "fct_broker_orders",
+    "role": "surrogate_key"
+   }
+  },
+  {
+   "id": "col:model:fct_broker_orders.order_timestamp",
+   "kind": "Column",
+   "name": "order_timestamp",
+   "layer": "marts",
+   "label": "fct_broker_orders.order_timestamp",
+   "props": {
+    "model": "fct_broker_orders",
+    "role": "event_time"
+   }
+  },
+  {
+   "id": "col:model:fct_broker_orders.price",
+   "kind": "Column",
+   "name": "price",
+   "layer": "marts",
+   "label": "fct_broker_orders.price",
+   "props": {
+    "model": "fct_broker_orders",
+    "role": "unit_price"
+   }
+  },
+  {
+   "id": "col:model:fct_broker_orders.quantity",
+   "kind": "Column",
+   "name": "quantity",
+   "layer": "marts",
+   "label": "fct_broker_orders.quantity",
+   "props": {
+    "model": "fct_broker_orders",
+    "role": "quantity"
+   }
+  },
+  {
+   "id": "col:model:fct_broker_orders.status",
+   "kind": "Column",
+   "name": "status",
+   "layer": "marts",
+   "label": "fct_broker_orders.status",
+   "props": {
+    "model": "fct_broker_orders",
+    "role": "status_enum"
+   }
+  },
+  {
+   "id": "col:model:fct_broker_orders.tradingsymbol",
+   "kind": "Column",
+   "name": "tradingsymbol",
+   "layer": "marts",
+   "label": "fct_broker_orders.tradingsymbol",
+   "props": {
+    "model": "fct_broker_orders",
+    "role": "foreign_key"
+   }
+  },
+  {
+   "id": "col:model:fct_broker_orders.transaction_type",
+   "kind": "Column",
+   "name": "transaction_type",
+   "layer": "marts",
+   "label": "fct_broker_orders.transaction_type",
+   "props": {
+    "model": "fct_broker_orders",
+    "role": "status_enum"
+   }
+  },
+  {
    "id": "col:model:fct_broker_prices_daily.candle_id",
    "kind": "Column",
    "name": "candle_id",
@@ -478,6 +654,138 @@
    "props": {
     "model": "fct_broker_prices_daily",
     "role": "foreign_key"
+   }
+  },
+  {
+   "id": "col:model:fct_broker_trades.account_ref",
+   "kind": "Column",
+   "name": "account_ref",
+   "layer": "marts",
+   "label": "fct_broker_trades.account_ref",
+   "props": {
+    "model": "fct_broker_trades",
+    "role": "foreign_key"
+   }
+  },
+  {
+   "id": "col:model:fct_broker_trades.average_price",
+   "kind": "Column",
+   "name": "average_price",
+   "layer": "marts",
+   "label": "fct_broker_trades.average_price",
+   "props": {
+    "model": "fct_broker_trades",
+    "role": "unit_price"
+   }
+  },
+  {
+   "id": "col:model:fct_broker_trades.fill_timestamp",
+   "kind": "Column",
+   "name": "fill_timestamp",
+   "layer": "marts",
+   "label": "fct_broker_trades.fill_timestamp",
+   "props": {
+    "model": "fct_broker_trades",
+    "role": "event_time"
+   }
+  },
+  {
+   "id": "col:model:fct_broker_trades.in_research_universe",
+   "kind": "Column",
+   "name": "in_research_universe",
+   "layer": "marts",
+   "label": "fct_broker_trades.in_research_universe",
+   "props": {
+    "model": "fct_broker_trades",
+    "role": "flag"
+   }
+  },
+  {
+   "id": "col:model:fct_broker_trades.order_key",
+   "kind": "Column",
+   "name": "order_key",
+   "layer": "marts",
+   "label": "fct_broker_trades.order_key",
+   "props": {
+    "model": "fct_broker_trades",
+    "role": "foreign_key"
+   }
+  },
+  {
+   "id": "col:model:fct_broker_trades.quantity",
+   "kind": "Column",
+   "name": "quantity",
+   "layer": "marts",
+   "label": "fct_broker_trades.quantity",
+   "props": {
+    "model": "fct_broker_trades",
+    "role": "quantity"
+   }
+  },
+  {
+   "id": "col:model:fct_broker_trades.trade_date",
+   "kind": "Column",
+   "name": "trade_date",
+   "layer": "marts",
+   "label": "fct_broker_trades.trade_date",
+   "props": {
+    "model": "fct_broker_trades",
+    "role": "reference_date"
+   }
+  },
+  {
+   "id": "col:model:fct_broker_trades.trade_id",
+   "kind": "Column",
+   "name": "trade_id",
+   "layer": "marts",
+   "label": "fct_broker_trades.trade_id",
+   "props": {
+    "model": "fct_broker_trades",
+    "role": "natural_key"
+   }
+  },
+  {
+   "id": "col:model:fct_broker_trades.trade_key",
+   "kind": "Column",
+   "name": "trade_key",
+   "layer": "marts",
+   "label": "fct_broker_trades.trade_key",
+   "props": {
+    "model": "fct_broker_trades",
+    "role": "surrogate_key"
+   }
+  },
+  {
+   "id": "col:model:fct_broker_trades.trade_value",
+   "kind": "Column",
+   "name": "trade_value",
+   "layer": "marts",
+   "label": "fct_broker_trades.trade_value",
+   "props": {
+    "model": "fct_broker_trades",
+    "role": "money_amount"
+   }
+  },
+  {
+   "id": "col:model:fct_broker_trades.tradingsymbol",
+   "kind": "Column",
+   "name": "tradingsymbol",
+   "layer": "marts",
+   "label": "fct_broker_trades.tradingsymbol",
+   "props": {
+    "model": "fct_broker_trades",
+    "role": "foreign_key"
+   }
+  },
+  {
+   "id": "col:model:fct_broker_trades.transaction_type",
+   "kind": "Column",
+   "name": "transaction_type",
+   "layer": "marts",
+   "label": "fct_broker_trades.transaction_type",
+   "props": {
+    "model": "fct_broker_trades",
+    "role": "status_enum"
    }
   },
   {
@@ -841,6 +1149,116 @@
    "props": {
     "model": "fct_feature_store_daily",
     "role": "probability"
+   }
+  },
+  {
+   "id": "col:model:fct_gtt_triggers_daily.account_ref",
+   "kind": "Column",
+   "name": "account_ref",
+   "layer": "marts",
+   "label": "fct_gtt_triggers_daily.account_ref",
+   "props": {
+    "model": "fct_gtt_triggers_daily",
+    "role": "foreign_key"
+   }
+  },
+  {
+   "id": "col:model:fct_gtt_triggers_daily.exchange_code",
+   "kind": "Column",
+   "name": "exchange_code",
+   "layer": "marts",
+   "label": "fct_gtt_triggers_daily.exchange_code",
+   "props": {
+    "model": "fct_gtt_triggers_daily",
+    "role": "foreign_key"
+   }
+  },
+  {
+   "id": "col:model:fct_gtt_triggers_daily.gtt_id",
+   "kind": "Column",
+   "name": "gtt_id",
+   "layer": "marts",
+   "label": "fct_gtt_triggers_daily.gtt_id",
+   "props": {
+    "model": "fct_gtt_triggers_daily",
+    "role": "natural_key"
+   }
+  },
+  {
+   "id": "col:model:fct_gtt_triggers_daily.gtt_key",
+   "kind": "Column",
+   "name": "gtt_key",
+   "layer": "marts",
+   "label": "fct_gtt_triggers_daily.gtt_key",
+   "props": {
+    "model": "fct_gtt_triggers_daily",
+    "role": "surrogate_key"
+   }
+  },
+  {
+   "id": "col:model:fct_gtt_triggers_daily.in_research_universe",
+   "kind": "Column",
+   "name": "in_research_universe",
+   "layer": "marts",
+   "label": "fct_gtt_triggers_daily.in_research_universe",
+   "props": {
+    "model": "fct_gtt_triggers_daily",
+    "role": "flag"
+   }
+  },
+  {
+   "id": "col:model:fct_gtt_triggers_daily.last_price",
+   "kind": "Column",
+   "name": "last_price",
+   "layer": "marts",
+   "label": "fct_gtt_triggers_daily.last_price",
+   "props": {
+    "model": "fct_gtt_triggers_daily",
+    "role": "unit_price"
+   }
+  },
+  {
+   "id": "col:model:fct_gtt_triggers_daily.leg_quantity",
+   "kind": "Column",
+   "name": "leg_quantity",
+   "layer": "marts",
+   "label": "fct_gtt_triggers_daily.leg_quantity",
+   "props": {
+    "model": "fct_gtt_triggers_daily",
+    "role": "quantity"
+   }
+  },
+  {
+   "id": "col:model:fct_gtt_triggers_daily.snapshot_date",
+   "kind": "Column",
+   "name": "snapshot_date",
+   "layer": "marts",
+   "label": "fct_gtt_triggers_daily.snapshot_date",
+   "props": {
+    "model": "fct_gtt_triggers_daily",
+    "role": "event_time"
+   }
+  },
+  {
+   "id": "col:model:fct_gtt_triggers_daily.status",
+   "kind": "Column",
+   "name": "status",
+   "layer": "marts",
+   "label": "fct_gtt_triggers_daily.status",
+   "props": {
+    "model": "fct_gtt_triggers_daily",
+    "role": "status_enum"
+   }
+  },
+  {
+   "id": "col:model:fct_gtt_triggers_daily.tradingsymbol",
+   "kind": "Column",
+   "name": "tradingsymbol",
+   "layer": "marts",
+   "label": "fct_gtt_triggers_daily.tradingsymbol",
+   "props": {
+    "model": "fct_gtt_triggers_daily",
+    "role": "foreign_key"
    }
   },
   {
@@ -1269,6 +1687,248 @@
    "props": {
     "model": "fct_mf_holdings_daily",
     "role": "money_amount"
+   }
+  },
+  {
+   "id": "col:model:fct_mf_orders.account_ref",
+   "kind": "Column",
+   "name": "account_ref",
+   "layer": "marts",
+   "label": "fct_mf_orders.account_ref",
+   "props": {
+    "model": "fct_mf_orders",
+    "role": "foreign_key"
+   }
+  },
+  {
+   "id": "col:model:fct_mf_orders.amount",
+   "kind": "Column",
+   "name": "amount",
+   "layer": "marts",
+   "label": "fct_mf_orders.amount",
+   "props": {
+    "model": "fct_mf_orders",
+    "role": "money_amount"
+   }
+  },
+  {
+   "id": "col:model:fct_mf_orders.average_price",
+   "kind": "Column",
+   "name": "average_price",
+   "layer": "marts",
+   "label": "fct_mf_orders.average_price",
+   "props": {
+    "model": "fct_mf_orders",
+    "role": "unit_price"
+   }
+  },
+  {
+   "id": "col:model:fct_mf_orders.fund",
+   "kind": "Column",
+   "name": "fund",
+   "layer": "marts",
+   "label": "fct_mf_orders.fund",
+   "props": {
+    "model": "fct_mf_orders",
+    "role": "free_text"
+   }
+  },
+  {
+   "id": "col:model:fct_mf_orders.is_complete",
+   "kind": "Column",
+   "name": "is_complete",
+   "layer": "marts",
+   "label": "fct_mf_orders.is_complete",
+   "props": {
+    "model": "fct_mf_orders",
+    "role": "flag"
+   }
+  },
+  {
+   "id": "col:model:fct_mf_orders.order_date",
+   "kind": "Column",
+   "name": "order_date",
+   "layer": "marts",
+   "label": "fct_mf_orders.order_date",
+   "props": {
+    "model": "fct_mf_orders",
+    "role": "reference_date"
+   }
+  },
+  {
+   "id": "col:model:fct_mf_orders.order_id",
+   "kind": "Column",
+   "name": "order_id",
+   "layer": "marts",
+   "label": "fct_mf_orders.order_id",
+   "props": {
+    "model": "fct_mf_orders",
+    "role": "natural_key"
+   }
+  },
+  {
+   "id": "col:model:fct_mf_orders.order_key",
+   "kind": "Column",
+   "name": "order_key",
+   "layer": "marts",
+   "label": "fct_mf_orders.order_key",
+   "props": {
+    "model": "fct_mf_orders",
+    "role": "surrogate_key"
+   }
+  },
+  {
+   "id": "col:model:fct_mf_orders.status",
+   "kind": "Column",
+   "name": "status",
+   "layer": "marts",
+   "label": "fct_mf_orders.status",
+   "props": {
+    "model": "fct_mf_orders",
+    "role": "status_enum"
+   }
+  },
+  {
+   "id": "col:model:fct_mf_orders.transaction_type",
+   "kind": "Column",
+   "name": "transaction_type",
+   "layer": "marts",
+   "label": "fct_mf_orders.transaction_type",
+   "props": {
+    "model": "fct_mf_orders",
+    "role": "status_enum"
+   }
+  },
+  {
+   "id": "col:model:fct_mf_orders.units",
+   "kind": "Column",
+   "name": "units",
+   "layer": "marts",
+   "label": "fct_mf_orders.units",
+   "props": {
+    "model": "fct_mf_orders",
+    "role": "quantity"
+   }
+  },
+  {
+   "id": "col:model:fct_mf_sips_daily.account_ref",
+   "kind": "Column",
+   "name": "account_ref",
+   "layer": "marts",
+   "label": "fct_mf_sips_daily.account_ref",
+   "props": {
+    "model": "fct_mf_sips_daily",
+    "role": "foreign_key"
+   }
+  },
+  {
+   "id": "col:model:fct_mf_sips_daily.completed_instalments",
+   "kind": "Column",
+   "name": "completed_instalments",
+   "layer": "marts",
+   "label": "fct_mf_sips_daily.completed_instalments",
+   "props": {
+    "model": "fct_mf_sips_daily",
+    "role": "quantity"
+   }
+  },
+  {
+   "id": "col:model:fct_mf_sips_daily.frequency",
+   "kind": "Column",
+   "name": "frequency",
+   "layer": "marts",
+   "label": "fct_mf_sips_daily.frequency",
+   "props": {
+    "model": "fct_mf_sips_daily",
+    "role": "status_enum"
+   }
+  },
+  {
+   "id": "col:model:fct_mf_sips_daily.fund",
+   "kind": "Column",
+   "name": "fund",
+   "layer": "marts",
+   "label": "fct_mf_sips_daily.fund",
+   "props": {
+    "model": "fct_mf_sips_daily",
+    "role": "free_text"
+   }
+  },
+  {
+   "id": "col:model:fct_mf_sips_daily.instalment_amount",
+   "kind": "Column",
+   "name": "instalment_amount",
+   "layer": "marts",
+   "label": "fct_mf_sips_daily.instalment_amount",
+   "props": {
+    "model": "fct_mf_sips_daily",
+    "role": "money_amount"
+   }
+  },
+  {
+   "id": "col:model:fct_mf_sips_daily.is_active",
+   "kind": "Column",
+   "name": "is_active",
+   "layer": "marts",
+   "label": "fct_mf_sips_daily.is_active",
+   "props": {
+    "model": "fct_mf_sips_daily",
+    "role": "flag"
+   }
+  },
+  {
+   "id": "col:model:fct_mf_sips_daily.next_instalment",
+   "kind": "Column",
+   "name": "next_instalment",
+   "layer": "marts",
+   "label": "fct_mf_sips_daily.next_instalment",
+   "props": {
+    "model": "fct_mf_sips_daily",
+    "role": "reference_date"
+   }
+  },
+  {
+   "id": "col:model:fct_mf_sips_daily.sip_id",
+   "kind": "Column",
+   "name": "sip_id",
+   "layer": "marts",
+   "label": "fct_mf_sips_daily.sip_id",
+   "props": {
+    "model": "fct_mf_sips_daily",
+    "role": "natural_key"
+   }
+  },
+  {
+   "id": "col:model:fct_mf_sips_daily.sip_key",
+   "kind": "Column",
+   "name": "sip_key",
+   "layer": "marts",
+   "label": "fct_mf_sips_daily.sip_key",
+   "props": {
+    "model": "fct_mf_sips_daily",
+    "role": "surrogate_key"
+   }
+  },
+  {
+   "id": "col:model:fct_mf_sips_daily.snapshot_date",
+   "kind": "Column",
+   "name": "snapshot_date",
+   "layer": "marts",
+   "label": "fct_mf_sips_daily.snapshot_date",
+   "props": {
+    "model": "fct_mf_sips_daily",
+    "role": "event_time"
+   }
+  },
+  {
+   "id": "col:model:fct_mf_sips_daily.status",
+   "kind": "Column",
+   "name": "status",
+   "layer": "marts",
+   "label": "fct_mf_sips_daily.status",
+   "props": {
+    "model": "fct_mf_sips_daily",
+    "role": "status_enum"
    }
   },
   {
@@ -7880,6 +8540,56 @@
    }
   },
   {
+   "id": "dim:broker_orders.order_date",
+   "kind": "Dimension",
+   "name": "order_date",
+   "layer": "semantic",
+   "label": "broker_orders.order_date",
+   "props": {
+    "type": "time"
+   }
+  },
+  {
+   "id": "dim:broker_orders.order_type",
+   "kind": "Dimension",
+   "name": "order_type",
+   "layer": "semantic",
+   "label": "broker_orders.order_type",
+   "props": {
+    "type": "categorical"
+   }
+  },
+  {
+   "id": "dim:broker_orders.product",
+   "kind": "Dimension",
+   "name": "product",
+   "layer": "semantic",
+   "label": "broker_orders.product",
+   "props": {
+    "type": "categorical"
+   }
+  },
+  {
+   "id": "dim:broker_orders.status",
+   "kind": "Dimension",
+   "name": "status",
+   "layer": "semantic",
+   "label": "broker_orders.status",
+   "props": {
+    "type": "categorical"
+   }
+  },
+  {
+   "id": "dim:broker_orders.transaction_type",
+   "kind": "Dimension",
+   "name": "transaction_type",
+   "layer": "semantic",
+   "label": "broker_orders.transaction_type",
+   "props": {
+    "type": "categorical"
+   }
+  },
+  {
    "id": "dim:broker_prices.trade_date",
    "kind": "Dimension",
    "name": "trade_date",
@@ -7895,6 +8605,46 @@
    "name": "tradingsymbol",
    "layer": "semantic",
    "label": "broker_prices.tradingsymbol",
+   "props": {
+    "type": "categorical"
+   }
+  },
+  {
+   "id": "dim:broker_trades.product",
+   "kind": "Dimension",
+   "name": "product",
+   "layer": "semantic",
+   "label": "broker_trades.product",
+   "props": {
+    "type": "categorical"
+   }
+  },
+  {
+   "id": "dim:broker_trades.trade_date",
+   "kind": "Dimension",
+   "name": "trade_date",
+   "layer": "semantic",
+   "label": "broker_trades.trade_date",
+   "props": {
+    "type": "time"
+   }
+  },
+  {
+   "id": "dim:broker_trades.tradingsymbol",
+   "kind": "Dimension",
+   "name": "tradingsymbol",
+   "layer": "semantic",
+   "label": "broker_trades.tradingsymbol",
+   "props": {
+    "type": "categorical"
+   }
+  },
+  {
+   "id": "dim:broker_trades.transaction_type",
+   "kind": "Dimension",
+   "name": "transaction_type",
+   "layer": "semantic",
+   "label": "broker_trades.transaction_type",
    "props": {
     "type": "categorical"
    }
@@ -7917,6 +8667,46 @@
    "label": "daily_returns.trade_date",
    "props": {
     "type": "time"
+   }
+  },
+  {
+   "id": "dim:gtt_triggers.leg_transaction_type",
+   "kind": "Dimension",
+   "name": "leg_transaction_type",
+   "layer": "semantic",
+   "label": "gtt_triggers.leg_transaction_type",
+   "props": {
+    "type": "categorical"
+   }
+  },
+  {
+   "id": "dim:gtt_triggers.snapshot_date",
+   "kind": "Dimension",
+   "name": "snapshot_date",
+   "layer": "semantic",
+   "label": "gtt_triggers.snapshot_date",
+   "props": {
+    "type": "time"
+   }
+  },
+  {
+   "id": "dim:gtt_triggers.status",
+   "kind": "Dimension",
+   "name": "status",
+   "layer": "semantic",
+   "label": "gtt_triggers.status",
+   "props": {
+    "type": "categorical"
+   }
+  },
+  {
+   "id": "dim:gtt_triggers.trigger_type",
+   "kind": "Dimension",
+   "name": "trigger_type",
+   "layer": "semantic",
+   "label": "gtt_triggers.trigger_type",
+   "props": {
+    "type": "categorical"
    }
   },
   {
@@ -8037,6 +8827,86 @@
    "label": "mf_holdings.snapshot_date",
    "props": {
     "type": "time"
+   }
+  },
+  {
+   "id": "dim:mf_orders.fund",
+   "kind": "Dimension",
+   "name": "fund",
+   "layer": "semantic",
+   "label": "mf_orders.fund",
+   "props": {
+    "type": "categorical"
+   }
+  },
+  {
+   "id": "dim:mf_orders.order_date",
+   "kind": "Dimension",
+   "name": "order_date",
+   "layer": "semantic",
+   "label": "mf_orders.order_date",
+   "props": {
+    "type": "time"
+   }
+  },
+  {
+   "id": "dim:mf_orders.status",
+   "kind": "Dimension",
+   "name": "status",
+   "layer": "semantic",
+   "label": "mf_orders.status",
+   "props": {
+    "type": "categorical"
+   }
+  },
+  {
+   "id": "dim:mf_orders.transaction_type",
+   "kind": "Dimension",
+   "name": "transaction_type",
+   "layer": "semantic",
+   "label": "mf_orders.transaction_type",
+   "props": {
+    "type": "categorical"
+   }
+  },
+  {
+   "id": "dim:mf_sips.frequency",
+   "kind": "Dimension",
+   "name": "frequency",
+   "layer": "semantic",
+   "label": "mf_sips.frequency",
+   "props": {
+    "type": "categorical"
+   }
+  },
+  {
+   "id": "dim:mf_sips.fund",
+   "kind": "Dimension",
+   "name": "fund",
+   "layer": "semantic",
+   "label": "mf_sips.fund",
+   "props": {
+    "type": "categorical"
+   }
+  },
+  {
+   "id": "dim:mf_sips.snapshot_date",
+   "kind": "Dimension",
+   "name": "snapshot_date",
+   "layer": "semantic",
+   "label": "mf_sips.snapshot_date",
+   "props": {
+    "type": "time"
+   }
+  },
+  {
+   "id": "dim:mf_sips.status",
+   "kind": "Dimension",
+   "name": "status",
+   "layer": "semantic",
+   "label": "mf_sips.status",
+   "props": {
+    "type": "categorical"
    }
   },
   {
@@ -8476,6 +9346,17 @@
    }
   },
   {
+   "id": "metric:active_sips",
+   "kind": "Metric",
+   "name": "active_sips",
+   "layer": "semantic",
+   "label": "Active SIPs",
+   "props": {
+    "ratio_component": false,
+    "type": "simple"
+   }
+  },
+  {
    "id": "metric:available_cash",
    "kind": "Metric",
    "name": "available_cash",
@@ -8601,6 +9482,17 @@
    }
   },
   {
+   "id": "metric:complete_orders",
+   "kind": "Metric",
+   "name": "complete_orders",
+   "layer": "semantic",
+   "label": "Completed orders",
+   "props": {
+    "ratio_component": false,
+    "type": "simple"
+   }
+  },
+  {
    "id": "metric:confident_calls",
    "kind": "Metric",
    "name": "confident_calls",
@@ -8645,6 +9537,28 @@
    }
   },
   {
+   "id": "metric:filled_order_value",
+   "kind": "Metric",
+   "name": "filled_order_value",
+   "layer": "semantic",
+   "label": "Filled order value (INR)",
+   "props": {
+    "ratio_component": false,
+    "type": "simple"
+   }
+  },
+  {
+   "id": "metric:fills",
+   "kind": "Metric",
+   "name": "fills",
+   "layer": "semantic",
+   "label": "Fills",
+   "props": {
+    "ratio_component": false,
+    "type": "simple"
+   }
+  },
+  {
    "id": "metric:forecast_precision",
    "kind": "Metric",
    "name": "forecast_precision",
@@ -8674,6 +9588,18 @@
    "label": "Gross target weight sum",
    "props": {
     "ratio_component": true,
+    "type": "simple"
+   }
+  },
+  {
+   "id": "metric:gtt_count",
+   "kind": "Metric",
+   "name": "gtt_count",
+   "layer": "semantic",
+   "label": "GTTs",
+   "props": {
+    "description": "Latest snapshot in the window; group by status.",
+    "ratio_component": false,
     "type": "simple"
    }
   },
@@ -8823,6 +9749,18 @@
    }
   },
   {
+   "id": "metric:mf_invested_amount",
+   "kind": "Metric",
+   "name": "mf_invested_amount",
+   "layer": "semantic",
+   "label": "Mutual fund orders completed (INR)",
+   "props": {
+    "description": "Completed orders' amounts; group by transaction_type for purchases and redemptions.",
+    "ratio_component": false,
+    "type": "simple"
+   }
+  },
+  {
    "id": "metric:mf_market_value",
    "kind": "Metric",
    "name": "mf_market_value",
@@ -8830,6 +9768,17 @@
    "label": "Mutual fund value (INR)",
    "props": {
     "description": "Latest snapshot in the window; group by fund.",
+    "ratio_component": false,
+    "type": "simple"
+   }
+  },
+  {
+   "id": "metric:mf_orders_count",
+   "kind": "Metric",
+   "name": "mf_orders_count",
+   "layer": "semantic",
+   "label": "Mutual fund orders",
+   "props": {
     "ratio_component": false,
     "type": "simple"
    }
@@ -8853,6 +9802,29 @@
    "layer": "semantic",
    "label": "Open positions",
    "props": {
+    "ratio_component": false,
+    "type": "simple"
+   }
+  },
+  {
+   "id": "metric:order_completion_rate",
+   "kind": "Metric",
+   "name": "order_completion_rate",
+   "layer": "semantic",
+   "label": "Share of orders completed",
+   "props": {
+    "ratio_component": false,
+    "type": "ratio"
+   }
+  },
+  {
+   "id": "metric:orders_placed",
+   "kind": "Metric",
+   "name": "orders_placed",
+   "layer": "semantic",
+   "label": "Orders",
+   "props": {
+    "description": "Orders the holder placed, by order date; group by status or transaction_type.",
     "ratio_component": false,
     "type": "simple"
    }
@@ -9038,6 +10010,18 @@
    }
   },
   {
+   "id": "metric:sip_instalment_amount",
+   "kind": "Metric",
+   "name": "sip_instalment_amount",
+   "layer": "semantic",
+   "label": "Active SIP instalments (INR)",
+   "props": {
+    "description": "Latest snapshot in the window; group by frequency.",
+    "ratio_component": false,
+    "type": "simple"
+   }
+  },
+  {
    "id": "metric:stage_pass_rate",
    "kind": "Metric",
    "name": "stage_pass_rate",
@@ -9055,6 +10039,18 @@
    "layer": "semantic",
    "label": "Strategies tried",
    "props": {
+    "ratio_component": false,
+    "type": "simple"
+   }
+  },
+  {
+   "id": "metric:traded_value",
+   "kind": "Metric",
+   "name": "traded_value",
+   "layer": "semantic",
+   "label": "Traded value (INR)",
+   "props": {
+    "description": "Quantity times price over fills; group by transaction_type for buys and sells.",
     "ratio_component": false,
     "type": "simple"
    }
@@ -9229,6 +10225,22 @@
    }
   },
   {
+   "id": "model:fct_broker_orders",
+   "kind": "Model",
+   "name": "fct_broker_orders",
+   "layer": "marts",
+   "label": "fct_broker_orders",
+   "props": {
+    "description": "Orders the holder placed in Kite, as last seen after the close.\nRead only: the desk never places, changes or cancels one (ADR-0015).\n",
+    "materialized": "table",
+    "ontology_class": "BrokerOrder",
+    "path": "models/marts/portfolio/fct_broker_orders.sql",
+    "tags": [
+     "portfolio"
+    ]
+   }
+  },
+  {
    "id": "model:fct_broker_prices_daily",
    "kind": "Model",
    "name": "fct_broker_prices_daily",
@@ -9239,6 +10251,22 @@
     "materialized": "table",
     "ontology_class": "PriceBar",
     "path": "models/marts/portfolio/fct_broker_prices_daily.sql",
+    "tags": [
+     "portfolio"
+    ]
+   }
+  },
+  {
+   "id": "model:fct_broker_trades",
+   "kind": "Model",
+   "name": "fct_broker_trades",
+   "layer": "marts",
+   "label": "fct_broker_trades",
+   "props": {
+    "description": "Fills of the holder's orders, with their value.\ntrade_value adds across fills; prices never do.\n",
+    "materialized": "table",
+    "ontology_class": "Trade",
+    "path": "models/marts/portfolio/fct_broker_trades.sql",
     "tags": [
      "portfolio"
     ]
@@ -9268,6 +10296,22 @@
     "materialized": "table",
     "ontology_class": "MarketFeature",
     "path": "models/marts/science/fct_feature_store_daily.sql"
+   }
+  },
+  {
+   "id": "model:fct_gtt_triggers_daily",
+   "kind": "Model",
+   "name": "fct_gtt_triggers_daily",
+   "layer": "marts",
+   "label": "fct_gtt_triggers_daily",
+   "props": {
+    "description": "GTTs standing in the account per snapshot date.\nRead only: the desk never creates, changes or deletes one (ADR-0015).\n",
+    "materialized": "table",
+    "ontology_class": "GttTrigger",
+    "path": "models/marts/portfolio/fct_gtt_triggers_daily.sql",
+    "tags": [
+     "portfolio"
+    ]
    }
   },
   {
@@ -9338,6 +10382,38 @@
     "materialized": "table",
     "ontology_class": "Holding",
     "path": "models/marts/portfolio/fct_mf_holdings_daily.sql",
+    "tags": [
+     "portfolio"
+    ]
+   }
+  },
+  {
+   "id": "model:fct_mf_orders",
+   "kind": "Model",
+   "name": "fct_mf_orders",
+   "layer": "marts",
+   "label": "fct_mf_orders",
+   "props": {
+    "description": "Coin mutual fund orders, as last seen.\nPurchases and redemptions with amount, units and NAV.\n",
+    "materialized": "table",
+    "ontology_class": "MutualFundOrder",
+    "path": "models/marts/portfolio/fct_mf_orders.sql",
+    "tags": [
+     "portfolio"
+    ]
+   }
+  },
+  {
+   "id": "model:fct_mf_sips_daily",
+   "kind": "Model",
+   "name": "fct_mf_sips_daily",
+   "layer": "marts",
+   "label": "fct_mf_sips_daily",
+   "props": {
+    "description": "The SIP book per snapshot date.\ninstalment_amount adds across SIPs of one snapshot, never across snapshots.\n",
+    "materialized": "table",
+    "ontology_class": "MutualFundSip",
+    "path": "models/marts/portfolio/fct_mf_sips_daily.sql",
     "tags": [
      "portfolio"
     ]
@@ -13607,6 +14683,17 @@
    }
   },
   {
+   "id": "test:not_null_fct_broker_orders_order_key",
+   "kind": "Test",
+   "name": "not_null_fct_broker_orders_order_key",
+   "layer": "test",
+   "label": "not_null_fct_broker_orders_order_key",
+   "props": {
+    "column": "order_key",
+    "test": "not_null"
+   }
+  },
+  {
    "id": "test:not_null_fct_broker_prices_daily_candle_id",
    "kind": "Test",
    "name": "not_null_fct_broker_prices_daily_candle_id",
@@ -13614,6 +14701,17 @@
    "label": "not_null_fct_broker_prices_daily_candle_id",
    "props": {
     "column": "candle_id",
+    "test": "not_null"
+   }
+  },
+  {
+   "id": "test:not_null_fct_broker_trades_trade_key",
+   "kind": "Test",
+   "name": "not_null_fct_broker_trades_trade_key",
+   "layer": "test",
+   "label": "not_null_fct_broker_trades_trade_key",
+   "props": {
+    "column": "trade_key",
     "test": "not_null"
    }
   },
@@ -13647,6 +14745,17 @@
    "label": "not_null_fct_feature_store_daily_feature_id",
    "props": {
     "column": "feature_id",
+    "test": "not_null"
+   }
+  },
+  {
+   "id": "test:not_null_fct_gtt_triggers_daily_gtt_key",
+   "kind": "Test",
+   "name": "not_null_fct_gtt_triggers_daily_gtt_key",
+   "layer": "test",
+   "label": "not_null_fct_gtt_triggers_daily_gtt_key",
+   "props": {
+    "column": "gtt_key",
     "test": "not_null"
    }
   },
@@ -13702,6 +14811,28 @@
    "label": "not_null_fct_mf_holdings_daily_holding_id",
    "props": {
     "column": "holding_id",
+    "test": "not_null"
+   }
+  },
+  {
+   "id": "test:not_null_fct_mf_orders_order_key",
+   "kind": "Test",
+   "name": "not_null_fct_mf_orders_order_key",
+   "layer": "test",
+   "label": "not_null_fct_mf_orders_order_key",
+   "props": {
+    "column": "order_key",
+    "test": "not_null"
+   }
+  },
+  {
+   "id": "test:not_null_fct_mf_sips_daily_sip_key",
+   "kind": "Test",
+   "name": "not_null_fct_mf_sips_daily_sip_key",
+   "layer": "test",
+   "label": "not_null_fct_mf_sips_daily_sip_key",
+   "props": {
+    "column": "sip_key",
     "test": "not_null"
    }
   },
@@ -14344,6 +15475,17 @@
    }
   },
   {
+   "id": "test:unique_fct_broker_orders_order_key",
+   "kind": "Test",
+   "name": "unique_fct_broker_orders_order_key",
+   "layer": "test",
+   "label": "unique_fct_broker_orders_order_key",
+   "props": {
+    "column": "order_key",
+    "test": "unique"
+   }
+  },
+  {
    "id": "test:unique_fct_broker_prices_daily_candle_id",
    "kind": "Test",
    "name": "unique_fct_broker_prices_daily_candle_id",
@@ -14351,6 +15493,17 @@
    "label": "unique_fct_broker_prices_daily_candle_id",
    "props": {
     "column": "candle_id",
+    "test": "unique"
+   }
+  },
+  {
+   "id": "test:unique_fct_broker_trades_trade_key",
+   "kind": "Test",
+   "name": "unique_fct_broker_trades_trade_key",
+   "layer": "test",
+   "label": "unique_fct_broker_trades_trade_key",
+   "props": {
+    "column": "trade_key",
     "test": "unique"
    }
   },
@@ -14373,6 +15526,17 @@
    "label": "unique_fct_feature_store_daily_feature_id",
    "props": {
     "column": "feature_id",
+    "test": "unique"
+   }
+  },
+  {
+   "id": "test:unique_fct_gtt_triggers_daily_gtt_key",
+   "kind": "Test",
+   "name": "unique_fct_gtt_triggers_daily_gtt_key",
+   "layer": "test",
+   "label": "unique_fct_gtt_triggers_daily_gtt_key",
+   "props": {
+    "column": "gtt_key",
     "test": "unique"
    }
   },
@@ -14428,6 +15592,28 @@
    "label": "unique_fct_mf_holdings_daily_holding_id",
    "props": {
     "column": "holding_id",
+    "test": "unique"
+   }
+  },
+  {
+   "id": "test:unique_fct_mf_orders_order_key",
+   "kind": "Test",
+   "name": "unique_fct_mf_orders_order_key",
+   "layer": "test",
+   "label": "unique_fct_mf_orders_order_key",
+   "props": {
+    "column": "order_key",
+    "test": "unique"
+   }
+  },
+  {
+   "id": "test:unique_fct_mf_sips_daily_sip_key",
+   "kind": "Test",
+   "name": "unique_fct_mf_sips_daily_sip_key",
+   "layer": "test",
+   "label": "unique_fct_mf_sips_daily_sip_key",
+   "props": {
+    "column": "sip_key",
     "test": "unique"
    }
   },
@@ -14952,7 +16138,43 @@
    "props": {}
   },
   {
+   "src": "col:model:fct_broker_orders.account_ref",
+   "dst": "concept:BrokerAccount",
+   "kind": "links_to",
+   "props": {}
+  },
+  {
+   "src": "col:model:fct_broker_orders.exchange_code",
+   "dst": "concept:Exchange",
+   "kind": "links_to",
+   "props": {}
+  },
+  {
+   "src": "col:model:fct_broker_orders.tradingsymbol",
+   "dst": "concept:Instrument",
+   "kind": "links_to",
+   "props": {}
+  },
+  {
    "src": "col:model:fct_broker_prices_daily.tradingsymbol",
+   "dst": "concept:Instrument",
+   "kind": "links_to",
+   "props": {}
+  },
+  {
+   "src": "col:model:fct_broker_trades.account_ref",
+   "dst": "concept:BrokerAccount",
+   "kind": "links_to",
+   "props": {}
+  },
+  {
+   "src": "col:model:fct_broker_trades.order_key",
+   "dst": "concept:BrokerOrder",
+   "kind": "links_to",
+   "props": {}
+  },
+  {
+   "src": "col:model:fct_broker_trades.tradingsymbol",
    "dst": "concept:Instrument",
    "kind": "links_to",
    "props": {}
@@ -14965,6 +16187,24 @@
   },
   {
    "src": "col:model:fct_feature_store_daily.instrument_id",
+   "dst": "concept:Instrument",
+   "kind": "links_to",
+   "props": {}
+  },
+  {
+   "src": "col:model:fct_gtt_triggers_daily.account_ref",
+   "dst": "concept:BrokerAccount",
+   "kind": "links_to",
+   "props": {}
+  },
+  {
+   "src": "col:model:fct_gtt_triggers_daily.exchange_code",
+   "dst": "concept:Exchange",
+   "kind": "links_to",
+   "props": {}
+  },
+  {
+   "src": "col:model:fct_gtt_triggers_daily.tradingsymbol",
    "dst": "concept:Instrument",
    "kind": "links_to",
    "props": {}
@@ -14995,6 +16235,18 @@
   },
   {
    "src": "col:model:fct_mf_holdings_daily.account_ref",
+   "dst": "concept:BrokerAccount",
+   "kind": "links_to",
+   "props": {}
+  },
+  {
+   "src": "col:model:fct_mf_orders.account_ref",
+   "dst": "concept:BrokerAccount",
+   "kind": "links_to",
+   "props": {}
+  },
+  {
+   "src": "col:model:fct_mf_sips_daily.account_ref",
    "dst": "concept:BrokerAccount",
    "kind": "links_to",
    "props": {}
@@ -17418,6 +18670,36 @@
    "props": {}
   },
   {
+   "src": "metric:active_sips",
+   "dst": "dim:mf_sips.frequency",
+   "kind": "grouped_by",
+   "props": {}
+  },
+  {
+   "src": "metric:active_sips",
+   "dst": "dim:mf_sips.fund",
+   "kind": "grouped_by",
+   "props": {}
+  },
+  {
+   "src": "metric:active_sips",
+   "dst": "dim:mf_sips.snapshot_date",
+   "kind": "grouped_by",
+   "props": {}
+  },
+  {
+   "src": "metric:active_sips",
+   "dst": "dim:mf_sips.status",
+   "kind": "grouped_by",
+   "props": {}
+  },
+  {
+   "src": "metric:active_sips",
+   "dst": "model:fct_mf_sips_daily",
+   "kind": "measures",
+   "props": {}
+  },
+  {
    "src": "metric:available_cash",
    "dst": "dim:account_funds.segment",
    "kind": "grouped_by",
@@ -17544,6 +18826,48 @@
    "props": {}
   },
   {
+   "src": "metric:complete_orders",
+   "dst": "dim:broker_orders.order_date",
+   "kind": "grouped_by",
+   "props": {}
+  },
+  {
+   "src": "metric:complete_orders",
+   "dst": "dim:broker_orders.order_type",
+   "kind": "grouped_by",
+   "props": {}
+  },
+  {
+   "src": "metric:complete_orders",
+   "dst": "dim:broker_orders.product",
+   "kind": "grouped_by",
+   "props": {}
+  },
+  {
+   "src": "metric:complete_orders",
+   "dst": "dim:broker_orders.status",
+   "kind": "grouped_by",
+   "props": {}
+  },
+  {
+   "src": "metric:complete_orders",
+   "dst": "dim:broker_orders.transaction_type",
+   "kind": "grouped_by",
+   "props": {}
+  },
+  {
+   "src": "metric:complete_orders",
+   "dst": "metric:order_completion_rate",
+   "kind": "feeds",
+   "props": {}
+  },
+  {
+   "src": "metric:complete_orders",
+   "dst": "model:fct_broker_orders",
+   "kind": "measures",
+   "props": {}
+  },
+  {
    "src": "metric:confident_calls",
    "dst": "dim:model_forecasts.forecast_date",
    "kind": "grouped_by",
@@ -17672,6 +18996,72 @@
   {
    "src": "metric:deflated_sharpe_sum",
    "dst": "model:fct_backtest_trials",
+   "kind": "measures",
+   "props": {}
+  },
+  {
+   "src": "metric:filled_order_value",
+   "dst": "dim:broker_orders.order_date",
+   "kind": "grouped_by",
+   "props": {}
+  },
+  {
+   "src": "metric:filled_order_value",
+   "dst": "dim:broker_orders.order_type",
+   "kind": "grouped_by",
+   "props": {}
+  },
+  {
+   "src": "metric:filled_order_value",
+   "dst": "dim:broker_orders.product",
+   "kind": "grouped_by",
+   "props": {}
+  },
+  {
+   "src": "metric:filled_order_value",
+   "dst": "dim:broker_orders.status",
+   "kind": "grouped_by",
+   "props": {}
+  },
+  {
+   "src": "metric:filled_order_value",
+   "dst": "dim:broker_orders.transaction_type",
+   "kind": "grouped_by",
+   "props": {}
+  },
+  {
+   "src": "metric:filled_order_value",
+   "dst": "model:fct_broker_orders",
+   "kind": "measures",
+   "props": {}
+  },
+  {
+   "src": "metric:fills",
+   "dst": "dim:broker_trades.product",
+   "kind": "grouped_by",
+   "props": {}
+  },
+  {
+   "src": "metric:fills",
+   "dst": "dim:broker_trades.trade_date",
+   "kind": "grouped_by",
+   "props": {}
+  },
+  {
+   "src": "metric:fills",
+   "dst": "dim:broker_trades.tradingsymbol",
+   "kind": "grouped_by",
+   "props": {}
+  },
+  {
+   "src": "metric:fills",
+   "dst": "dim:broker_trades.transaction_type",
+   "kind": "grouped_by",
+   "props": {}
+  },
+  {
+   "src": "metric:fills",
+   "dst": "model:fct_broker_trades",
    "kind": "measures",
    "props": {}
   },
@@ -17720,6 +19110,36 @@
   {
    "src": "metric:gross_weight_sum",
    "dst": "model:fct_strategy_signals_daily",
+   "kind": "measures",
+   "props": {}
+  },
+  {
+   "src": "metric:gtt_count",
+   "dst": "dim:gtt_triggers.leg_transaction_type",
+   "kind": "grouped_by",
+   "props": {}
+  },
+  {
+   "src": "metric:gtt_count",
+   "dst": "dim:gtt_triggers.snapshot_date",
+   "kind": "grouped_by",
+   "props": {}
+  },
+  {
+   "src": "metric:gtt_count",
+   "dst": "dim:gtt_triggers.status",
+   "kind": "grouped_by",
+   "props": {}
+  },
+  {
+   "src": "metric:gtt_count",
+   "dst": "dim:gtt_triggers.trigger_type",
+   "kind": "grouped_by",
+   "props": {}
+  },
+  {
+   "src": "metric:gtt_count",
+   "dst": "model:fct_gtt_triggers_daily",
    "kind": "measures",
    "props": {}
   },
@@ -18012,6 +19432,36 @@
    "props": {}
   },
   {
+   "src": "metric:mf_invested_amount",
+   "dst": "dim:mf_orders.fund",
+   "kind": "grouped_by",
+   "props": {}
+  },
+  {
+   "src": "metric:mf_invested_amount",
+   "dst": "dim:mf_orders.order_date",
+   "kind": "grouped_by",
+   "props": {}
+  },
+  {
+   "src": "metric:mf_invested_amount",
+   "dst": "dim:mf_orders.status",
+   "kind": "grouped_by",
+   "props": {}
+  },
+  {
+   "src": "metric:mf_invested_amount",
+   "dst": "dim:mf_orders.transaction_type",
+   "kind": "grouped_by",
+   "props": {}
+  },
+  {
+   "src": "metric:mf_invested_amount",
+   "dst": "model:fct_mf_orders",
+   "kind": "measures",
+   "props": {}
+  },
+  {
    "src": "metric:mf_market_value",
    "dst": "dim:mf_holdings.fund",
    "kind": "grouped_by",
@@ -18026,6 +19476,36 @@
   {
    "src": "metric:mf_market_value",
    "dst": "model:fct_mf_holdings_daily",
+   "kind": "measures",
+   "props": {}
+  },
+  {
+   "src": "metric:mf_orders_count",
+   "dst": "dim:mf_orders.fund",
+   "kind": "grouped_by",
+   "props": {}
+  },
+  {
+   "src": "metric:mf_orders_count",
+   "dst": "dim:mf_orders.order_date",
+   "kind": "grouped_by",
+   "props": {}
+  },
+  {
+   "src": "metric:mf_orders_count",
+   "dst": "dim:mf_orders.status",
+   "kind": "grouped_by",
+   "props": {}
+  },
+  {
+   "src": "metric:mf_orders_count",
+   "dst": "dim:mf_orders.transaction_type",
+   "kind": "grouped_by",
+   "props": {}
+  },
+  {
+   "src": "metric:mf_orders_count",
+   "dst": "model:fct_mf_orders",
    "kind": "measures",
    "props": {}
   },
@@ -18074,6 +19554,48 @@
   {
    "src": "metric:open_positions",
    "dst": "model:fct_portfolio_positions_daily",
+   "kind": "measures",
+   "props": {}
+  },
+  {
+   "src": "metric:orders_placed",
+   "dst": "dim:broker_orders.order_date",
+   "kind": "grouped_by",
+   "props": {}
+  },
+  {
+   "src": "metric:orders_placed",
+   "dst": "dim:broker_orders.order_type",
+   "kind": "grouped_by",
+   "props": {}
+  },
+  {
+   "src": "metric:orders_placed",
+   "dst": "dim:broker_orders.product",
+   "kind": "grouped_by",
+   "props": {}
+  },
+  {
+   "src": "metric:orders_placed",
+   "dst": "dim:broker_orders.status",
+   "kind": "grouped_by",
+   "props": {}
+  },
+  {
+   "src": "metric:orders_placed",
+   "dst": "dim:broker_orders.transaction_type",
+   "kind": "grouped_by",
+   "props": {}
+  },
+  {
+   "src": "metric:orders_placed",
+   "dst": "metric:order_completion_rate",
+   "kind": "feeds",
+   "props": {}
+  },
+  {
+   "src": "metric:orders_placed",
+   "dst": "model:fct_broker_orders",
    "kind": "measures",
    "props": {}
   },
@@ -18492,6 +20014,36 @@
    "props": {}
   },
   {
+   "src": "metric:sip_instalment_amount",
+   "dst": "dim:mf_sips.frequency",
+   "kind": "grouped_by",
+   "props": {}
+  },
+  {
+   "src": "metric:sip_instalment_amount",
+   "dst": "dim:mf_sips.fund",
+   "kind": "grouped_by",
+   "props": {}
+  },
+  {
+   "src": "metric:sip_instalment_amount",
+   "dst": "dim:mf_sips.snapshot_date",
+   "kind": "grouped_by",
+   "props": {}
+  },
+  {
+   "src": "metric:sip_instalment_amount",
+   "dst": "dim:mf_sips.status",
+   "kind": "grouped_by",
+   "props": {}
+  },
+  {
+   "src": "metric:sip_instalment_amount",
+   "dst": "model:fct_mf_sips_daily",
+   "kind": "measures",
+   "props": {}
+  },
+  {
    "src": "metric:strategies_tried",
    "dst": "dim:backtest_trials.data_mode",
    "kind": "grouped_by",
@@ -18524,6 +20076,36 @@
   {
    "src": "metric:strategies_tried",
    "dst": "model:fct_backtest_trials",
+   "kind": "measures",
+   "props": {}
+  },
+  {
+   "src": "metric:traded_value",
+   "dst": "dim:broker_trades.product",
+   "kind": "grouped_by",
+   "props": {}
+  },
+  {
+   "src": "metric:traded_value",
+   "dst": "dim:broker_trades.trade_date",
+   "kind": "grouped_by",
+   "props": {}
+  },
+  {
+   "src": "metric:traded_value",
+   "dst": "dim:broker_trades.tradingsymbol",
+   "kind": "grouped_by",
+   "props": {}
+  },
+  {
+   "src": "metric:traded_value",
+   "dst": "dim:broker_trades.transaction_type",
+   "kind": "grouped_by",
+   "props": {}
+  },
+  {
+   "src": "metric:traded_value",
+   "dst": "model:fct_broker_trades",
    "kind": "measures",
    "props": {}
   },
@@ -18776,6 +20358,24 @@
   {
    "src": "model:dim_instruments",
    "dst": "exposure:research_loop",
+   "kind": "feeds",
+   "props": {}
+  },
+  {
+   "src": "model:dim_instruments",
+   "dst": "model:fct_broker_orders",
+   "kind": "feeds",
+   "props": {}
+  },
+  {
+   "src": "model:dim_instruments",
+   "dst": "model:fct_broker_trades",
+   "kind": "feeds",
+   "props": {}
+  },
+  {
+   "src": "model:dim_instruments",
+   "dst": "model:fct_gtt_triggers_daily",
    "kind": "feeds",
    "props": {}
   },
@@ -19176,6 +20776,150 @@
    "props": {}
   },
   {
+   "src": "model:fct_broker_orders",
+   "dst": "col:model:fct_broker_orders.account_ref",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "model:fct_broker_orders",
+   "dst": "col:model:fct_broker_orders.average_price",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "model:fct_broker_orders",
+   "dst": "col:model:fct_broker_orders.exchange_code",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "model:fct_broker_orders",
+   "dst": "col:model:fct_broker_orders.filled_quantity",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "model:fct_broker_orders",
+   "dst": "col:model:fct_broker_orders.filled_value",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "model:fct_broker_orders",
+   "dst": "col:model:fct_broker_orders.in_research_universe",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "model:fct_broker_orders",
+   "dst": "col:model:fct_broker_orders.is_complete",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "model:fct_broker_orders",
+   "dst": "col:model:fct_broker_orders.order_date",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "model:fct_broker_orders",
+   "dst": "col:model:fct_broker_orders.order_id",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "model:fct_broker_orders",
+   "dst": "col:model:fct_broker_orders.order_key",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "model:fct_broker_orders",
+   "dst": "col:model:fct_broker_orders.order_timestamp",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "model:fct_broker_orders",
+   "dst": "col:model:fct_broker_orders.price",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "model:fct_broker_orders",
+   "dst": "col:model:fct_broker_orders.quantity",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "model:fct_broker_orders",
+   "dst": "col:model:fct_broker_orders.status",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "model:fct_broker_orders",
+   "dst": "col:model:fct_broker_orders.tradingsymbol",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "model:fct_broker_orders",
+   "dst": "col:model:fct_broker_orders.transaction_type",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "model:fct_broker_orders",
+   "dst": "concept:BrokerOrder",
+   "kind": "realises",
+   "props": {}
+  },
+  {
+   "src": "model:fct_broker_orders",
+   "dst": "dim:broker_orders.order_date",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "model:fct_broker_orders",
+   "dst": "dim:broker_orders.order_type",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "model:fct_broker_orders",
+   "dst": "dim:broker_orders.product",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "model:fct_broker_orders",
+   "dst": "dim:broker_orders.status",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "model:fct_broker_orders",
+   "dst": "dim:broker_orders.transaction_type",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "model:fct_broker_orders",
+   "dst": "test:not_null_fct_broker_orders_order_key",
+   "kind": "tested_by",
+   "props": {}
+  },
+  {
+   "src": "model:fct_broker_orders",
+   "dst": "test:unique_fct_broker_orders_order_key",
+   "kind": "tested_by",
+   "props": {}
+  },
+  {
    "src": "model:fct_broker_prices_daily",
    "dst": "col:model:fct_broker_prices_daily.candle_id",
    "kind": "has_column",
@@ -19232,6 +20976,120 @@
   {
    "src": "model:fct_broker_prices_daily",
    "dst": "test:unique_fct_broker_prices_daily_candle_id",
+   "kind": "tested_by",
+   "props": {}
+  },
+  {
+   "src": "model:fct_broker_trades",
+   "dst": "col:model:fct_broker_trades.account_ref",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "model:fct_broker_trades",
+   "dst": "col:model:fct_broker_trades.average_price",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "model:fct_broker_trades",
+   "dst": "col:model:fct_broker_trades.fill_timestamp",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "model:fct_broker_trades",
+   "dst": "col:model:fct_broker_trades.in_research_universe",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "model:fct_broker_trades",
+   "dst": "col:model:fct_broker_trades.order_key",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "model:fct_broker_trades",
+   "dst": "col:model:fct_broker_trades.quantity",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "model:fct_broker_trades",
+   "dst": "col:model:fct_broker_trades.trade_date",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "model:fct_broker_trades",
+   "dst": "col:model:fct_broker_trades.trade_id",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "model:fct_broker_trades",
+   "dst": "col:model:fct_broker_trades.trade_key",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "model:fct_broker_trades",
+   "dst": "col:model:fct_broker_trades.trade_value",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "model:fct_broker_trades",
+   "dst": "col:model:fct_broker_trades.tradingsymbol",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "model:fct_broker_trades",
+   "dst": "col:model:fct_broker_trades.transaction_type",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "model:fct_broker_trades",
+   "dst": "concept:Trade",
+   "kind": "realises",
+   "props": {}
+  },
+  {
+   "src": "model:fct_broker_trades",
+   "dst": "dim:broker_trades.product",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "model:fct_broker_trades",
+   "dst": "dim:broker_trades.trade_date",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "model:fct_broker_trades",
+   "dst": "dim:broker_trades.tradingsymbol",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "model:fct_broker_trades",
+   "dst": "dim:broker_trades.transaction_type",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "model:fct_broker_trades",
+   "dst": "test:not_null_fct_broker_trades_trade_key",
+   "kind": "tested_by",
+   "props": {}
+  },
+  {
+   "src": "model:fct_broker_trades",
+   "dst": "test:unique_fct_broker_trades_trade_key",
    "kind": "tested_by",
    "props": {}
   },
@@ -19514,6 +21372,108 @@
   {
    "src": "model:fct_feature_store_daily",
    "dst": "test:unique_fct_feature_store_daily_feature_id",
+   "kind": "tested_by",
+   "props": {}
+  },
+  {
+   "src": "model:fct_gtt_triggers_daily",
+   "dst": "col:model:fct_gtt_triggers_daily.account_ref",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "model:fct_gtt_triggers_daily",
+   "dst": "col:model:fct_gtt_triggers_daily.exchange_code",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "model:fct_gtt_triggers_daily",
+   "dst": "col:model:fct_gtt_triggers_daily.gtt_id",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "model:fct_gtt_triggers_daily",
+   "dst": "col:model:fct_gtt_triggers_daily.gtt_key",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "model:fct_gtt_triggers_daily",
+   "dst": "col:model:fct_gtt_triggers_daily.in_research_universe",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "model:fct_gtt_triggers_daily",
+   "dst": "col:model:fct_gtt_triggers_daily.last_price",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "model:fct_gtt_triggers_daily",
+   "dst": "col:model:fct_gtt_triggers_daily.leg_quantity",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "model:fct_gtt_triggers_daily",
+   "dst": "col:model:fct_gtt_triggers_daily.snapshot_date",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "model:fct_gtt_triggers_daily",
+   "dst": "col:model:fct_gtt_triggers_daily.status",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "model:fct_gtt_triggers_daily",
+   "dst": "col:model:fct_gtt_triggers_daily.tradingsymbol",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "model:fct_gtt_triggers_daily",
+   "dst": "concept:GttTrigger",
+   "kind": "realises",
+   "props": {}
+  },
+  {
+   "src": "model:fct_gtt_triggers_daily",
+   "dst": "dim:gtt_triggers.leg_transaction_type",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "model:fct_gtt_triggers_daily",
+   "dst": "dim:gtt_triggers.snapshot_date",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "model:fct_gtt_triggers_daily",
+   "dst": "dim:gtt_triggers.status",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "model:fct_gtt_triggers_daily",
+   "dst": "dim:gtt_triggers.trigger_type",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "model:fct_gtt_triggers_daily",
+   "dst": "test:not_null_fct_gtt_triggers_daily_gtt_key",
+   "kind": "tested_by",
+   "props": {}
+  },
+  {
+   "src": "model:fct_gtt_triggers_daily",
+   "dst": "test:unique_fct_gtt_triggers_daily_gtt_key",
    "kind": "tested_by",
    "props": {}
   },
@@ -19934,6 +21894,222 @@
   {
    "src": "model:fct_mf_holdings_daily",
    "dst": "test:unique_fct_mf_holdings_daily_holding_id",
+   "kind": "tested_by",
+   "props": {}
+  },
+  {
+   "src": "model:fct_mf_orders",
+   "dst": "col:model:fct_mf_orders.account_ref",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "model:fct_mf_orders",
+   "dst": "col:model:fct_mf_orders.amount",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "model:fct_mf_orders",
+   "dst": "col:model:fct_mf_orders.average_price",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "model:fct_mf_orders",
+   "dst": "col:model:fct_mf_orders.fund",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "model:fct_mf_orders",
+   "dst": "col:model:fct_mf_orders.is_complete",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "model:fct_mf_orders",
+   "dst": "col:model:fct_mf_orders.order_date",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "model:fct_mf_orders",
+   "dst": "col:model:fct_mf_orders.order_id",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "model:fct_mf_orders",
+   "dst": "col:model:fct_mf_orders.order_key",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "model:fct_mf_orders",
+   "dst": "col:model:fct_mf_orders.status",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "model:fct_mf_orders",
+   "dst": "col:model:fct_mf_orders.transaction_type",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "model:fct_mf_orders",
+   "dst": "col:model:fct_mf_orders.units",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "model:fct_mf_orders",
+   "dst": "concept:MutualFundOrder",
+   "kind": "realises",
+   "props": {}
+  },
+  {
+   "src": "model:fct_mf_orders",
+   "dst": "dim:mf_orders.fund",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "model:fct_mf_orders",
+   "dst": "dim:mf_orders.order_date",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "model:fct_mf_orders",
+   "dst": "dim:mf_orders.status",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "model:fct_mf_orders",
+   "dst": "dim:mf_orders.transaction_type",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "model:fct_mf_orders",
+   "dst": "test:not_null_fct_mf_orders_order_key",
+   "kind": "tested_by",
+   "props": {}
+  },
+  {
+   "src": "model:fct_mf_orders",
+   "dst": "test:unique_fct_mf_orders_order_key",
+   "kind": "tested_by",
+   "props": {}
+  },
+  {
+   "src": "model:fct_mf_sips_daily",
+   "dst": "col:model:fct_mf_sips_daily.account_ref",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "model:fct_mf_sips_daily",
+   "dst": "col:model:fct_mf_sips_daily.completed_instalments",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "model:fct_mf_sips_daily",
+   "dst": "col:model:fct_mf_sips_daily.frequency",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "model:fct_mf_sips_daily",
+   "dst": "col:model:fct_mf_sips_daily.fund",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "model:fct_mf_sips_daily",
+   "dst": "col:model:fct_mf_sips_daily.instalment_amount",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "model:fct_mf_sips_daily",
+   "dst": "col:model:fct_mf_sips_daily.is_active",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "model:fct_mf_sips_daily",
+   "dst": "col:model:fct_mf_sips_daily.next_instalment",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "model:fct_mf_sips_daily",
+   "dst": "col:model:fct_mf_sips_daily.sip_id",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "model:fct_mf_sips_daily",
+   "dst": "col:model:fct_mf_sips_daily.sip_key",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "model:fct_mf_sips_daily",
+   "dst": "col:model:fct_mf_sips_daily.snapshot_date",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "model:fct_mf_sips_daily",
+   "dst": "col:model:fct_mf_sips_daily.status",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "model:fct_mf_sips_daily",
+   "dst": "concept:MutualFundSip",
+   "kind": "realises",
+   "props": {}
+  },
+  {
+   "src": "model:fct_mf_sips_daily",
+   "dst": "dim:mf_sips.frequency",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "model:fct_mf_sips_daily",
+   "dst": "dim:mf_sips.fund",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "model:fct_mf_sips_daily",
+   "dst": "dim:mf_sips.snapshot_date",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "model:fct_mf_sips_daily",
+   "dst": "dim:mf_sips.status",
+   "kind": "has_column",
+   "props": {}
+  },
+  {
+   "src": "model:fct_mf_sips_daily",
+   "dst": "test:not_null_fct_mf_sips_daily_sip_key",
+   "kind": "tested_by",
+   "props": {}
+  },
+  {
+   "src": "model:fct_mf_sips_daily",
+   "dst": "test:unique_fct_mf_sips_daily_sip_key",
    "kind": "tested_by",
    "props": {}
   },
@@ -20947,6 +23123,12 @@
   },
   {
    "src": "model:stg_kite__gtt_triggers",
+   "dst": "model:fct_gtt_triggers_daily",
+   "kind": "feeds",
+   "props": {}
+  },
+  {
+   "src": "model:stg_kite__gtt_triggers",
    "dst": "test:not_null_stg_kite__gtt_triggers_gtt_key",
    "kind": "tested_by",
    "props": {}
@@ -21223,6 +23405,12 @@
   },
   {
    "src": "model:stg_kite__mf_orders",
+   "dst": "model:fct_mf_orders",
+   "kind": "feeds",
+   "props": {}
+  },
+  {
+   "src": "model:stg_kite__mf_orders",
    "dst": "test:not_null_stg_kite__mf_orders_order_key",
    "kind": "tested_by",
    "props": {}
@@ -21291,6 +23479,12 @@
    "src": "model:stg_kite__mf_sips",
    "dst": "concept:MutualFundSip",
    "kind": "realises",
+   "props": {}
+  },
+  {
+   "src": "model:stg_kite__mf_sips",
+   "dst": "model:fct_mf_sips_daily",
+   "kind": "feeds",
    "props": {}
   },
   {
@@ -21381,6 +23575,12 @@
    "src": "model:stg_kite__orders",
    "dst": "concept:BrokerOrder",
    "kind": "realises",
+   "props": {}
+  },
+  {
+   "src": "model:stg_kite__orders",
+   "dst": "model:fct_broker_orders",
+   "kind": "feeds",
    "props": {}
   },
   {
@@ -21567,6 +23767,12 @@
    "src": "model:stg_kite__trades",
    "dst": "concept:Trade",
    "kind": "realises",
+   "props": {}
+  },
+  {
+   "src": "model:stg_kite__trades",
+   "dst": "model:fct_broker_trades",
+   "kind": "feeds",
    "props": {}
   },
   {
@@ -22627,7 +24833,19 @@
   },
   {
    "src": "project:trading-india",
+   "dst": "model:fct_broker_orders",
+   "kind": "contains",
+   "props": {}
+  },
+  {
+   "src": "project:trading-india",
    "dst": "model:fct_broker_prices_daily",
+   "kind": "contains",
+   "props": {}
+  },
+  {
+   "src": "project:trading-india",
+   "dst": "model:fct_broker_trades",
    "kind": "contains",
    "props": {}
   },
@@ -22640,6 +24858,12 @@
   {
    "src": "project:trading-india",
    "dst": "model:fct_feature_store_daily",
+   "kind": "contains",
+   "props": {}
+  },
+  {
+   "src": "project:trading-india",
+   "dst": "model:fct_gtt_triggers_daily",
    "kind": "contains",
    "props": {}
   },
@@ -22670,6 +24894,18 @@
   {
    "src": "project:trading-india",
    "dst": "model:fct_mf_holdings_daily",
+   "kind": "contains",
+   "props": {}
+  },
+  {
+   "src": "project:trading-india",
+   "dst": "model:fct_mf_orders",
+   "kind": "contains",
+   "props": {}
+  },
+  {
+   "src": "project:trading-india",
+   "dst": "model:fct_mf_sips_daily",
    "kind": "contains",
    "props": {}
   },
