@@ -1,0 +1,35 @@
+# trading-india's data-science module (docs/data-science.md). `tst data-science check`
+# holds this file to the tree; keep it true.
+version: 1
+package: trading_india_ds
+purpose: >-
+  Data science over the desk's own research record that needs more than the pipeline's
+  science stage. First, a retrieval-augmented answer engine (RAG) over the strategy cards,
+  the desk's rules, decisions and leads, and its pre-registered research cards.
+owner: trading
+components:
+  - name: rag
+    path: src/trading_india_ds/rag/
+    status: planned
+    summary: >-
+      Point-in-time hybrid retrieval: BM25 beside latent-semantic vectors, fused by
+      reciprocal rank, then diversified. It answers with citations, or abstains when the
+      evidence is weak. A golden question set measures it.
+# Pinned in vendor.lock.json at data-science/vendor/<name>; read as references, never imported.
+upstreams:
+  - Rag-Equity-Research-Agent   # hybrid search, reciprocal-rank fusion, chunking, reranking
+  - Agentic-RAG-System          # retrieve-then-answer with citations, contextual chunks
+  - trading-rag-mentor          # evaluation design and golden-set shape; optional corpus
+writes:
+  - data/rag/                   # the index, gitignored like the rest of data/
+never_reads:
+  # Required of every module (tst.data_science.NEVER_READS).
+  - "research/*/holdout.yaml"
+  - "research/*/ledger.jsonl"
+  - "data/kite/**"
+  - "data/nse_bse/**"
+  - "**/.env"
+  - "**/secrets.toml"
+  # This module's own additions: the warehouse, and the portfolio review's output.
+  - "**/*.duckdb"
+  - "data/reports/**"

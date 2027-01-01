@@ -25,4 +25,4 @@ requires = ["hatchling"]
 build-backend = "hatchling.build"
 
 [tool.hatch.build.targets.wheel]
-packages = ["src/trading_india"]
+packages = ["src/trading_india", "data-science/src/trading_india_ds"]
