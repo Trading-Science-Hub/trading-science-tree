@@ -99,22 +99,27 @@ metrics:
   # ratios means nothing on its own. `tst ontology validate` allows a sum over a non-additive
   # role only behind this flag.
   - name: log_return_sum
+    label: Sum of daily log returns (ratio component)
     type: simple
     type_params: {measure: log_return_sum}
     config: {meta: {ratio_component: true}}
   - name: log_return_sq_sum
+    label: Sum of squared daily log returns (ratio component)
     type: simple
     type_params: {measure: log_return_sq_sum}
     config: {meta: {ratio_component: true}}
   - name: up_sessions
+    label: Up sessions (ratio component)
     type: simple
     type_params: {measure: up_sessions}
     config: {meta: {ratio_component: true}}
   - name: index_log_return_sum
+    label: Sum of benchmark daily log returns (ratio component)
     type: simple
     type_params: {measure: index_log_return_sum}
     config: {meta: {ratio_component: true}}
   - name: index_sessions
+    label: Benchmark sessions (ratio component)
     type: simple
     type_params: {measure: index_sessions}
     config: {meta: {ratio_component: true}}
