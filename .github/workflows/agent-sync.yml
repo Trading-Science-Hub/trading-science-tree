@@ -1,0 +1,94 @@
+# Keeps every agent's context in step with CLAUDE.md (agents.yaml).
+#
+#   check      every PR: `tst agents sync --check`; fails when anything is stale or a
+#              rule is waiting under "## Proposed shared rules" in any agent file.
+#   refresh    same-repo PRs: regenerates, hoists proposals into CLAUDE.md, mirrors
+#              skills, and pushes the result to the PR branch. With the
+#              AGENT_CONTEXT_TOKEN secret (a fine-grained PAT, contents:write) the push
+#              re-triggers CI; with GITHUB_TOKEN it does not, and `check` stays red
+#              until the next push.
+#   heal-main  after merge: regenerates on main and commits. A GITHUB_TOKEN push
+#              starts no workflow run, so this cannot loop.
+name: agent-sync
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+env:
+  # The PR's own parent branch. In a GitHub stack the event's top-level base names the
+  # stack's trunk, which would judge a PR on every PR below it. Read through env and
+  # quoted, never pasted into a script: a branch name can hold shell syntax.
+  BASE_REF: ${{ github.event.pull_request.base.ref }}
+
+jobs:
+  check:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    outputs:
+      stale: ${{ steps.check.outputs.stale }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: astral-sh/setup-uv@v6
+      - run: uv sync --python 3.12 --frozen --no-dev --package tst
+      - id: check
+        run: |
+          if uv run tst agents sync --check --base "origin/$BASE_REF"; then
+            echo "stale=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "stale=true" >> "$GITHUB_OUTPUT"
+            exit 1
+          fi
+
+  refresh:
+    needs: check
+    if: always() && github.event_name == 'pull_request' && needs.check.outputs.stale == 'true' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.head_ref }}
+          fetch-depth: 0
+          token: ${{ secrets.AGENT_CONTEXT_TOKEN || secrets.GITHUB_TOKEN }}
+      - uses: astral-sh/setup-uv@v6
+      - run: uv sync --python 3.12 --frozen --no-dev --package tst
+      - run: uv run tst agents sync --base "origin/$BASE_REF"
+      - name: Commit regenerated agent context
+        run: |
+          git config user.name  "trading-science-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A CLAUDE.md AGENTS.md GEMINI.md QWEN.md GROK.md KIWI.md OLLAMA.md \
+                     .github/copilot-instructions.md .ollama .agents .claude/skills
+          git diff --cached --quiet || {
+            git commit -m "chore(agents): sync agent context from CLAUDE.md"
+            git push
+          }
+
+  heal-main:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v6
+      - run: uv sync --python 3.12 --frozen --no-dev --package tst
+      - run: uv run tst agents sync
+      - name: Commit if anything changed
+        run: |
+          git config user.name  "trading-science-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A CLAUDE.md AGENTS.md GEMINI.md QWEN.md GROK.md KIWI.md OLLAMA.md \
+                     .github/copilot-instructions.md .ollama .agents .claude/skills
+          git diff --cached --quiet || {
+            git commit -m "chore(agents): sync agent context from CLAUDE.md after merge"
+            git push
+          }

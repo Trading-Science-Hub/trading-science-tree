@@ -1,0 +1,84 @@
+# The strategy-research loop on a schedule (LOOP.md). Weekdays after the NSE close.
+#
+# Autonomy comes from gate.yaml `autonomy.strategy-research`:
+#   L1  report only — runs the cycle, posts STATE.md to the job summary and the
+#       "Research desk" issue, uploads the ledger delta. Changes nothing in the repo.
+#   L2  reviewed PRs — additionally opens a PR with the ledger, STATE.md and kg/
+#       for a human to merge. Never merges.
+name: research-loop
+
+on:
+  schedule:
+    - cron: "30 10 * * 1-5"     # 10:30 UTC = 16:00 IST, after the 15:30 close
+  workflow_dispatch:
+    inputs:
+      budget:
+        description: Strategies to test this cycle
+        default: "3"
+      data_mode:
+        description: synthetic | yahoo
+        default: synthetic
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: research-loop
+  cancel-in-progress: false
+
+jobs:
+  cycle:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      TST_DATA_MODE: ${{ inputs.data_mode || vars.TST_DATA_MODE || 'synthetic' }}
+      TST_PROPOSER: ${{ vars.TST_PROPOSER || 'thompson' }}
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+      - run: uv sync --python 3.12 --frozen --extra llm
+      - run: uv run tst vendor fetch
+      - name: Run one cycle (ingest → transform → science → loop → land → research → graph)
+        run: uv run tst loop run strategy-research --with-data --budget ${{ inputs.budget || '3' }}
+      - name: Autonomy level
+        id: level
+        run: echo "level=$(python3 -c "import yaml;print(yaml.safe_load(open('gate.yaml'))['autonomy']['strategy-research'])")" >> "$GITHUB_OUTPUT"
+      - name: Report
+        run: |
+          cat STATE.md >> "$GITHUB_STEP_SUMMARY"
+          git diff --stat >> "$GITHUB_STEP_SUMMARY" || true
+      - uses: actions/upload-artifact@v4
+        with:
+          name: research-cycle-${{ github.run_id }}
+          path: |
+            STATE.md
+            groups/*/projects/*/research/
+            groups/*/projects/*/kg/
+      - name: Post to the Research desk issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          n=$(gh issue list --label research-desk --state open --json number -q '.[0].number')
+          if [ -z "$n" ]; then
+            gh label create research-desk --color 0E8A16 --force >/dev/null 2>&1 || true
+            gh issue create --title "Research desk — cycle reports" --label research-desk --body "Daily research-loop reports (LOOP.md)."
+            n=$(gh issue list --label research-desk --state open --json number -q '.[0].number')
+          fi
+          { echo "**Cycle $(date -u +%F) · autonomy ${{ steps.level.outputs.level }} · data ${TST_DATA_MODE}**"; echo; head -n 40 STATE.md; } > comment.md
+          gh issue comment "$n" --body-file comment.md
+      - name: Open a PR (L2 only)
+        if: steps.level.outputs.level == 'L2'
+        uses: peter-evans/create-pull-request@v7
+        with:
+          branch: research/cycle-${{ github.run_id }}
+          title: "research: cycle ${{ github.run_id }} (${{ env.TST_DATA_MODE }})"
+          commit-message: "research: append cycle ${{ github.run_id }} to the ledger"
+          body: Automated research cycle at autonomy L2. Review the PR report before merging.
+          add-paths: |
+            STATE.md
+            groups/*/projects/*/research/**
+            groups/*/projects/*/kg/**
